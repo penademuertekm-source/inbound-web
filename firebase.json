@@ -1,0 +1,17 @@
+{
+  "hosting": {
+    "site": "inbound-studio",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/.*/**",
+      "**/*.md",
+      "**/*.pdf",
+      "**/_*",
+      "skills-lock.json",
+      "prototipo-3d/herramientas/**",
+      "**/node_modules/**"
+    ]
+  }
+}

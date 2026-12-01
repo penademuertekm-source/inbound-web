@@ -9,6 +9,7 @@
       "**/*.md",
       "**/*.pdf",
       "**/_*",
+      "**/_*/**",
       "skills-lock.json",
       "prototipo-3d/herramientas/**",
       "**/node_modules/**"

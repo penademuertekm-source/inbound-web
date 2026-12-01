@@ -29,7 +29,7 @@ blanco y negro; sin acentos saturados, el color lo pone la fotografía.
 | `tint` | `#EEEBE6` | Derivado: beige al 45% sobre blanco, fondo de la vista previa y del campo de texto *(provisional)* |
 | `line-dark` / `line-light` | `rgba(0,0,0,.18)` / `rgba(255,255,255,.22)` | Hairlines |
 
-Colores de prenda del configurador = los cuatro de la paleta (negro, blanco, gris, beige).
+Colores de prenda del estudio 3D = los cuatro de la paleta (negro, blanco, gris, beige).
 
 Estados (guía: "estados suaves"): botón sólido hover = opacidad 0.8; botón contorno hover = velo gris 20%;
 seleccionado = fondo `ink`, texto `white`; foco = contorno 2px `ink` sobre claro, `white` sobre negro, offset 3px.
@@ -41,8 +41,8 @@ Botones: negros con texto blanco; sobre fondo negro se usa la versión invertida
 | Rol | Ajuste | Uso |
 |-----|--------|-----|
 | Display | `wdth 125`, `wght 850–900`, mayúsculas, tracking -0.02em, lh 0.88 | Titular del hero (`.display`) |
-| Título L | Display a `clamp(38px, 6.4vw, 96px)` (`.h2`) | Secciones principales: Drop 001, Diseña la tuya |
-| Título M | Display a `clamp(30px, 4.2vw, 60px)` (`.h2-m`) | Secciones secundarias: Proceso, Por qué hay pocas, Líneas |
+| Título L | Display a `clamp(38px, 6.4vw, 96px)` (`.h2`) | Secciones principales: Drop 001, Estudio 3D |
+| Título M | Display a `clamp(30px, 4.2vw, 60px)` (`.h2-m`) | Secciones secundarias: Líneas |
 | H3 | `wdth 125`, `wght 850`, `clamp(21px, 2vw, 28px)` (`.h3`), un solo tamaño en toda la página | Productos, pasos, técnicas, líneas |
 | Dato | `wdth 62`, `wght 700`, mayúsculas, tracking +0.08em, cifras tabulares (`.data`) | Datos verificables: 310+ GSM, códigos IB-001, cortes. Única excepción a "sin mayúsculas en etiquetas" |
 | Etiqueta | `wdth 72`, `wght 600`, tracking +0.02em, sentence case | Nav, etiquetas de controles |
@@ -73,15 +73,14 @@ Escala modular 1.333 (expresiva), base 16px:
 | Componente | Nivel | Propósito | Variantes |
 |-----------|-------|-----------|-----------|
 | Botón píldora | Primitivo | Acción principal / secundaria | sólido (ink o bone), contorno |
-| Chip de opción | Primitivo | Elegir corte, gramaje, gráfico, talla | por defecto, seleccionado (`ink`), foco |
-| Swatch | Primitivo | Elegir color de prenda | 5 colores, seleccionado con anillo |
-| Header | Componente | Wordmark + nav de anclas + Instagram | claro sobre negro |
-| Ficha de producto | Componente | Prenda del Drop 001 | cuadrada, fondo blanco, código IB-00X, CTA "Pedir por DM" |
-| Paso de proceso | Componente | Una etapa de "Del diseño a la prenda" (secuencia real: numerada) | 7 pasos |
-| Técnica | Componente | Serigrafía / DTF / Alta densidad con foto | 3 |
-| Ficha rápida | Componente | `<dialog>` nativo al tocar la foto de una ficha del Drop: plana + puesta (si hay foto), código, corte, CTA "Pedir por DM". La foto viaja desde la ficha con View Transitions (.3s, ease-out fuerte); sin soporte o con menos movimiento abre sin animar | Con o sin foto puesta |
+| Chip de opción | Primitivo | Elegir corte, talla | por defecto, seleccionado (`ink`), foco |
+| Swatch | Primitivo | Elegir color de prenda | solo los colores en que se vende cada diseño, seleccionado con anillo |
+| Header | Componente | Wordmark + nav de anclas + Instagram + "Pruébala en 3D" + carrito con contador | claro sobre negro |
+| Ficha de producto | Componente | Prenda del Drop 001 | cuadrada, fondo blanco, código IB-00X, corte y "algodón 310 GSM", una línea de cómo queda el corte (el mismo texto que `CUTS` del estudio), "Añadir al carrito" + "Verla en 3D" (si hay archivo del diseño) |
+| Ficha rápida | Componente | `<dialog>` nativo al tocar la foto de una ficha del Drop: plana + puesta (si hay foto), código, corte, "Añadir al carrito". La foto viaja desde la ficha con View Transitions (.3s, ease-out fuerte); sin soporte o con menos movimiento abre sin animar | Con o sin foto puesta |
 | Índice de líneas | Patrón | "Tu estilo, nuestra esencia": foto 4:5 fija a la izquierda que cambia con una pasada de racleta (clip-path ligado al scroll) al llegar a cada línea; filas con número, nombre, descriptores (Dato) y swatches | Escritorio ≥1024 con soporte de `timeline-scope`; sin soporte, en tableta o con reduced-motion, la foto va junto a cada fila |
-| Configurador | Patrón | Diseña tu INBOUND: vista previa SVG + controles + validación + resumen | — |
+| Estudio 3D | Patrón | Vista previa de la prenda real: catálogo de diseños de la marca + corte (Boxy fit, Oversize, Crop top) + color + talla y cantidad. El cliente no edita la estampa: sale con su ficha (pieza, ancho en cm, distancia al cuello), pintada sobre el patrón (UV) | `?diseno=` y `?corte=` |
+| Carrito | Componente | Panel lateral (`<dialog>`) de `carrito.js`, compartido por la portada y el estudio: líneas con talla, cantidad y quitar; envía el pedido por WhatsApp o Instagram. Sin precios | Contador en el header |
 
 ## Motion
 **Motion de taller:** el movimiento imita gestos de producción, no repertorio de plantilla.
@@ -89,9 +88,9 @@ Escala modular 1.333 (expresiva), base 16px:
 | Gesto | Qué hace | Dónde |
 |-------|----------|-------|
 | Racleta | Revela de izquierda a derecha con `clip-path: inset()`, como una pasada de serigrafía (.75s, ease-in-out) | Titulares de sección, tríada del manifiesto, lema del cierre por líneas, titular del hero (entrada), foto del índice de líneas (ligada al scroll) |
-| Registro | Marcas de registro SVG que se dibujan (`stroke-dashoffset`) al entrar | Fichas del Drop, fotos de técnica |
+| Registro | Marcas de registro SVG que se dibujan (`stroke-dashoffset`) al entrar | Fichas del Drop |
 | Metro | La regla de gramaje se estira como una cinta métrica y después caen sus cifras | Hero (entrada) |
-| Peso | Cae unos px y asienta, sin rebote | Fichas del Drop, tarjetas del proceso |
+| Peso | Cae unos px y asienta, sin rebote | Fichas del Drop |
 | Parallax | 2 capas en el hero: el arte baja más lento que el scroll, el texto sube un poco | Hero |
 | Tinta en la nav | Al pasar el ratón (o con foco), una franja blanca cruza el enlace e invierte el texto (`mix-blend-mode: difference`); sale hacia la derecha. .22s / .18s | Nav del header, ≥768px |
 | Header | Se oculta al bajar y vuelve al subir; nunca con el menú abierto o con foco dentro | Global |
@@ -117,24 +116,63 @@ Plano. Sin sombras. La jerarquía se construye con contraste negro/hueso, tamañ
 
 ## Do's and Don'ts
 ### Do
-- Usar las fotos reales de la marca (taller, prendas, empaque) a sangre y en escala de grises/oscuras.
+- Usar las fotos reales de la marca (sus publicaciones de Instagram, en `assets/ig/`) a sangre. Nunca fotos generadas con IA.
 - Expresar jerarquía con el eje de anchura de Archivo, no con más familias.
 - Puntuación: los claims de marca terminan en punto, como sentencias (*Culture.*, *Own your style.*, *Entra. Impacta. Trasciende.*), igual que los titulares del deck del cliente; los títulos de sección y la navegación van sin punto. En titulares partidos en `<span>` por línea, dejar un espacio entre spans para que el texto se lea bien (lectores de pantalla, buscadores).
-- Numerar solo lo que es secuencia (los 7 pasos del proceso).
+- Numerar solo lo que es secuencia o índice (las tres líneas).
 - Usar el beige solo como detalle cálido, nunca como fondo de sección.
-- Escribir en español, frases cortas, verbos claros ("Diseña tu camiseta", "Copiar pedido").
+- Escribir en español, frases cortas, verbos claros ("Añadir al carrito", "Verla en 3D", "Enviar por Instagram").
 
 ### Don't
 - No añadir colores saturados ni degradados decorativos.
 - No usar sombras ni tarjetas redondeadas idénticas.
 - No usar etiquetas en mayúsculas espaciadas encima de cada título.
 - No animar todo: solo los gestos de la sección Motion, siempre ligados al scroll y con estado final quieto si no hay soporte o se pide menos movimiento.
-- No inventar precios: el pedido se cierra por Instagram hasta que exista checkout.
+- No inventar precios: el pedido se cierra por chat (WhatsApp o Instagram) hasta que exista checkout.
+
+## Reglas anti-IA
+Detalles que delatan una web hecha con IA, encontrados en la revisión de noviembre de 2026 (y corregidos). No repetirlos.
+
+**Texto**
+- Cada frase dice un dato de la marca: gramaje, corte, color, tamaño de la estampa, dónde se hace. Fuera las frases que valen para cualquier tienda: "los detalles marcan la diferencia", "cómodas para el día a día", "variedad de colores y combinaciones", "algodón que se siente", "experiencia única".
+- No inventar tríadas de adjetivos ("Clásico · Elegante · Atemporal"). Las que vienen del PDF del cliente se mantienen hasta que él las cambie.
+- No prometer lo que no está comprobado: "tamaño real" solo cuando el cliente confirme las medidas de cada estampa.
+- El copy sigue el modelo de negocio: la marca vende sus propios diseños. Nada de "diseña la tuya", "sube tu imagen" ni "prendas personalizadas", tampoco en las páginas legales ni en la meta descripción.
+- Cada botón dice qué pasa al tocarlo ("Añadir al carrito", "Verla en 3D", "Enviar por Instagram"). Nada de "Descubre más" ni "Empieza ya".
+- Sin raya (—) para incisos, sin emojis, sin preguntas de enganche ("¿Sabías que…?") y sin Mayúscula En Cada Palabra.
+
+**Imagen**
+- Producto, modelos y taller solo con fotos reales. Si falta una foto, la sección espera: así se quitaron el proceso y el taller.
+- En el estudio 3D la estampa se pinta sobre el patrón de la prenda (UV), nunca proyectada de frente: proyectada se estira en los costados y no sigue los pliegues.
+
+**Diseño**
+- Una sección existe solo si tiene contenido real de la marca. Nada de filas de tres tarjetas con icono, cifras grandes inventadas, testimonios ni contadores.
+- Sin degradados, cristal esmerilado, sombras ni partículas (ver Depth).
+- Lo provisional se marca: en el código, con un comentario, y en `PENDIENTES-CLIENTE.md` (medidas de estampa, tallas, número de WhatsApp).
+
+**Código**
+- Los comentarios explican el porqué. Nada de comentarios que repiten el código ni banners de sección vacíos.
+- Nombres que dicen lo que guardan (`printSize`, `uvInfo`, `DISENOS`), no `data`, `item` o `handleData`.
+
+## Referentes
+Dos rondas de estudio (noviembre de 2026): 16 marcas internacionales (Fear of God, Represent, Cole Buxton, Our Legacy, Heliot Emil, Satisfy, Yeezy y otras) y 13 latinoamericanas con cortes amplios (TRUE., MONOIC, Y/OUT, QST, Creep Brand, Savage, SAMPLES, Moscú! y otras). Detalle local en `REFERENTES.md`. Nunca se usan sus imágenes ni sus textos.
+
+**Adoptar**
+- Datos para comprar sin dudar en la ficha: medidas por talla en cm (ancho y largo) en una tabla de texto, talla y altura de quien lleva la foto, gramaje y algodón. Las marcas latinoamericanas que venden boxy y oversize lo ponen todas; sin esos datos el cliente pregunta por chat o no compra.
+- Cómo queda cada corte en una línea (Boxy fit, Oversize, Crop top), con datos, no adjetivos.
+- Drops con número o nombre, fecha y hora reales. La secuencia es adelanto, fecha, disponible.
+- Chat visible donde se decide la compra: WhatsApp junto a "Añadir al carrito" cuando exista el número.
+- Una foto, una frase y una acción por bloque; cabecera que se oculta al bajar y vuelve al subir (ya aplicado).
+
+**Evitar**
+- Popups, ruletas, "raspa y gana" y banners que tapan la portada en móvil.
+- Carrusel de banners en la portada, barra de anuncios con emojis y bloques repetidos con dos botones.
+- Urgencia falsa: cuentas atrás que se reinician, "se agotan" o "últimas unidades" sin ser verdad.
+- Descuentos fijos en la portada: rebajan una marca de pocas unidades.
 
 ## Responsive
-Mobile-first. `< 768px`: una columna; nav como fila desplazable; configurador apila vista previa sobre controles.
-`≥ 1024px`: la vista previa queda fija (sticky) mientras se recorren los controles. `≥ 1024px`: configurador en dos columnas, Drop 001 en mosaico asimétrico.
-Proceso: fila con scroll-snap horizontal en todos los anchos.
+Mobile-first. `< 768px`: una columna; nav como fila desplazable.
+`≥ 700px`: Drop 001 en tres columnas.
 
 ## Agent Prompt Guide
 - Una sola familia (Archivo); el contraste viene de `wdth` y `wght`.
@@ -142,4 +180,5 @@ Proceso: fila con scroll-snap horizontal en todos los anchos.
 - Lema de marca: "Own your style".
 - Base 8px; radio solo 0 o píldora.
 - Motion de taller (racleta, registro, peso) ligado al scroll; respetar `prefers-reduced-motion`.
+- Antes de entregar, pasar las "Reglas anti-IA".
 - Contenido real del PDF; todo lo inventado se marca como provisional.

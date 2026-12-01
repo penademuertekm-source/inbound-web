@@ -18,43 +18,52 @@ y entra a `http://<IP-de-tu-PC>:8080` desde el teléfono.
 ```
 index.html          Página completa (HTML + CSS + JS en línea)
 DESIGN.md           Sistema de diseño: paleta, tipografía, componentes y reglas
-assets/             Fotos de la marca, fondo del cierre y logo (logo-inbound.svg)
-prototipo-3d/       Prototipo del diseñador 3D (ver abajo)
+carrito.js          Carrito compartido por la portada y el estudio 3D
+assets/             Fotos de la marca (assets/ig/, de su Instagram), diseños y logo (logo-inbound.svg)
+prototipo-3d/       Estudio 3D (ver abajo)
 ```
 
-## Prototipo 3D (`prototipo-3d/`)
+## Estudio 3D (`prototipo-3d/`)
 
-Demostración funcional de la idea de la marca: el cliente coloca gráficos de INBOUND, su frase o su
-propia imagen sobre una camiseta en 3D, en móvil y en PC. Necesita servirse por HTTP (ver abajo): con doble clic (`file://`) el navegador bloquea los módulos locales de three.js.
+Vista previa de la prenda real: el cliente elige un diseño de la marca, el corte y el color, y ve en 3D cómo queda
+antes de pedirlo. No edita el diseño: la estampa sale con su tamaño y su posición de producción. Necesita servirse por
+HTTP (ver abajo): con doble clic (`file://`) el navegador bloquea los módulos locales de three.js.
 
-- **Prenda:** tres cortes, cada uno con su propio modelo 3D (Normal, Oversize y Boxy fit), y los 4 colores de la guía de identidad.
-- **Diseño:** gráficos de la marca, colección INBOUND para DTF (6 diseños del cliente en `prototipo-3d/disenos/`, con miniaturas para los botones), frase propia e imagen subida; se arrastran sobre la tela y se escalan con las esquinas azules o el control de tamaño, con rotación.
-- **Área imprimible:** el gráfico se proyecta de frente (como la placa de la prensa) y no puede salir del área de impresión; si no cabe, se reduce. Así no se corta en la costura de la manga.
-- **Validación:** área imprimible, resolución de imágenes (150 ppp mínimo), contraste con la prenda y técnica (serigrafía, DTF o alta densidad).
-- **Herramientas (como la app de referencia):** deshacer / rehacer (también Ctrl+Z / Ctrl+Y), voltear el gráfico, girar la prenda 360° y compartir la imagen desde el móvil.
-- **Exportar:** descarga una imagen PNG del diseño.
+- **Cortes:** Boxy fit, Oversize y Crop top, cada uno con su propio modelo 3D, y los colores de cada diseño.
+- **Diseños:** Drop 001 (Destello, Siluetas, Calor) y la colección DTF del cliente (`prototipo-3d/disenos/`, con miniaturas).
+  Cada uno tiene una ficha de estampa en `DISENOS`: pieza, ancho en cm y distancia al cuello (provisionales hasta tener las
+  medidas reales del cliente). Si en un corte no cabe entre el cuello y el bajo, se reduce.
+- **Estampa por UV:** el diseño se pinta sobre el patrón (las UV de CLO) en una textura de cada pieza, así que cae con la
+  tela como una estampa real. Antes se proyectaba de frente y se estiraba en los costados.
+- **Pedido:** talla, cantidad y «Añadir al carrito» (`carrito.js`, compartido con la portada). `?diseno=siluetas&corte=Oversize`
+  abre el estudio con ese diseño y ese corte.
 
 Tecnología: [three.js](https://threejs.org) 0.186.1 (MIT), copia local en `prototipo-3d/vendor/three/` (sin CDN ni compilación). Licencias en `LICENSES.md`.
 
-**Modelos 3D:** [«Male regular fit tshirt»](https://www.cgtrader.com/free-3d-models/character/clothing/male-regular-fit-tshirt) (Normal) y
-[«Male oversized tshirt»](https://www.cgtrader.com/free-3d-models/character/clothing/male-oversized-tshirt) (Boxy fit), de fashion3designn en CGTrader,
-Royalty Free License (no AI): uso personal y comercial. El corte Oversize es la Boxy fit alargada (cuerpo y mangas).
-Se adaptan con `herramientas/preparar_camisetas_cgtrader.py` (Blender 5): capa exterior de cada pieza, sin pespuntes,
-centrado y reducido de 0,8–1,8 millones a ~25 mil caras por corte (`camiseta-normal.glb`, `camiseta-oversize.glb`, `camiseta-boxy.glb`).
-Cada modelo se descarga al elegir su corte (el inicial, desde el primer momento). Los FBX originales no están en el repositorio.
+**Modelo 3D:** [«Male oversized tshirt»](https://www.cgtrader.com/free-3d-models/character/clothing/male-oversized-tshirt) (Boxy fit),
+de fashion3designn en CGTrader, Royalty Free License (no AI): uso personal y comercial. Oversize y Crop top salen de él: el
+cuerpo se alarga (+10 cm) o se acorta (bajo a 54 cm del cuello) por debajo de la sisa, y las UV del patrón se mueven igual
+para que la estampa no se estire. Se adaptan con `herramientas/preparar_camisetas_cgtrader.py` (Blender 5): capa exterior de
+cada pieza, sin pespuntes, centrado y reducido a ~25 mil caras por corte (`camiseta-boxy.glb`, `camiseta-oversize.glb`,
+`camiseta-croptop.glb`). Cada modelo se descarga al elegir su corte. Los FBX originales no están en el repositorio.
 
-**Limitaciones del prototipo:** los modelos son genéricos; para la versión comercial conviene
-encargar modelos con los patrones reales de INBOUND (CLO3D / Marvelous Designer). Sin paso de IA ni pedido online.
+**Limitaciones:** el modelo es genérico; para la versión comercial conviene encargar modelos con los patrones reales de
+INBOUND (CLO3D / Marvelous Designer).
+
+## Carrito (`carrito.js`)
+
+Sin servidor ni pagos. Guarda las líneas (diseño, corte, color, talla, cantidad) en `localStorage` y envía el pedido como
+mensaje por WhatsApp (`wa.me`, cuando el cliente dé el número: constante `WHATSAPP`) o por Instagram (lo copia y abre el chat).
+El precio y la entrega se confirman por chat.
 
 ## Secciones
 
 1. **Hero:** Heavyweight Oversize Culture.
-2. **Diseña tu INBOUND:** configurador (corte, color, gramaje, gráfico, frase, talla) con vista previa, tinta y técnica automáticas. El pedido se copia y se envía por Instagram.
-3. **Drop 001:** prendas en stock.
-4. **Del diseño a la prenda:** los 7 pasos del proceso.
-5. **Cómo se imprime una INBOUND:** serigrafía, DTF, alta densidad y el taller.
-6. **Tu estilo, nuestra esencia:** las tres líneas.
-7. **Cierre:** réplica de la página 10 del PDF de marca.
+2. **Manifiesto:** Entra. Impacta. Trasciende.
+3. **Drop 001:** prendas en stock, con «Añadir al carrito» y «Verla en 3D».
+4. **Estudio 3D:** acceso al estudio.
+5. **Tu estilo, nuestra esencia:** las tres líneas.
+6. **Cierre:** réplica de la página 10 del PDF de marca.
 
 ## Tipografías
 
@@ -62,10 +71,10 @@ encargar modelos con los patrones reales de INBOUND (CLO3D / Marvelous Designer)
 
 ## Pendiente
 
-- Precios del Drop 001 (por ahora los pedidos van por Instagram).
+- Precios del Drop 001 y número de WhatsApp (por ahora los pedidos van por Instagram).
 - Logo oficial en vector (el actual está redibujado a partir del PDF).
 - Año de fundación: la foto del hero dice 2024 y la web 2025.
-- Modelo 3D realista de la camiseta (CLO3D / Marvelous) y paso de visualización con IA.
+- Modelo 3D con los patrones reales de la marca (CLO3D / Marvelous) y medidas reales de cada estampa.
 
 ## Derechos
 

@@ -3,13 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diseña en 3D | INBOUND STUDIO</title>
-<meta name="description" content="Coloca gráficos, frases o tu propia imagen sobre una camiseta INBOUND en 3D.">
+<title>Estudio 3D | INBOUND STUDIO</title>
+<meta name="description" content="Mira en 3D cómo queda cada diseño de INBOUND en boxy fit, oversize o crop top antes de pedirlo.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080808'/%3E%3Ctext x='16' y='24' font-family='Arial' font-weight='900' font-size='22' text-anchor='middle' fill='%23FFFFFF'%3EI%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fuentes/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<!-- el modelo se pide desde el primer momento, en paralelo con three.js (los módulos no se precargan aquí:
-     un modulepreload antes del importmap rompe la resolución de 'three') -->
-<link rel="preload" href="camiseta-oversize.glb" as="fetch" crossorigin>
 <style>
 /* Fuentes servidas desde el propio sitio (SIL OFL 1.1): sin peticiones a Google */
 @font-face { font-family: 'Archivo'; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url(../assets/fuentes/archivo-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -17,7 +14,6 @@
 :root{
   --ink:#080808; --white:#FFFFFF; --gray:#858585; --beige:#D6D0C5;
   --gray-text:#6E6E6E; --tint:#EEEBE6; --line:rgba(0,0,0,.16);
-  --select:#2F6BFF; /* excepción funcional: el marco de selección debe verse sobre las 4 prendas */
   --gutter:clamp(16px,3vw,32px);
   --font:"Archivo","Arial Narrow",Arial,sans-serif;
 }
@@ -33,6 +29,9 @@ body{background:var(--white);color:var(--ink);font-family:var(--font);font-size:
 .logo{font-stretch:125%;font-weight:900;font-size:18px;text-decoration:none;color:inherit;min-height:44px;display:inline-flex;align-items:center}
 .top a.back{margin-left:auto;color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;border-bottom:1.5px solid transparent}
 .top a.back:hover{border-color:currentColor}
+.top .cart-btn{color:var(--white);border-color:var(--white);background:transparent}
+.top .cart-btn:hover{background:rgba(255,255,255,.12)}
+.top :focus-visible{outline-color:var(--white)}
 
 .app{display:grid}
 /* móvil: la vista 3D queda fija arriba mientras los controles se desplazan debajo */
@@ -40,12 +39,11 @@ html{scroll-padding-top:calc(46svh + 12px)} /* que el foco no quede tapado por l
 @media (min-width:960px){html{scroll-padding-top:0}}
 .stage{position:sticky;top:0;z-index:5;height:46svh;min-height:300px;background:var(--tint);overflow:hidden;box-shadow:0 1px 0 var(--line)}
 .stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-.stage canvas.dragging{cursor:grabbing}
+.stage canvas:active{cursor:grabbing}
 .stage-hint{position:absolute;left:12px;right:12px;bottom:12px;margin:0;text-align:center;font-size:14px;color:var(--gray-text);pointer-events:none}
 .stage-bar{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
 .stage-bar>*{pointer-events:auto}
 .group{display:flex;gap:6px}
-.btn.icon{min-width:44px;padding:0;font-size:20px}
 .btn[aria-pressed="true"]{background:var(--ink);color:var(--white)}
 .loading{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:var(--tint)}
 .loading[hidden]{display:none}
@@ -55,7 +53,7 @@ html{scroll-padding-top:calc(46svh + 12px)} /* que el foco no quede tapado por l
 .panel h2{margin:0 0 12px;font-stretch:72%;font-weight:700;font-size:15px;letter-spacing:.02em}
 .intro{margin:8px 0 0;max-width:46ch}
 .block{border-top:1.5px solid var(--ink);padding-top:16px}
-fieldset{border:0;margin:0;padding:0}
+fieldset{border:0;margin:0;padding:0;min-width:0}
 legend{padding:0;margin-bottom:10px}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -73,36 +71,22 @@ legend{padding:0;margin-bottom:10px}
 .btn-solid:hover{background:var(--ink);opacity:.82}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 
-.graphics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.gbtn{display:grid;gap:6px;justify-items:center;padding:10px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--tint);font:inherit;font-stretch:72%;font-weight:600;font-size:14px;cursor:pointer;min-height:96px}
-.gbtn:hover{border-color:var(--ink)}
-.gbtn img{height:44px;width:auto;max-width:100%;object-fit:contain}
-.gbtn.dark{background:var(--ink);color:var(--white);border-color:var(--ink)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.text-input{flex:1;min-width:0;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:999px;font:inherit;text-transform:uppercase}
-.text-input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.file-label{position:relative}
-.file-label input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.file-label:focus-within{outline:2px solid var(--ink);outline-offset:3px;border-radius:999px}
+/* catálogo: cada diseño es un radio con su miniatura */
+.designs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.design{position:relative;display:grid;gap:6px;justify-items:center;padding:10px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--ink);color:var(--white);font-stretch:72%;font-weight:600;font-size:14px;text-align:center;cursor:pointer}
+.design input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.design img{height:64px;width:100%;object-fit:contain}
+.design:hover{border-color:var(--gray)}
+.design:has(input:checked){box-shadow:0 0 0 2px var(--white),0 0 0 4px var(--ink)}
+.design:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:5px}
+.group-title{margin:16px 0 8px}
 .hint{margin:8px 0 0;font-size:14px;color:var(--gray-text)}
-.error{margin:8px 0 0;font-size:14px;font-weight:600;color:#B3261E}
+.spec{margin:12px 0 0;font-size:15px}
 
-.layers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.layers li{display:flex;gap:6px;align-items:stretch}
-.layer-btn{flex:1;text-align:left;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--white);font:inherit;cursor:pointer}
-.layer-btn[aria-pressed="true"]{border-color:var(--select);box-shadow:inset 0 0 0 1px var(--select)}
-.del{min-width:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--white);font:inherit;font-size:18px;cursor:pointer}
-.empty{margin:0;color:var(--gray-text)}
-
-.range{display:grid;gap:4px;margin-bottom:12px}
-.range-top{display:flex;justify-content:space-between}
-input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
-
-.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.checks li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
-.ok::before{content:"✓";font-weight:800}
-.warn::before{content:"!";font-weight:900;color:#B3261E;text-align:center}
-.status-line{margin:12px 0 0;font-weight:700}
+.qty{display:inline-flex;align-items:center;gap:6px}
+.qty input{width:64px;min-height:44px;border:1.5px solid var(--ink);border-radius:999px;font:inherit;font-weight:700;text-align:center}
+.qty .btn{min-width:44px;padding:0;font-size:20px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 
 @media (min-width:960px){
   .app{grid-template-columns:minmax(0,1fr) 420px;height:calc(100svh - 64px)}
@@ -115,43 +99,46 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
 <body>
 <header class="top">
   <a class="logo" href="../index.html" aria-label="INBOUND, volver al inicio">INBOUND</a>
-  <a class="back label" href="../index.html#disena">Volver a la web</a>
+  <a class="back label" href="../index.html#estudio">Volver a la web</a>
+  <button class="btn cart-btn" type="button" data-cart-open>Carrito <span data-cart-count>0</span></button>
 </header>
 
 <main class="app">
   <section class="stage" aria-label="Vista 3D de la camiseta">
-    <canvas id="c" aria-label="Camiseta en 3D. Arrastra para girarla; arrastra un gráfico para moverlo." role="img"></canvas>
+    <canvas id="c" role="img" aria-label="Camiseta en 3D"></canvas>
     <div class="stage-bar">
-      <div class="group" role="group" aria-label="Historial">
-        <button class="btn icon" type="button" id="undo" aria-label="Deshacer" title="Deshacer (Ctrl+Z)" disabled>↶</button>
-        <button class="btn icon" type="button" id="redo" aria-label="Rehacer" title="Rehacer (Ctrl+Y)" disabled>↷</button>
-      </div>
       <div class="group" role="group" aria-label="Vista">
         <button class="btn" type="button" data-view="front" aria-pressed="true">Frente</button>
         <button class="btn" type="button" data-view="back" aria-pressed="false">Espalda</button>
       </div>
       <button class="btn" type="button" id="spin" aria-pressed="false">Girar</button>
     </div>
-    <p class="stage-hint" id="hint" aria-live="polite">Añade un gráfico desde el panel.</p>
+    <p class="stage-hint">Arrastra para girarla. Pellizca o usa la rueda para acercarte.</p>
     <div class="loading" id="loading"><p>Cargando la camiseta 3D…</p></div>
   </section>
 
-  <aside class="panel" aria-label="Herramientas de diseño">
+  <aside class="panel" aria-label="Diseño, corte y pedido">
     <div>
-      <h1>Diseña tu INBOUND en 3D</h1>
-      <p class="intro muted">Elige la prenda, añade gráficos de la marca, tu frase o tu imagen y colócalos donde quieras.</p>
+      <h1>Estudio 3D</h1>
+      <p class="intro muted">Elige el diseño, el corte y el color. La estampa cae con la tela, como en la prenda que te llega.</p>
     </div>
 
     <div class="block">
-      <h2>1. La prenda</h2>
       <fieldset>
-        <legend class="label">Corte</legend>
-        <div class="chips">
-          <label class="chip"><input type="radio" name="corte" value="Normal"><span>Normal</span></label>
-          <label class="chip"><input type="radio" name="corte" value="Oversize" checked><span>Oversize</span></label>
-          <label class="chip"><input type="radio" name="corte" value="Boxy fit"><span>Boxy fit</span></label>
-        </div>
-        <p class="hint" id="corte-hint" aria-live="polite">Holgada y larga, con el hombro caído.</p>
+        <legend><h2 style="margin:0">Diseño</h2></legend>
+        <p class="label group-title" style="margin-top:0">Drop 001</p>
+        <div class="designs" id="drop"></div>
+        <p class="label group-title">Colección</p>
+        <div class="designs" id="coleccion"></div>
+      </fieldset>
+      <p class="spec" id="spec" aria-live="polite"></p>
+    </div>
+
+    <div class="block">
+      <fieldset>
+        <legend><h2 style="margin:0">Corte</h2></legend>
+        <div class="chips" id="cortes"></div>
+        <p class="hint" id="corte-hint" aria-live="polite"></p>
       </fieldset>
       <fieldset style="margin-top:16px">
         <legend class="label">Color</legend>
@@ -160,61 +147,26 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
     </div>
 
     <div class="block">
-      <h2>2. Añade al diseño</h2>
-      <div class="graphics" id="graphics"></div>
-      <p class="label" style="margin:16px 0 8px">Colección INBOUND (DTF)</p>
-      <div class="graphics" id="coleccion"></div>
-      <div style="margin-top:16px">
-        <label class="label" for="frase">Tu frase</label>
-        <div class="row" style="margin-top:8px">
-          <input class="text-input" id="frase" maxlength="24" placeholder="Own your style" autocomplete="off">
-          <button class="btn" type="button" id="add-text">Añadir frase</button>
+      <fieldset>
+        <legend><h2 style="margin:0">Talla</h2></legend>
+        <div class="chips" id="tallas"></div>
+      </fieldset>
+      <div class="row" style="margin-top:16px">
+        <div class="qty" role="group" aria-label="Cantidad">
+          <button class="btn" type="button" id="menos" aria-label="Una menos">−</button>
+          <input type="number" id="cantidad" value="1" min="1" max="50" inputmode="numeric" aria-label="Cantidad">
+          <button class="btn" type="button" id="mas" aria-label="Una más">+</button>
         </div>
+        <button class="btn btn-solid" type="button" id="add">Añadir al carrito</button>
       </div>
-      <div style="margin-top:16px">
-        <span class="btn file-label">Subir tu imagen<input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-label="Subir tu imagen (PNG, JPG, WEBP o SVG)"></span>
-        <p class="hint">PNG con fondo transparente para mejores resultados. Máximo 15 MB.</p>
-        <p class="hint">Sube solo imágenes que tengas derecho a usar. No estampamos marcas, personajes ni fotos de otras personas sin permiso: si un diseño infringe derechos de terceros, podemos rechazarlo.</p>
-        <p class="error" id="upload-error" role="alert" hidden></p>
-      </div>
+      <p class="hint" id="add-hint" aria-live="polite">El precio y la entrega te los confirmamos por chat al enviar el pedido.</p>
     </div>
 
-    <div class="block">
-      <h2>3. Capas</h2>
-      <ul class="layers" id="layers"></ul>
-      <p class="empty" id="layers-empty">Aún no hay nada en la camiseta.</p>
-      <div id="sel" hidden style="margin-top:16px">
-        <div class="range">
-          <div class="range-top"><label class="label" for="size">Tamaño</label><output id="size-out" for="size"></output></div>
-          <input type="range" id="size" min="4" max="26" step="0.5">
-        </div>
-        <div class="range">
-          <div class="range-top"><label class="label" for="rot">Rotación</label><output id="rot-out" for="rot"></output></div>
-          <input type="range" id="rot" min="-180" max="180" step="1">
-        </div>
-        <div class="row">
-          <button class="btn" type="button" id="flip" aria-pressed="false">Voltear</button>
-          <button class="btn" type="button" id="center">Centrar en el pecho</button>
-          <button class="btn" type="button" id="remove">Eliminar capa</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="block">
-      <h2>4. Validamos tu diseño</h2>
-      <ul class="checks" id="checks"></ul>
-      <p class="status-line" id="status" role="status"></p>
-    </div>
-
-    <div class="block row">
-      <button class="btn btn-solid" type="button" id="export">Descargar imagen</button>
-      <button class="btn" type="button" id="share" hidden>Compartir</button>
-      <a class="btn" href="../index.html#disena">Volver a la web</a>
-    </div>
-    <p class="hint">Modelos 3D: <a href="https://www.cgtrader.com/free-3d-models/character/clothing/male-regular-fit-tshirt">«Male regular fit tshirt»</a> y <a href="https://www.cgtrader.com/free-3d-models/character/clothing/male-oversized-tshirt">«Male oversized tshirt»</a> de fashion3designn (CGTrader, Royalty Free License). Adaptados para este estudio; el corte Oversize es una versión alargada del segundo.</p>
+    <p class="hint">Modelo 3D: <a href="https://www.cgtrader.com/free-3d-models/character/clothing/male-oversized-tshirt">«Male oversized tshirt»</a> de fashion3designn (CGTrader, Royalty Free License). Adaptado para este estudio: el oversize es una versión alargada y el crop top, una versión acortada.</p>
   </aside>
 </main>
 
+<script src="../carrito.js" defer></script>
 <script type="importmap">
 {"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}
 </script>
@@ -222,53 +174,41 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // ---------- Datos ----------
-const COLORS = [
-  { name: 'Negro', hex: '#080808', dark: true },
-  { name: 'Blanco', hex: '#FFFFFF', dark: false },
-  { name: 'Gris', hex: '#858585', dark: true },
-  { name: 'Beige', hex: '#D6D0C5', dark: false },
-];
-// Área imprimible por corte y pieza (metros; 0,0 = punto más alto del cuello; x = medio ancho). Medida sobre cada modelo:
-// zona donde la tela mira de frente (el diseño se estira menos de un 30 %); por fuera de ella la tela gira o tiene pliegues
-const PRINT_BY_CUT = {
-  'Normal':   { Frente: { x: 0.11, yMin: -0.62, yMax: -0.10 }, Espalda: { x: 0.12, yMin: -0.64, yMax: -0.08 } },
-  'Oversize': { Frente: { x: 0.13, yMin: -0.64, yMax: -0.10 }, Espalda: { x: 0.17, yMin: -0.70, yMax: -0.08 } },
-  'Boxy fit': { Frente: { x: 0.13, yMin: -0.56, yMax: -0.10 }, Espalda: { x: 0.17, yMin: -0.60, yMax: -0.08 } },
-};
-let PRINT = PRINT_BY_CUT['Oversize'];
-const MIN_DPI = 150;
-// Cada corte es un modelo propio (no se estira uno solo). Modelos de fashion3designn (CGTrader); Oversize es la Boxy fit
-// alargada en Blender (herramientas/preparar_camisetas_cgtrader.py)
+const COLORS = { Negro: '#080808', Blanco: '#FFFFFF', Gris: '#858585', Beige: '#D6D0C5' };
+const TALLAS = ['S', 'M', 'L', 'XL'];   // provisional hasta que el cliente confirme las tallas
+// Cada corte es un modelo propio. Boxy fit es «Male oversized tshirt» de fashion3designn (CGTrader); Oversize y Crop top
+// salen de él alargando o acortando el cuerpo, con las UV del patrón ajustadas (herramientas/preparar_camisetas_cgtrader.py)
 const CUTS = {
-  'Normal':   { file: 'camiseta-normal.glb',   hint: 'Corte clásico: hombro en su sitio y largo de siempre.' },
-  'Oversize': { file: 'camiseta-oversize.glb', hint: 'Holgada y larga, con el hombro caído.' },
   'Boxy fit': { file: 'camiseta-boxy.glb',     hint: 'Ancha y corta, de caída recta y cuadrada.' },
+  'Oversize': { file: 'camiseta-oversize.glb', hint: 'Holgada y larga, con el hombro caído.' },
+  'Crop top': { file: 'camiseta-croptop.glb',  hint: 'Corta por encima de la cintura, con el ancho del boxy.' },
 };
-const LOGO_SVG = (fill) => `<svg xmlns="http://www.w3.org/2000/svg" class="logo-mark" viewBox="0 0 143.8 24" role="img" aria-label="INBOUND"><style>.logo-mark{fill:${fill}}.logo-mark .s{fill:none;stroke:${fill};stroke-width:3.4}</style><rect x="0.0" y="0" width="3.4" height="24"/><rect x="7.8" y="0" width="3.4" height="24"/><rect x="23.4" y="0" width="3.4" height="24"/><polygon points="12.5,0 16.9,0 22.1,24 17.7,24"/><rect x="31.2" y="0" width="3.4" height="24"/><path class="s" d="M35.9,1.7 H42.9 a5.6,5.6 0 0 1 5.6,5.6 V6.4 a5.6,5.6 0 0 1 -5.6,5.6 H35.9 M35.9,13.7 H43.5 a5.6,5.6 0 0 1 5.6,5.6 V16.7 a5.6,5.6 0 0 1 -5.6,5.6 H35.9"/><rect class="s" x="56.3" y="1.7" width="15.6" height="20.6" rx="5.6"/><path class="s" d="M79.7,0 V16.7 a5.6,5.6 0 0 0 5.6,5.6 H89.7 a5.6,5.6 0 0 0 5.6,-5.6 V0"/><rect x="101.4" y="0" width="3.4" height="24"/><rect x="117.0" y="0" width="3.4" height="24"/><polygon points="106.1,0 110.5,0 115.7,24 111.3,24"/><rect x="124.8" y="0" width="3.4" height="24"/><path class="s" d="M129.5,1.7 H133.5"/><path class="s" d="M142.1,6.7 V16.7 a5.6,5.6 0 0 1 -5.6,5.6 H129.5"/></svg>`;
+// Ficha de estampa: ancho real (cm), pieza, distancia del borde de arriba a la costura del cuello en el centro (cm) y
+// desplazamiento lateral (cm, + hacia la derecha de quien mira). Medidas provisionales, tomadas de los mockups y las fotos
+// de la marca: pendiente del cliente confirmar las reales.
+// sobreNegro: archivo sobre fondo negro; el negro se vuelve transparente al estampar
+const DISENOS = {
+  destello: { name: 'Destello', grupo: 'drop', src: '../assets/marca/destello.jpg', sobreNegro: true, pieza: 'Frente', cm: 26, top: 8, corte: 'Crop top', colores: ['Negro', 'Gris'] },
+  siluetas: { name: 'Siluetas', grupo: 'drop', src: '../assets/marca/siluetas.jpg', sobreNegro: true, pieza: 'Espalda', cm: 40, top: 12, corte: 'Boxy fit', colores: ['Negro', 'Gris'] },
+  calor:    { name: 'Calor', grupo: 'drop', src: '../assets/marca/calor.jpg', sobreNegro: true, pieza: 'Frente', cm: 30, top: 12, corte: 'Oversize', colores: ['Negro', 'Gris'] },
+  eyes:       dtf('Eyes Vision', 'eyes', 9),
+  hd:         dtf('Etiqueta HD', 'hd', 21.5),
+  rosario:    dtf('Cruz rosario', 'rosario', 11.5),
+  blancoRojo: dtf('Blanco y rojo', 'blancoRojo', 18),
+  ornamental: dtf('Ornamental', 'ornamental', 10.5),
+  valledupar: dtf('Made Different', 'valledupar', 30),
+};
+// Colección en DTF (PDF del cliente, ya con transparencia); cm = tamaño del PDF
+function dtf(name, key, cm) {
+  return { name, src: `disenos/${key}.webp`, thumb: `disenos/${key}-mini.webp`, pieza: 'Frente', cm, top: 8, colores: Object.keys(COLORS) };
+}
 
-// ---------- Funciones puras (validación) ----------
-function extents(wM, hM, deg) {
-  const a = THREE.MathUtils.degToRad(deg), c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
-  return { x: (wM * c + hM * s) / 2, y: (wM * s + hM * c) / 2 };
-}
-function inPrintArea(panelName, x, y, wM, hM, deg) {
-  const p = PRINT[panelName], e = extents(wM, hM, deg);
-  return Math.abs(x) + e.x <= p.x && y - e.y >= p.yMin && y + e.y <= p.yMax;
-}
-const dpi = (px, cm) => px / (cm / 2.54);
-const lum = (hex) => {
-  const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
-  return .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
-};
-const contrast = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
-// autocomprobación de la lógica de validación
-console.assert(inPrintArea('Frente', 0, -0.35, 0.2, 0.2, 0) === true, 'área: centro');
-console.assert(inPrintArea('Frente', 0.3, -0.35, 0.1, 0.1, 0) === false, 'área: manga');
-console.assert(Math.round(dpi(1181, 20)) === 150, 'dpi');
+const q = new URLSearchParams(location.search);
+const state = { diseno: DISENOS[q.get('diseno')] ? q.get('diseno') : 'destello', cut: null, color: 'Negro', view: 'front', talla: null };
+state.cut = CUTS[q.get('corte')] ? q.get('corte') : DISENOS[state.diseno].corte || 'Boxy fit';
 
 // ---------- Escena ----------
 const canvas = document.getElementById('c');
@@ -276,12 +216,13 @@ const stage = canvas.parentElement;
 const loading = document.getElementById('loading');
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 } catch (err) {
   loading.innerHTML = '<p>Tu navegador no tiene WebGL activado, así que no puede mostrar la camiseta en 3D. Prueba con Chrome, Edge o Safari actualizados.</p>';
   throw err;
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 2)); // móvil: 1.5 basta y ahorra GPU/batería
+const coarse = matchMedia('(pointer: coarse)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2)); // móvil: 1.5 basta y ahorra GPU/batería
 renderer.toneMapping = THREE.NeutralToneMapping; // respeta el color real de la prenda (pensado para e-commerce)
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#EEEBE6');
@@ -296,7 +237,7 @@ controls.target.copy(TARGET); controls.enableDamping = true; controls.enablePan 
 controls.minPolarAngle = Math.PI * 0.2; controls.maxPolarAngle = Math.PI * 0.8;
 
 const shirt = new THREE.Group(); scene.add(shirt);
-const fabric = new THREE.MeshPhysicalMaterial({ color: COLORS[0].hex, roughness: 0.9, sheen: 1, sheenRoughness: 0.8, sheenColor: new THREE.Color(0x262626) });
+const fabric = new THREE.MeshPhysicalMaterial({ color: COLORS.Negro, roughness: 0.9, sheen: 1, sheenRoughness: 0.8, sheenColor: new THREE.Color(0x262626) });
 // Interior de la prenda (cara de atrás de cada pieza): mismo tejido en sombra. Con un solo material de doble cara,
 // three.js iluminaba el interior como el exterior y, al mirar dentro de una manga o del cuello, parecía un hueco claro.
 // Lleva el mismo brillo de tela (sin él, el interior de una prenda oscura era un negro plano, como una tapa) y cede
@@ -305,12 +246,8 @@ const fabricInner = fabric.clone();
 Object.assign(fabricInner, { side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
 const tintInner = () => { fabricInner.color.copy(fabric.color).multiplyScalar(0.6); fabricInner.sheenColor.copy(fabric.sheenColor).multiplyScalar(0.6); };
 tintInner();
-const panels = [];
-const state = { color: COLORS[0], cut: 'Oversize', view: 'front' };
-const layers = [];
-let selected = null, uid = 0;
 
-// Render bajo demanda: solo se dibuja cuando algo cambió (cámara, capas, color, tamaño)
+// Render bajo demanda: solo se dibuja cuando algo cambió (cámara, diseño, color, corte)
 let dirty = true;
 const invalidate = () => { dirty = true; };
 
@@ -326,13 +263,12 @@ function resize() {
 }
 new ResizeObserver(resize).observe(stage);
 resize();
-camera.position.set(0, -0.3, fitDistance());
+camera.position.set(0, -0.3, (DISENOS[state.diseno].pieza === 'Espalda' ? -1 : 1) * fitDistance());
 
 // ---------- Cámara: frente / espalda ----------
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Giro en coordenadas esféricas alrededor de la prenda: ángulo horizontal, altura y distancia se interpolan por separado.
-// Antes la cámara iba en línea recta de delante a atrás con un desvío lateral: en el primer cuarto del giro quedaba ~17 % más
-// cerca (la prenda "se inflaba" ~20 %) y el ease-out cúbico arrancaba de golpe (el "brinco").
+// Giro en coordenadas esféricas alrededor de la prenda: ángulo horizontal, altura y distancia se interpolan por separado
+// (en línea recta la cámara se acercaba a mitad de giro y la prenda "se inflaba")
 let tween = null;
 const sphere = new THREE.Spherical();
 controls.addEventListener('start', () => { tween = null; });   // si el usuario agarra la prenda a mitad del giro, manda él
@@ -349,6 +285,7 @@ function goView(view) {
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
 const easeInOut = k => k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;   // arranca y frena suave: un giro sobre sí misma
+if (DISENOS[state.diseno].pieza === 'Espalda') goView('back');
 
 renderer.setAnimationLoop((now) => {
   if (tween) {
@@ -365,479 +302,139 @@ renderer.setAnimationLoop((now) => {
   renderer.render(scene, camera);
 });
 
-// ---------- Texturas de capas ----------
-function setFont(ctx, px) { ctx.font = `900 ${px}px Archivo, "Arial Black", sans-serif`; if ('fontStretch' in ctx) ctx.fontStretch = 'expanded'; }
-function star(ctx, cx, cy, r, ink) {
-  const k = r * 0.16;
-  ctx.fillStyle = ink; ctx.beginPath(); ctx.moveTo(cx, cy - r);
-  ctx.quadraticCurveTo(cx + k, cy - k, cx + r, cy); ctx.quadraticCurveTo(cx + k, cy + k, cx, cy + r);
-  ctx.quadraticCurveTo(cx - k, cy + k, cx - r, cy); ctx.quadraticCurveTo(cx - k, cy - k, cx, cy - r); ctx.fill();
-}
-const logoImages = {};
-function logoImage(ink) {
-  if (!logoImages[ink]) logoImages[ink] = new Promise((res, rej) => {
-    const img = new Image(); img.onload = () => res(img); img.onerror = rej;
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(LOGO_SVG(ink));
-  });
-  return logoImages[ink];
-}
-const GRAPHICS = {
-  estrella: { name: 'Estrella', w: 1024, h: 1024, cm: 22, draw(ctx, w, h, ink) {
-    ctx.strokeStyle = ink; ctx.lineWidth = w * 0.012; ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.46, 0, Math.PI * 2); ctx.stroke();
-    star(ctx, w / 2, h / 2, w * 0.38, ink); star(ctx, w * 0.82, h * 0.2, w * 0.07, ink);
-  } },
-  eclipse: { name: 'Eclipse', w: 1024, h: 1024, cm: 22, draw(ctx, w, h, ink) {
-    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.4, 0, Math.PI * 2); ctx.fill();
-    ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(w * 0.58, h * 0.45, w * 0.37, 0, Math.PI * 2); ctx.fill();
-    ctx.globalCompositeOperation = 'source-over'; ctx.setLineDash([w * 0.01, w * 0.03]); ctx.strokeStyle = ink; ctx.lineWidth = w * 0.006;
-    ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.47, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-  } },
-  futuro: { name: 'The future is yours', w: 1024, h: 760, cm: 24, draw(ctx, w, h, ink) {
-    const s = w / 1024;
-    ctx.fillStyle = ink; ctx.textAlign = 'center';
-    ['THE', 'FUTURE', 'IS YOURS'].forEach((t, i) => fitText(ctx, t, w / 2, (220 + i * 240) * s, w * 0.96, 200 * s));
-  } },
-  logo: { name: 'Logo INBOUND', w: 1438, h: 240, cm: 9, async draw(ctx, w, h, ink) { ctx.drawImage(await logoImage(ink), 0, 0, w, h); } },
-  // Diseños de marca (raster sobre negro): el negro se vuelve transparente; cm por defecto = ~150 ppp
-  destello: brandArt('Destello', 'destello', 1536, 1024, 24),
-  siluetas: brandArt('Siluetas', 'siluetas', 1151, 1367, 19),
-  calor: brandArt('Calor', 'calor', 708, 741, 12),
-  // Colección del cliente (PDF para DTF, ya con transparencia). srcPx = ancho del archivo de impresión; cm = tamaño del PDF
-  eyes: clientArt('Eyes Vision', 'eyes', 2048, 1750, 2144, 9),
-  hd: clientArt('Etiqueta HD', 'hd', 2048, 1057, 2489, 21.5),
-  rosario: clientArt('Cruz rosario', 'rosario', 1337, 2048, 1344, 11.5),
-  blancoRojo: clientArt('Blanco y rojo', 'blancoRojo', 1821, 2048, 1878, 18),
-  ornamental: clientArt('Ornamental', 'ornamental', 1230, 1890, 1230, 10.5),
-  valledupar: clientArt('Made Different', 'valledupar', 1854, 2048, 2294, 30),
-};
-// Imágenes bajo demanda (una descarga por archivo): antes iban como data URL en .js de 3,2 MB que bloqueaban la carga
-const imgCache = {};
-function loadImg(src) {
-  return imgCache[src] ??= new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-}
-// Diseños del cliente: el botón usa una miniatura (~20 KB); el archivo completo solo se baja al añadirlo
-function clientArt(name, key, w, h, srcPx, cm) {
-  return { name, w, h, cm, srcPx, kind: 'imagen', fixedInk: true, dark: true, client: true, thumb: `disenos/${key}-mini.webp`,
-    async draw(ctx, cw, ch) { ctx.drawImage(await loadImg(`disenos/${key}.webp`), 0, 0, cw, ch); } };
-}
-// luminancia media de los píxeles visibles, para el aviso de contraste
-function meanLum(src, w, h) {
-  const probe = makeCanvas(64, Math.max(1, Math.round(64 * h / w))); probe.ctx.drawImage(src, 0, 0, probe.canvas.width, probe.canvas.height);
-  const d = probe.ctx.getImageData(0, 0, probe.canvas.width, probe.canvas.height).data;
-  let sum = 0, n = 0;
-  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { const hex = '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join(''); sum += lum(hex); n++; }
-  return n ? sum / n : null;
-}
-function brandArt(name, key, w, h, cm) {
-  return { name, w, h, cm, kind: 'imagen', srcPx: w, fixedInk: true, dark: true, async draw(ctx, cw, ch) {
-    ctx.drawImage(await loadImg(`../assets/marca/${key}.jpg`), 0, 0, cw, ch);
-    keyBlack(ctx, cw, ch);
-  } };
-}
-// Clave de luminancia: alfa = canal más brillante; se despremultiplica para conservar el color
-function keyBlack(ctx, w, h) {
-  const d = ctx.getImageData(0, 0, w, h), p = d.data;
-  for (let i = 0; i < p.length; i += 4) {
-    const a = Math.max(p[i], p[i + 1], p[i + 2]);
-    if (a < 10) { p[i + 3] = 0; continue; }
-    const k = 255 / a; p[i] *= k; p[i + 1] *= k; p[i + 2] *= k; p[i + 3] = a;
-  }
-  ctx.putImageData(d, 0, 0);
-}
-function fitText(ctx, text, x, y, maxW, base) {
-  setFont(ctx, base); const m = ctx.measureText(text).width;
-  if (m > maxW) setFont(ctx, Math.floor(base * maxW / m));
-  ctx.fillText(text, x, y);
-}
-function ink() { return state.color.dark ? '#FFFFFF' : '#080808'; }
-
-// la fuente se pide en paralelo al modelo; los textos esperan a que esté lista
-const fontReady = document.fonts.load('900 100px Archivo').catch(() => {});
-async function paint(layer) {
-  await fontReady;
-  const { ctx, canvas: c } = layer;
-  ctx.clearRect(0, 0, c.width, c.height);
-  await layer.draw(ctx, c.width, c.height, ink());
-  layer.texture.needsUpdate = true; invalidate();
-}
-function makeCanvas(w, h) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  return { canvas: c, ctx: c.getContext('2d') };
-}
-function makeMaterial(texture) {
-  return new THREE.MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
-}
-
-// ---------- Colocar capas (decals) ----------
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), helper = new THREE.Object3D();
-let order = 0;
-function hitFromEvent(e, objects) {
-  const r = canvas.getBoundingClientRect();
-  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-  ray.setFromCamera(ndc, camera);
-  return ray.intersectObjects(objects, false)[0];
-}
-function defaultHit(panelName, x = 0, y = -0.3) {
-  const panel = panels.find(p => p.name === panelName);
-  const z = panelName === 'Frente' ? 1 : -1;
-  ray.set(shirt.localToWorld(new THREE.Vector3(x, y, z)), new THREE.Vector3(0, 0, -z).transformDirection(shirt.matrixWorld));
-  return ray.intersectObject(panel, false)[0];
-}
-function setPose(layer, hit) {
-  layer.panel = hit.object;
-  layer.localPos = hit.object.worldToLocal(hit.point.clone());
-  // proyección plana de frente/espalda, como la placa de una prensa: con la normal local de la tela el diseño se inclinaba y cortaba en el costado
-  layer.localNormal = new THREE.Vector3(0, 0, hit.object.name === 'Frente' ? 1 : -1);
-}
-// Mantiene el diseño dentro del área imprimible: fuera de ella el decal llegaba a la costura de la manga y se cortaba
-function fit(layer) {
-  const p = PRINT[layer.panel.name];
-  let e = extents(layer.cm / 100, layer.cm / 100 / layer.aspect, layer.rot);
-  const k = Math.min(1, p.x / e.x, (p.yMax - p.yMin) / 2 / e.y);
-  if (k < 1) { layer.cm = Math.floor(layer.cm * k * 2) / 2; e = extents(layer.cm / 100, layer.cm / 100 / layer.aspect, layer.rot); }
-  const x = THREE.MathUtils.clamp(layer.localPos.x, -p.x + e.x, p.x - e.x);
-  const y = THREE.MathUtils.clamp(layer.localPos.y, p.yMin + e.y, p.yMax - e.y);
-  if (x !== layer.localPos.x || y !== layer.localPos.y) { const hit = defaultHit(layer.panel.name, x, y); if (hit) setPose(layer, hit); }
-}
-function rebuild(layer) {
-  const { panel } = layer;
-  shirt.updateMatrixWorld(true);
-  const pos = panel.localToWorld(layer.localPos.clone());
-  const n = layer.localNormal.clone().transformDirection(panel.matrixWorld);
-  helper.position.copy(pos); helper.lookAt(pos.clone().add(n)); helper.rotateZ(THREE.MathUtils.degToRad(-layer.rot));
-  const w = layer.cm / 100, h = w / layer.aspect;
-  // profundidad 0.5 m: con 0.2 la caja no alcanzaba la tela que se curva hacia el costado y el borde se cortaba
-  const geo = new DecalGeometry(panel, pos, helper.rotation, new THREE.Vector3(w, h, 0.5));
-  if (layer.mesh) { layer.mesh.geometry.dispose(); layer.mesh.geometry = geo; }
-  else { layer.mesh = new THREE.Mesh(geo, layer.material); layer.mesh.renderOrder = ++order; scene.add(layer.mesh); }
-  if (layer === selected) drawFrame(pos, n, w, h);
-  invalidate();
-}
-let pending = new Set();
-function queueRebuild(layer) {
-  if (pending.has(layer)) return;
-  pending.add(layer);
-  requestAnimationFrame(() => { pending.delete(layer); rebuild(layer); });
-}
-
-// Marco de selección (como en el reel de referencia)
-const frame = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x2F6BFF, depthTest: false }));
-frame.renderOrder = 9999; frame.visible = false; scene.add(frame);
-// Asas de esquina para escalar: zona de toque grande e invisible con un cuadrado azul visible dentro
-const handleMat = new THREE.MeshBasicMaterial({ color: 0x2F6BFF, depthTest: false });
-const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false });
-const handles = [0, 1, 2, 3].map(() => {
-  const hit = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.07), hitMat);   // ~40 px en móvil
-  const dot = new THREE.Mesh(new THREE.PlaneGeometry(0.018, 0.018), handleMat);
-  hit.renderOrder = dot.renderOrder = 10000; hit.add(dot); frame.add(hit);
-  return hit;
-});
-// radio de la zona de agarre de cada esquina: proporcional al diseño (30 % del lado corto), entre 1,2 y 3,5 cm.
-// Con un tamaño fijo de 3,5 cm, en un diseño pequeño o alargado (el logo mide 9 × 1,5 cm) las cuatro esquinas
-// tapaban todo el diseño: cualquier toque lo escalaba y ya no se podía mover
-const cornerR = (w, h) => THREE.MathUtils.clamp(Math.min(w, h) * 0.3, 0.012, 0.035);
-function drawFrame(pos, n, w, h) {
-  const pts = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([x, y]) => new THREE.Vector3(x, y, 0));
-  frame.geometry.setFromPoints(pts);
-  const s = cornerR(w, h) / 0.035;
-  pts.forEach((p, i) => { handles[i].position.copy(p); handles[i].scale.setScalar(s); });
-  frame.position.copy(pos).addScaledVector(n, 0.01); frame.quaternion.copy(helper.quaternion); frame.visible = true;
-  frame.updateMatrixWorld(true);
-}
-// ¿el puntero está sobre una esquina del diseño seleccionado? (medido en el plano del marco)
-const cornerPlane = new THREE.Plane(), cornerPt = new THREE.Vector3();
-function onCorner(e) {
-  if (!selected || !frame.visible) return false;
-  hitFromEvent(e, []);
-  cornerPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1).applyQuaternion(frame.quaternion), frame.position);
-  if (!ray.ray.intersectPlane(cornerPlane, cornerPt)) return false;
-  const q = frame.worldToLocal(cornerPt.clone()), w = selected.cm / 100, h = w / selected.aspect, r = cornerR(w, h);
-  return Math.abs(Math.abs(q.x) - w / 2) < r && Math.abs(Math.abs(q.y) - h / 2) < r;
-}
-
-async function addLayer(spec) {
-  const { canvas: c, ctx } = makeCanvas(spec.w, spec.h);
+// ---------- Estampa sobre el patrón (UV) ----------
+// Antes el diseño se proyectaba de frente (DecalGeometry), como una diapositiva: se estiraba donde la tela gira hacia el
+// costado y no seguía los pliegues. Una estampa real se imprime plana sobre la pieza de tela y luego cae con ella.
+// Los modelos de CLO traen las UV del patrón real (densidad uniforme), así que el diseño se pinta en esas UV, a su
+// tamaño en cm, en una textura por pieza (Frente y Espalda): se deforma solo como se deformaría la tela.
+const TEX = coarse ? 1024 : 2048;
+function panelTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = TEX;
   const texture = new THREE.CanvasTexture(c);
-  texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  texture.wrapS = THREE.RepeatWrapping; texture.center.set(0.5, 0.5);   // permite voltear con repeat.x = -1
-  const layer = { id: ++uid, kind: spec.kind, name: spec.name, cm: spec.cm, rot: 0, flip: false, aspect: spec.w / spec.h,
-    canvas: c, ctx, texture, material: makeMaterial(texture), draw: spec.draw, srcPx: spec.srcPx, inkLum: spec.inkLum, fixedInk: spec.fixedInk };
-  await paint(layer);
-  // se coloca en el lado visible, en el primer hueco libre para no tapar otras capas
-  const side = state.view === 'front' ? 'Frente' : 'Espalda';
-  const used = layers.filter(l => l.panel.name === side).map(l => l.localPos);
-  const spot = SPOTS.find(([x, y]) => used.every(p => Math.hypot(p.x - x, p.y - y) > 0.09)) || SPOTS[0];
-  setPose(layer, defaultHit(side, spot[0], spot[1]) || defaultHit(side, 0, -0.3));
-  fit(layer);
-  layers.push(layer);
-  select(layer);
-  rebuild(layer);
-  commit();
+  // flipY falso como las texturas de glTF: v = 0 es la fila de arriba del lienzo
+  Object.assign(texture, { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: renderer.capabilities.getMaxAnisotropy() });
+  const material = fabric.clone(); material.color.set('#ffffff'); material.map = texture;   // el color de la tela va pintado en el lienzo
+  return { canvas: c, ctx: c.getContext('2d'), texture, material };
 }
+const PANEL = { Frente: panelTexture(), Espalda: panelTexture() };
 
-// ---------- Historial (deshacer / rehacer) ----------
-const past = [], future = [];
-const snap = () => layers.map(l => ({ l, cm: l.cm, rot: l.rot, flip: l.flip, panel: l.panel, pos: l.localPos.clone(), normal: l.localNormal.clone() }));
-let current = [];
-function commit() {
-  past.push(current); if (past.length > 50) past.shift();
-  future.length = 0; current = snap(); refreshUI();
-}
-function restore(s) {
-  for (const l of layers) if (!s.some(x => x.l === l)) scene.remove(l.mesh);
-  layers.length = 0;
-  for (const x of s) {
-    Object.assign(x.l, { cm: x.cm, rot: x.rot, flip: x.flip, panel: panels.find(p => p.name === x.panel.name) || x.panel, localPos: x.pos.clone(), localNormal: x.normal.clone() });   // la pieza del modelo actual (puede haber cambiado de corte)
-    applyFlip(x.l); layers.push(x.l);
-    if (!x.l.mesh.parent) scene.add(x.l.mesh);
-    rebuild(x.l);
+// Geometría del patrón de una pieza: rango UV, metros por unidad UV, centro del cuello en UV y direcciones
+// «abajo» y «derecha de quien mira» en UV
+function uvInfo(mesh) {
+  const g = mesh.geometry, P = g.attributes.position, U = g.attributes.uv, n = P.count;
+  console.assert(U, `la pieza ${mesh.name} necesita UV`);
+  let umin = Infinity, umax = -Infinity, vmin = Infinity, vmax = -Infinity, neck = -1;
+  for (let i = 0; i < n; i++) {
+    const u = U.getX(i), v = U.getY(i);
+    umin = Math.min(umin, u); umax = Math.max(umax, u); vmin = Math.min(vmin, v); vmax = Math.max(vmax, v);
+    if (Math.abs(P.getX(i)) < 0.015 && (neck < 0 || P.getY(i) > P.getY(neck))) neck = i;
   }
-  current = s; invalidate();
-  select(layers.includes(selected) ? selected : null);
+  // metros por unidad UV: mediana de (largo 3D / largo UV) de las aristas
+  const idx = g.index, r = [], a = new THREE.Vector3(), b = new THREE.Vector3();
+  const tri = idx ? idx.count / 3 : n / 3, step = Math.max(1, Math.floor(tri / 3000));
+  for (let t = 0; t < tri; t += step) for (let e = 0; e < 3; e++) {
+    const i = idx ? idx.getX(t * 3 + e) : t * 3 + e, j = idx ? idx.getX(t * 3 + (e + 1) % 3) : t * 3 + (e + 1) % 3;
+    const du = Math.hypot(U.getX(i) - U.getX(j), U.getY(i) - U.getY(j));
+    if (du > 1e-7) r.push(a.fromBufferAttribute(P, i).distanceTo(b.fromBufferAttribute(P, j)) / du);
+  }
+  r.sort((x, y) => x - y);
+  const s = r[r.length >> 1];
+  // orientación: mínimos cuadrados x ≈ ax·u + bx·v + cx, y ≈ ay·u + by·v + cy en la zona central de la pieza
+  const yNeck = P.getY(neck), M = [0, 0, 0, 0, 0, 0, 0, 0, 0], X = [0, 0, 0], Y = [0, 0, 0];
+  for (let i = 0; i < n; i++) {
+    const x = P.getX(i), y = P.getY(i);
+    if (Math.abs(x) > 0.15 || y > yNeck - 0.05 || y < yNeck - 0.4) continue;
+    const row = [U.getX(i), U.getY(i), 1];
+    for (let p = 0; p < 3; p++) { X[p] += row[p] * x; Y[p] += row[p] * y; for (let k = 0; k < 3; k++) M[p * 3 + k] += row[p] * row[k]; }
+  }
+  const [ax, bx] = solve3(M, X), [ay, by] = solve3(M, Y);
+  const det = ax * by - bx * ay;                       // inversa de J = [[ax, bx], [ay, by]]: de (x, y) a (u, v)
+  const toUV = (x, y) => new THREE.Vector2((by * x - bx * y) / det, (-ay * x + ax * y) / det).normalize();
+  const side = mesh.name === 'Frente' ? 1 : -1;       // desde atrás, la derecha de quien mira es -x
+  const down = toUV(0, -1), right = toUV(side, 0), neckUV = new THREE.Vector2(U.getX(neck), U.getY(neck));
+  // largo de la pieza desde el cuello hasta el bajo, en metros
+  let hem = 0;
+  for (let i = 0; i < n; i++) hem = Math.max(hem, ((U.getX(i) - neckUV.x) * down.x + (U.getY(i) - neckUV.y) * down.y) * s);
+  return { umin, vmin, ur: umax - umin, vr: vmax - vmin, s, neckUV, down, right, hem };
 }
-function undo() { if (past.length) { future.push(current); restore(past.pop()); } }
-function redo() { if (future.length) { past.push(current); restore(future.pop()); } }
-function applyFlip(l) { l.texture.repeat.x = l.flip ? -1 : 1; invalidate(); }
-const SPOTS = [[0, -0.28], [0, -0.16], [0, -0.44], [0.08, -0.17], [-0.08, -0.17]];
+function solve3(M, v) {   // Cramer 3×3
+  const d = (m) => m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]);
+  const D = d(M);
+  return [0, 1, 2].map(c => d(M.map((x, i) => (i % 3 === c ? v[Math.floor(i / 3)] : x))) / D);
+}
 
-// ---------- Interacción en el lienzo ----------
-let dragging = null, resizing = null, downAt = null;
-const plane = new THREE.Plane(), pt = new THREE.Vector3();
-canvas.addEventListener('pointerdown', (e) => {
-  downAt = { x: e.clientX, y: e.clientY };
-  // escalar: arrastrar una esquina; el tamaño sigue la distancia al centro sobre el plano del gráfico
-  if (onCorner(e)) {
-    plane.copy(cornerPlane);
-    if (ray.ray.intersectPlane(plane, pt)) {
-      // centro fijo al empezar: si fit() recoloca el gráfico, la escala no se dispara
-      resizing = { layer: selected, c0: frame.position.clone(), d0: Math.max(1e-4, pt.distanceTo(frame.position)), cm0: selected.cm };
-      controls.enabled = false; canvas.setPointerCapture(e.pointerId);
-      return;
+// Archivos de los diseños: uno por diseño, bajo demanda
+const artCache = {};
+function loadImg(src) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+}
+function art(id) {
+  return artCache[id] ??= loadImg(DISENOS[id].src).then(img => {
+    if (!DISENOS[id].sobreNegro) return img;
+    // clave de luminancia: alfa = canal más brillante; se despremultiplica para conservar el color
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+    const d = ctx.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const a = Math.max(p[i], p[i + 1], p[i + 2]);
+      if (a < 10) { p[i + 3] = 0; continue; }
+      const k = 255 / a; p[i] *= k; p[i + 1] *= k; p[i + 2] *= k; p[i + 3] = a;
     }
-  }
-  const hit = hitFromEvent(e, layers.map(l => l.mesh).filter(Boolean));
-  if (!hit) return;                           // fuera de un gráfico: OrbitControls gira la prenda
-  const layer = layers.find(l => l.mesh === hit.object);
-  select(layer); controls.enabled = false;
-  // Se arrastra sobre un plano fijo frente a la pieza, conservando el punto por donde se agarró:
-  // - antes el centro saltaba bajo el cursor (en diseños grandes, un brinco de varios cm);
-  // - antes se buscaba la tela bajo el cursor: por encima del cuello el rayo cruzaba el hueco y caía en la Espalda
-  //   por dentro, así que el diseño "desaparecía" (se iba a la otra cara).
-  plane.setFromNormalAndCoplanarPoint(layer.localNormal.clone().transformDirection(layer.panel.matrixWorld), hit.point);
-  dragging = { layer, off: layer.panel.worldToLocal(hit.point.clone()).sub(layer.localPos) };
-  canvas.classList.add('dragging'); canvas.setPointerCapture(e.pointerId);
-}, { capture: true });
-canvas.addEventListener('pointermove', (e) => {
-  if (resizing) {
-    hitFromEvent(e, []);
-    if (ray.ray.intersectPlane(plane, pt)) {
-      const l = resizing.layer;
-      l.cm = THREE.MathUtils.clamp(Math.round(resizing.cm0 * pt.distanceTo(resizing.c0) / resizing.d0 * 2) / 2, +size.min, +size.max);
-      fit(l); syncSize(); queueRebuild(l); refreshChecks();
-    }
-    return;
-  }
-  if (!dragging) {
-    if (e.pointerType === 'mouse') canvas.style.cursor = onCorner(e) ? 'nwse-resize' : '';
-    return;
-  }
-  hitFromEvent(e, []);
-  if (!ray.ray.intersectPlane(plane, pt)) return;
-  const l = dragging.layer, p = l.panel.worldToLocal(pt.clone()).sub(dragging.off);
-  const hit = defaultHit(l.panel.name, p.x, p.y);   // la tela de esa misma pieza, nunca la de enfrente
-  if (hit) setPose(l, hit); else { l.localPos.x = p.x; l.localPos.y = p.y; }
-  fit(l); queueRebuild(l);
-});
-function endDrag(e) {
-  if (dragging || resizing) { dragging = resizing = null; controls.enabled = true; canvas.classList.remove('dragging'); refreshChecks(); commit(); }
-  else if (downAt && e.type === 'pointerup' && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 4) select(null);
-  downAt = null;
-}
-canvas.addEventListener('pointerup', endDrag);
-canvas.addEventListener('pointercancel', endDrag);
-
-// ---------- Panel ----------
-const $ = (id) => document.getElementById(id);
-const colorBox = $('colors');
-COLORS.forEach((c, i) => colorBox.insertAdjacentHTML('beforeend',
-  `<label class="chip swatch" style="--c:${c.hex}"><input type="radio" name="color" value="${i}" ${i === 0 ? 'checked' : ''} aria-label="${c.name}"><span></span></label>`));
-colorBox.addEventListener('change', async (e) => {
-  state.color = COLORS[+e.target.value];
-  fabric.color.set(state.color.hex); tintInner(); invalidate();
-  for (const l of layers) if (!l.fixedInk) await paint(l);
-  refreshChecks();
-});
-document.querySelectorAll('input[name=corte]').forEach(i => i.addEventListener('change', () => showCut(i.value)));
-// el modelo de un corte se pide al pasar el ratón o enfocar su botón, para que el cambio sea inmediato
-document.querySelectorAll('input[name=corte]').forEach(i => {
-  i.closest('label').addEventListener('pointerenter', () => loadCut(i.value), { once: true });
-  i.addEventListener('focus', () => loadCut(i.value), { once: true });
-});
-
-for (const [id, g] of Object.entries(GRAPHICS)) {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = g.dark ? 'gbtn dark' : 'gbtn'; b.innerHTML = `<img alt=""><span>${g.name}</span>`;
-  b.setAttribute('aria-label', `Añadir ${g.name}`);
-  const { canvas: c, ctx } = makeCanvas(Math.round(g.w / 4), Math.round(g.h / 4));
-  const thumb = g.thumb ? async () => ctx.drawImage(await loadImg(g.thumb), 0, 0, c.width, c.height) : () => g.draw(ctx, c.width, c.height, '#080808');
-  fontReady.then(thumb).then(() => {
-    b.querySelector('img').src = c.toDataURL();
-    if (g.client) g.inkLum = meanLum(c, c.width, c.height);
+    ctx.putImageData(d, 0, 0);
+    return c;
   });
-  b.addEventListener('click', () => addLayer({ kind: g.kind || 'grafico', name: g.name, w: g.w, h: g.h, cm: g.cm, draw: g.draw, srcPx: g.srcPx, fixedInk: g.fixedInk, inkLum: g.inkLum }));
-  (g.client ? $('coleccion') : $('graphics')).append(b);
 }
 
-$('add-text').addEventListener('click', () => {
-  const text = $('frase').value.trim().toUpperCase();
-  if (!text) { $('frase').focus(); return; }
-  const { ctx } = makeCanvas(1, 1); setFont(ctx, 200);
-  const w = Math.min(4096, Math.ceil(ctx.measureText(text).width + 80));
-  addLayer({ kind: 'frase', name: `Frase: ${text}`, w, h: 260, cm: Math.min(28, 4 + text.length * 2.2),
-    draw: (c, cw, ch, ink) => { c.fillStyle = ink; c.textAlign = 'center'; c.textBaseline = 'middle'; fitText(c, text, cw / 2, ch / 2 + 10, cw - 40, 200); } });
-  $('frase').value = '';
-});
-
-$('upload').addEventListener('change', (e) => {
-  const file = e.target.files[0], err = $('upload-error');
-  err.hidden = true; e.target.value = '';
-  if (!file) return;
-  const okType = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'].includes(file.type);
-  if (!okType) { err.textContent = 'Ese archivo no es una imagen compatible. Sube un PNG, JPG, WEBP o SVG.'; err.hidden = false; return; }
-  if (file.size > 15 * 1024 * 1024) { err.textContent = 'La imagen pesa más de 15 MB. Redúcela y vuelve a subirla.'; err.hidden = false; return; }
-  const img = new Image(), url = URL.createObjectURL(file);
-  img.onload = () => {
-    const scale = Math.min(1, 2048 / Math.max(img.naturalWidth, img.naturalHeight));
-    const w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
-    addLayer({ kind: 'imagen', name: `Imagen: ${file.name}`, w, h, cm: 20, srcPx: file.type === 'image/svg+xml' ? Infinity : img.naturalWidth,
-      inkLum: meanLum(img, w, h), fixedInk: true, draw: (c, cw, ch) => c.drawImage(img, 0, 0, cw, ch) })
-      .finally(() => URL.revokeObjectURL(url));
-  };
-  img.onerror = () => { err.textContent = 'No se pudo leer la imagen. Prueba con otro archivo.'; err.hidden = false; URL.revokeObjectURL(url); };
-  img.src = url;
-});
-
-function select(layer) {
-  selected = layer;
-  if (!layer) { frame.visible = false; invalidate(); } else rebuild(layer);
-  refreshUI();
-}
-const size = $('size'), rot = $('rot');
-function syncSize() { size.max = Math.floor(PRINT[selected.panel.name].x * 200); size.value = selected.cm; $('size-out').value = `${selected.cm} cm`; }   // tope = ancho imprimible de esa pieza en ese corte
-size.addEventListener('input', () => { if (!selected) return; selected.cm = +size.value; fit(selected); syncSize(); queueRebuild(selected); refreshChecks(); });
-rot.addEventListener('input', () => { if (!selected) return; selected.rot = +rot.value; $('rot-out').value = `${rot.value}°`; fit(selected); syncSize(); queueRebuild(selected); refreshChecks(); });
-size.addEventListener('change', () => selected && commit());
-rot.addEventListener('change', () => selected && commit());
-$('flip').addEventListener('click', () => { if (!selected) return; selected.flip = !selected.flip; applyFlip(selected); commit(); });
-$('center').addEventListener('click', () => {
-  if (!selected) return;
-  const name = selected.panel.name;
-  setPose(selected, defaultHit(name, 0, name === 'Frente' ? -0.28 : -0.26)); fit(selected); rebuild(selected); commit();
-});
-$('remove').addEventListener('click', () => {
-  if (!selected) return;
-  // shortcut: no se liberan texturas para poder deshacer; liberar al guardar pedidos en producción
-  scene.remove(selected.mesh);
-  layers.splice(layers.indexOf(selected), 1); select(null); commit();
-});
-$('undo').addEventListener('click', undo);
-$('redo').addEventListener('click', redo);
-document.addEventListener('keydown', (e) => {
-  if (!(e.ctrlKey || e.metaKey) || e.target.closest('input[type=text], input:not([type])')) return;
-  const k = e.key.toLowerCase();
-  if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
-  else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
-});
-$('spin').addEventListener('click', (e) => {
-  controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 4;
-  e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate));
-});
-
-function refreshUI() {
-  const list = $('layers'); list.replaceChildren();
-  layers.forEach(l => {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'layer-btn'; b.textContent = `${l.name} · ${l.panel?.name ?? ''}`;
-    b.setAttribute('aria-pressed', String(l === selected));
-    b.addEventListener('click', () => { select(l); goView(l.panel.name === 'Frente' ? 'front' : 'back'); });
-    const d = document.createElement('button');
-    d.type = 'button'; d.className = 'del'; d.textContent = '×'; d.setAttribute('aria-label', `Eliminar ${l.name}`);
-    d.addEventListener('click', () => { select(l); $('remove').click(); });
-    li.append(b, d); list.append(li);
-  });
-  $('layers-empty').hidden = layers.length > 0;
-  $('hint').textContent = layers.length ? 'Arrastra un gráfico para moverlo y una esquina azul para cambiar su tamaño. Fuera de él, giras la prenda.' : 'Añade un gráfico desde el panel.';
-  $('sel').hidden = !selected;
-  $('undo').disabled = !past.length; $('redo').disabled = !future.length;
-  if (selected) {
-    $('flip').setAttribute('aria-pressed', String(selected.flip));
-    syncSize();
-    rot.value = selected.rot; $('rot-out').value = `${selected.rot}°`;
-  }
-  refreshChecks();
+// Tamaño impreso: el de la ficha, reducido si en ese corte no cabe entre el cuello y el bajo (3 cm de margen)
+function printSize(d, info, aspect) {
+  let w = d.cm / 100, h = w / aspect;
+  const room = info.hem - d.top / 100 - 0.03;
+  if (h > room) { w *= room / h; h = room; }
+  return { w, h };
 }
 
-function technique(l) {
-  if (l.kind === 'imagen' || l.kind === 'frase') return 'DTF';
-  if (l.name === 'Logo INBOUND' && l.cm <= 10) return 'alta densidad';
-  return l.cm >= 18 ? 'serigrafía' : 'DTF';
-}
-function refreshChecks() {
-  const ul = $('checks'); ul.replaceChildren();
-  const add = (ok, text) => { const li = document.createElement('li'); li.className = ok ? 'ok' : 'warn'; li.textContent = text; ul.append(li); return ok; };
-  if (!layers.length) { $('status').textContent = 'Añade al menos un gráfico, frase o imagen.'; return; }
-  let allOk = true;
-  for (const l of layers) {
-    const w = l.cm / 100, h = w / l.aspect;
-    allOk &= add(inPrintArea(l.panel.name, l.localPos.x, l.localPos.y, w, h, l.rot),
-      inPrintArea(l.panel.name, l.localPos.x, l.localPos.y, w, h, l.rot)
-        ? `${l.name}: dentro del área imprimible (${l.panel.name.toLowerCase()}).`
-        : `${l.name}: se sale del área imprimible. Muévelo hacia el centro o redúcelo.`);
-    if (l.kind === 'imagen' && Number.isFinite(l.srcPx)) {
-      const v = Math.round(dpi(l.srcPx, l.cm));
-      allOk &= add(v >= MIN_DPI, v >= MIN_DPI ? `${l.name}: resolución suficiente (${v} ppp).`
-        : `${l.name}: resolución baja (${v} ppp). Usa una imagen de al menos ${Math.ceil(l.cm / 2.54 * MIN_DPI)} px de ancho o redúcela.`);
+let paintReq = 0;
+async function paint() {
+  const req = ++paintReq, d = DISENOS[state.diseno];
+  const image = await art(state.diseno).catch(() => null);
+  if (req !== paintReq) return;            // el usuario ya cambió de diseño, corte o color
+  for (const mesh of panels) {
+    const info = mesh.userData.uv, { ctx, texture } = PANEL[mesh.name];
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = COLORS[state.color]; ctx.fillRect(0, 0, TEX, TEX);
+    if (image && d.pieza === mesh.name) {
+      const aspect = (image.naturalWidth || image.width) / (image.naturalHeight || image.height);
+      const { w, h } = printSize(d, info, aspect);
+      // de UV a píxeles del lienzo (el rango UV de la pieza ocupa el lienzo entero)
+      const kx = TEX / info.ur, ky = TEX / info.vr, { s, down, right, neckUV } = info;
+      const cx = (d.x || 0) / 100, top = d.top / 100;
+      const u0 = neckUV.x + (down.x * top + right.x * (cx - w / 2)) / s, v0 = neckUV.y + (down.y * top + right.y * (cx - w / 2)) / s;
+      // el cuadrado unidad de la imagen va a la esquina de arriba a la izquierda con los ejes «derecha» y «abajo»
+      ctx.setTransform(right.x * w / s * kx, right.y * w / s * ky, down.x * h / s * kx, down.y * h / s * ky, (u0 - info.umin) * kx, (v0 - info.vmin) * ky);
+      ctx.drawImage(image, 0, 0, 1, 1);
+      state.printed = { w, h };
     }
-    if (l.kind === 'imagen' && l.inkLum != null) {
-      const ok = contrast(l.inkLum, lum(state.color.hex)) >= 1.6;
-      allOk &= add(ok, ok ? `${l.name}: contrasta con la prenda.` : `${l.name}: casi no contrasta con una prenda ${state.color.name.toLowerCase()}. Cambia el color de la camiseta o la imagen.`);
-    }
-    add(true, `${l.name}: técnica ${technique(l)}.`);
+    texture.repeat.set(1 / info.ur, 1 / info.vr); texture.offset.set(-info.umin / info.ur, -info.vmin / info.vr);
+    texture.needsUpdate = true;
   }
-  $('status').textContent = allOk ? 'Diseño validado: se puede producir.' : 'Revisa los avisos antes de pedirlo.';
-}
-
-function snapshot() {
-  const wasVisible = frame.visible; frame.visible = false;
-  renderer.render(scene, camera);
-  const url = canvas.toDataURL('image/png');
-  frame.visible = wasVisible;
-  return url;
-}
-$('export').addEventListener('click', () => {
-  const a = document.createElement('a');
-  a.download = 'inbound-diseno-3d.png'; a.href = snapshot(); a.click();
-});
-// Compartir (móvil): solo si el navegador permite compartir archivos
-const probeFile = new File([''], 'x.png', { type: 'image/png' });
-if (navigator.canShare && navigator.canShare({ files: [probeFile] })) {
-  $('share').hidden = false;
-  $('share').addEventListener('click', async () => {
-    const blob = await (await fetch(snapshot())).blob();
-    const file = new File([blob], 'inbound-diseno-3d.png', { type: 'image/png' });
-    try { await navigator.share({ files: [file], title: 'Mi diseño INBOUND' }); } catch { /* el usuario canceló */ }
-  });
+  if (!image) $('spec').textContent = 'No se pudo cargar el diseño. Revisa tu conexión y vuelve a elegirlo.';
+  else refreshSpec();
+  invalidate();
 }
 
 // ---------- Cargar la camiseta (un modelo por corte) ----------
-// Cada .glb se descarga una vez y queda en memoria; el del corte inicial se pide desde el primer momento (preload)
-const cutCache = {};
+// Cada .glb se descarga una vez y queda en memoria
+const cutCache = {}, panels = [];
 const gltf = new GLTFLoader();
 function loadCut(cut) {
   return cutCache[cut] ??= new Promise((res, rej) => gltf.load(CUTS[cut].file, (g) => {
     const meshes = []; g.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
-    for (const o of meshes) { o.material = fabric; o.add(new THREE.Mesh(o.geometry, fabricInner)); }   // exterior + interior en sombra; solo Frente y Espalda reciben diseños
+    for (const o of meshes) {
+      const isPanel = o.name === 'Frente' || o.name === 'Espalda';
+      if (isPanel) o.userData.uv = uvInfo(o);
+      o.material = isPanel ? PANEL[o.name].material : fabric;
+      o.add(new THREE.Mesh(o.geometry, fabricInner));   // interior en sombra, sin estampa
+    }
     res(g.scene);
   }, undefined, rej));
 }
@@ -845,7 +442,7 @@ let cutReq = 0;
 async function showCut(cut) {
   const req = ++cutReq;
   state.cut = cut;
-  const hint = $('corte-hint'); if (hint.textContent !== CUTS[cut].hint) hint.textContent = CUTS[cut].hint;
+  $('corte-hint').textContent = `${CUTS[cut].hint} Algodón 310 GSM.`;
   if (!loading.hidden || !cutCache[cut]) { loading.hidden = false; loading.innerHTML = '<p>Cargando la camiseta…</p>'; }
   let model;
   try { model = await loadCut(cut); } catch {
@@ -854,23 +451,79 @@ async function showCut(cut) {
     return;
   }
   if (req !== cutReq) return;          // el usuario ya eligió otro corte mientras este cargaba
-  shirt.clear(); shirt.add(model); shirt.updateMatrixWorld(true);
+  shirt.clear(); shirt.add(model);
   panels.length = 0;
-  model.traverse(o => { if (o.isMesh && (o.name === 'Frente' || o.name === 'Espalda')) panels.push(o); });
+  model.traverse(o => { if (o.userData.uv) panels.push(o); });
   console.assert(panels.length === 2, 'el modelo debe tener las piezas Frente y Espalda');
-  PRINT = PRINT_BY_CUT[cut];
-  // los diseños pasan a la prenda nueva en la misma posición relativa, ajustados a su área imprimible
-  for (const l of layers) {
-    const name = l.panel.name;
-    const hit = defaultHit(name, l.localPos.x, l.localPos.y) || defaultHit(name, 0, -0.3);
-    if (hit) setPose(l, hit);
-    fit(l); rebuild(l);
-  }
+  await paint();
+  if (req !== cutReq) return;
   loading.hidden = true;
-  if (selected) syncSize();
-  invalidate(); refreshUI();
-  window.__inbound = { layers, panels, addLayer, GRAPHICS, select, undo, redo, controls, renderer, showCut, state }; // para pruebas
+  invalidate();
+  window.__inbound = { state, panels, PANEL, showCut, select, controls, renderer }; // para pruebas
 }
+
+// ---------- Panel ----------
+const $ = (id) => document.getElementById(id);
+const radio = (name, value, checked, label, inner, cls = 'chip') =>
+  `<label class="${cls}"${cls.includes('swatch') ? ` style="--c:${COLORS[value]}"` : ''}><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}${label ? ` aria-label="${label}"` : ''}>${inner}</label>`;
+
+for (const [id, d] of Object.entries(DISENOS))
+  $(d.grupo === 'drop' ? 'drop' : 'coleccion').insertAdjacentHTML('beforeend',
+    radio('diseno', id, id === state.diseno, '', `<img src="${d.thumb || d.src}" alt="" loading="lazy"><span>${d.name}</span>`, 'design'));
+$('cortes').innerHTML = Object.keys(CUTS).map(c => radio('corte', c, c === state.cut, '', `<span>${c}</span>`)).join('');
+$('tallas').innerHTML = TALLAS.map(t => radio('talla', t, false, '', `<span>${t}</span>`)).join('');
+function renderColors() {
+  const allowed = DISENOS[state.diseno].colores;
+  if (!allowed.includes(state.color)) state.color = allowed[0];
+  $('colors').innerHTML = allowed.map(c => radio('color', c, c === state.color, c, '<span></span>', 'chip swatch')).join('');
+  fabric.color.set(COLORS[state.color]); tintInner();
+}
+renderColors();
+
+function refreshSpec() {
+  const d = DISENOS[state.diseno], p = state.printed;
+  if (!p) return;
+  const cm = (m) => Math.round(m * 100);
+  $('spec').textContent = `Estampa en la ${d.pieza === 'Frente' ? 'parte delantera' : 'espalda'}: ${cm(p.w)} × ${cm(p.h)} cm, a ${d.top} cm del cuello.`;
+  canvas.setAttribute('aria-label', `Camiseta ${state.cut} ${state.color.toLowerCase()} con el diseño ${d.name} en la ${d.pieza === 'Frente' ? 'parte delantera' : 'espalda'}`);
+}
+function syncURL() {
+  try { history.replaceState(null, '', `?diseno=${state.diseno}&corte=${encodeURIComponent(state.cut)}`); } catch { /* file:// o vista previa */ }
+}
+function select(id) {
+  state.diseno = id;
+  renderColors();
+  goView(DISENOS[id].pieza === 'Frente' ? 'front' : 'back');
+  syncURL(); paint();
+}
+document.querySelector('.panel').addEventListener('change', (e) => {
+  const { name, value } = e.target;
+  if (name === 'diseno') select(value);
+  else if (name === 'corte') { syncURL(); showCut(value); }
+  else if (name === 'color') { state.color = value; fabric.color.set(COLORS[value]); tintInner(); paint(); }
+  else if (name === 'talla') { state.talla = value; $('add-hint').textContent = ''; }
+});
+// el modelo de un corte se pide al pasar el ratón o enfocar su botón, para que el cambio sea inmediato
+document.querySelectorAll('input[name=corte]').forEach(i => {
+  i.closest('label').addEventListener('pointerenter', () => loadCut(i.value), { once: true });
+  i.addEventListener('focus', () => loadCut(i.value), { once: true });
+});
+
+const qty = $('cantidad');
+const setQty = (n) => { qty.value = Math.min(50, Math.max(1, Math.round(n) || 1)); };
+$('menos').addEventListener('click', () => setQty(+qty.value - 1));
+$('mas').addEventListener('click', () => setQty(+qty.value + 1));
+qty.addEventListener('change', () => setQty(+qty.value));
+$('add').addEventListener('click', () => {
+  if (!state.talla) { $('add-hint').textContent = 'Elige una talla.'; $('tallas').querySelector('input').focus(); return; }
+  if (!window.InboundCart) { $('add-hint').textContent = 'No se pudo abrir el carrito. Vuelve a cargar la página.'; return; }
+  window.InboundCart.add({ diseno: state.diseno, nombre: DISENOS[state.diseno].name, corte: state.cut, color: state.color, talla: state.talla, cantidad: +qty.value });
+});
+$('spin').addEventListener('click', (e) => {
+  controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 4;
+  e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate));
+});
+
 showCut(state.cut);
 </script>
 </body>

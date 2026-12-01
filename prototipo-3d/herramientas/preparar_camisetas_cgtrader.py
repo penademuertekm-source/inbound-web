@@ -4,14 +4,15 @@ Modelos (fashion3designn, CGTrader, Royalty Free License (no AI): uso personal y
   Normal   -> "Male regular fit tshirt"  https://www.cgtrader.com/free-3d-models/character/clothing/male-regular-fit-tshirt
   Boxy fit -> "Male oversized tshirt"    https://www.cgtrader.com/free-3d-models/character/clothing/male-oversized-tshirt
   Oversize -> la Boxy fit alargada aquí (cuerpo por debajo de la sisa y mangas), como modelo propio
+  Crop top -> la Boxy fit acortada aquí (cuerpo por debajo de la sisa, bajo a 54 cm del cuello)
 
 Uso (desde prototipo-3d; los FBX son ASCII y solo los lee el importador nuevo de Blender 5, wm.fbx_import):
-  blender --background --factory-startup --python herramientas/preparar_camisetas_cgtrader.py -- <origen.fbx> <salida.glb> [alargar]
+  blender --background --factory-startup --python herramientas/preparar_camisetas_cgtrader.py -- <origen.fbx> <salida.glb> [alargar|acortar]
 
 Pasos: separa las piezas sueltas, descarta pespuntes y vistas internas (piezas de menos de 4 cm²), de cada pieza
 doble de CLO (cara exterior + cara interior de la tela) conserva la exterior, clasifica Frente / Espalda / Mangas /
 Cuello, centra la prenda (punto más alto del cuello en z=0, frente hacia -Y = +Z en el GLB), opcionalmente la
-alarga (Oversize), reduce polígonos a un tamaño apto para móvil, cierra las costuras (pegado + faldón oculto) y copia
+alarga (Oversize) o la acorta (Crop top) moviendo también las UV del patrón, reduce polígonos a un tamaño apto para móvil, cierra las costuras (pegado + faldón oculto) y copia
 las normales de la malla original en alta para que el sombreado no muestre la reducción.
 DENSIDAD=2 en el entorno duplica las caras (solo para comparar calidad).
 """
@@ -20,7 +21,10 @@ from mathutils import Vector, Matrix
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 SRC, OUT = ARGS[:2]
-ALARGAR = len(ARGS) > 2 and ARGS[2] == "alargar"
+MODO = ARGS[2] if len(ARGS) > 2 else ""
+assert MODO in ("", "alargar", "acortar"), MODO
+ALARGAR = MODO == "alargar"
+BAJO_CROP = -0.54   # Crop top: bajo a 54 cm del punto más alto del cuello, ~12 cm bajo la sisa (hombro caído), como en las fotos
 import os
 DENSIDAD = float(os.environ.get("DENSIDAD", "1"))   # multiplicador de caras (pruebas de calidad)
 TARGET = {k: int(v * DENSIDAD) for k, v in {"Frente": 9000, "Espalda": 9000, "Mangas": 5000, "Cuello": 1500}.items()}
@@ -130,17 +134,45 @@ for name in ("Frente", "Espalda", "Mangas", "Cuello"):
     m.name = m.data.name = name
     final[name] = m
 
-if ALARGAR:
-    # Oversize: el cuerpo crece ~10 cm desde 3 cm por DEBAJO de la axila y las mangas ~25 % hacia el puño.
-    # Antes el estiramiento empezaba 2 cm por encima del punto más bajo de la sisa: el cuerpo bajaba hasta 7 mm junto a la
-    # axila y se abría un hueco entre cuerpo y manga. Ahora la sisa entera y todo lo de arriba quedan quietos.
+def uv_dir_z(m):
+    """Dirección del patrón (UV) que corresponde a la altura z: ajuste lineal z ≈ a·u + b·v + c sobre todas las esquinas.
+    Devuelve (dirección unitaria en UV, metros de z por unidad UV a lo largo de ella)."""
+    import numpy as np
+    uv = m.data.uv_layers.active.data
+    A = np.array([(uv[l.index].uv[0], uv[l.index].uv[1], 1.0) for l in m.data.loops])
+    z = np.array([m.data.vertices[l.vertex_index].co.z for l in m.data.loops])
+    a, b, _ = np.linalg.lstsq(A, z, rcond=None)[0]
+    g = math.hypot(a, b)
+    return Vector((a / g, b / g)), g
+
+if MODO:
+    # El cuerpo cambia de largo por debajo de la sisa: Oversize crece ~10 cm desde 3 cm por DEBAJO de la axila; Crop top
+    # se acorta hasta BAJO_CROP. La sisa entera y todo lo de arriba quedan quietos (si el cambio empieza más arriba, se
+    # abre un hueco entre cuerpo y manga).
+    # Las UV del patrón se mueven lo mismo que la tela: si no, la estampa (que se pinta en UV) salía estirada un 40 % en
+    # la parte baja de la Oversize, porque la tela crecía y su patrón no.
     sisa = min(v.co.z for v in final["Mangas"].data.vertices) - 0.03
     bajo = min(v.co.z for n in ("Frente", "Espalda") for v in final[n].data.vertices)
-    k = (sisa - bajo + 0.10) / (sisa - bajo)
+    k = (sisa - bajo + 0.10) / (sisa - bajo) if ALARGAR else (sisa - BAJO_CROP) / (sisa - bajo)
+    assert 0.4 < k < 1.6, k
     for n in ("Frente", "Espalda"):
-        for v in final[n].data.vertices:
+        me = final[n].data
+        d, g = uv_dir_z(final[n])
+        dz = [0.0] * len(me.vertices)
+        for v in me.vertices:
             if v.co.z < sisa:
-                v.co.z = sisa - (sisa - v.co.z) * k
+                z2 = sisa - (sisa - v.co.z) * k
+                dz[v.index] = z2 - v.co.z
+                v.co.z = z2
+        uv = me.uv_layers.active.data
+        for l in me.loops:
+            if dz[l.vertex_index]:
+                uv[l.index].uv += d * (dz[l.vertex_index] / g)
+        d2, g2 = uv_dir_z(final[n])
+        print(f"CAMISETA uv {n}: m/uv antes={g:.3f} después={g2:.3f}")
+    print(f"CAMISETA {MODO}: k_cuerpo={k:.2f} sisa_z={sisa:.3f} bajo={bajo:.3f}")
+if ALARGAR:
+    # Mangas ~25 % más largas hacia el puño (no llevan estampa, así que sus UV no importan)
     # Mangas: la costura de la sisa (vértices a menos de 1,5 cm del cuerpo) queda fija; solo se alarga lo que está
     # más allá de su punto más lejano sobre el eje de la manga. Así la manga no se despega del hombro
     from mathutils.kdtree import KDTree
@@ -161,7 +193,6 @@ if ALARGAR:
             t = (v.co - s0).dot(axis) - t0
             if t > 0:
                 v.co += axis * t * 0.25
-    print(f"CAMISETA alargada: k_cuerpo={k:.2f} sisa_z={sisa:.3f}")
 
 # Reducir polígonos pieza por pieza. (Probado: soldar las costuras y reducir todo junto dejaba dientes en los puños
 # y no cerraba más las costuras, porque CLO deja las piezas solapadas unos milímetros.)

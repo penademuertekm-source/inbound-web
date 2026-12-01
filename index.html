@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>INBOUND STUDIO | Heavyweight Oversize Culture</title>
-<meta name="description" content="Camisetas boxy fit en algodón 310+ GSM. Diseña tu INBOUND o compra el Drop 001, stock limitado.">
+<meta name="description" content="Camisetas boxy fit, oversize y crop top en algodón 310+ GSM. Drop 001 en pocas unidades: pruébala en 3D y pídela por chat.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080808'/%3E%3Ctext x='16' y='24' font-family='Arial' font-weight='900' font-size='22' text-anchor='middle' fill='%23FFFFFF'%3EI%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="assets/fuentes/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -99,7 +99,8 @@ a{color:inherit}
 }
 .header-cta{min-height:40px;padding:0 18px;font-size:15px}
 .menu-btn{display:none}
-@media (max-width:479px){.header-cta{display:none}.menu-btn{margin-left:auto}}
+.cart-btn{min-height:40px;padding:0 16px;font-size:15px;gap:6px}
+@media (max-width:479px){.header-cta{display:none}.cart-btn{margin-left:auto}}
 @media (max-width:767px){
   .logo svg{width:110px}
   .header-cta{margin-left:auto}
@@ -127,12 +128,7 @@ a{color:inherit}
 .hero-link{font-weight:700;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
 .hero-data{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s6);margin:0;padding:var(--s2) 0 0;border-top:1px solid var(--line-light);list-style:none;font-size:clamp(14px,1.2vw,18px)}
 
-/* configurator */
-.config{display:grid;gap:var(--s6)}
-.preview{position:relative;background:var(--tint);display:grid;place-items:center;padding:var(--s4) var(--s2) var(--s2);align-self:start}
-.preview svg{width:100%;max-width:520px;height:auto}
-.view-toggle{display:flex;gap:8px;justify-content:center;margin-top:var(--s2)}
-.controls{display:grid;gap:var(--s4);align-content:start}
+/* selector (chips y muestras de color) */
 .field{border:0;margin:0;padding:0;display:grid;gap:12px}
 .field legend,.field>label:first-child{padding:0;margin-bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -143,24 +139,13 @@ a{color:inherit}
 .chip input:focus-visible+span{outline:2px solid var(--ink);outline-offset:3px}
 .swatch span{width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid var(--gray);background:var(--c)}
 .swatch input:checked+span{background:var(--c);border-color:var(--white);box-shadow:0 0 0 2px var(--ink)}
-.text-input{min-height:48px;width:100%;max-width:420px;padding:0 16px;border:1.5px solid var(--ink);border-radius:999px;background:var(--tint);font:inherit;font-stretch:100%;text-transform:uppercase}
-.text-input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .hint{font-size:14px;color:var(--gray-text);margin:0}
-.check{border-top:1.5px solid var(--ink);padding-top:var(--s3);display:grid;gap:var(--s2)}
-.check h3{margin:0;font-stretch:125%;font-weight:850;font-size:21px;text-transform:uppercase}
-.check ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.check li{display:grid;grid-template-columns:130px 1fr;gap:var(--s2);border-bottom:1px solid var(--line-dark);padding-bottom:8px}
-.check li b{font-stretch:72%;font-weight:600}
-.order-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.fit{font-size:14px;margin:0;max-width:34ch}
 .status{min-height:1.55em;margin:0;font-weight:600}
-@media (min-width:1024px){
-  .config{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--s8)}
-  .preview{position:sticky;top:80px}
-}
 
 /* manifiesto: lista tipográfica + foto (composición partida) */
 .manifesto{display:grid;gap:var(--s6);align-items:center}
-.triad{margin:0;font-stretch:125%;font-weight:900;font-size:clamp(40px,5.6vw,92px);line-height:.86;letter-spacing:-.03em;text-transform:uppercase}
+.triad{margin:0;font-stretch:125%;font-weight:900;font-size:clamp(min(40px,10.4vw),5.6vw,92px);line-height:.86;letter-spacing:-.03em;text-transform:uppercase}
 .triad span{display:block}
 .manifesto-copy{display:grid;gap:var(--s4)}
 .manifesto img{width:100%;aspect-ratio:3/4;object-fit:cover}
@@ -173,35 +158,13 @@ a{color:inherit}
 .product-meta{display:flex;justify-content:space-between;gap:var(--s2);align-items:baseline;flex-wrap:wrap}
 .product .data{color:var(--gray)}
 .product a{font-weight:700;display:inline-flex;align-items:center;min-height:44px;justify-self:start;text-underline-offset:4px}
+.product-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin-top:var(--s1)}
 .site-footer a{display:inline-flex;align-items:center;min-height:44px}
 @media (min-width:700px){.drop-grid{grid-template-columns:repeat(3,1fr)}}
 .next-drop{display:grid;gap:var(--s3);align-items:center;margin-top:var(--s8);padding-top:var(--s4);border-top:1px solid var(--line-light)}
 .next-drop img{width:100%;max-width:280px;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1)}
 .next-drop p{margin:0;max-width:46ch}
 @media (min-width:860px){.next-drop{grid-template-columns:280px 1fr}}
-
-/* process */
-/* tarjetas idénticas: imagen 4:5 arriba (todas alineadas), número como dato, título, una línea */
-.steps{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(260px,21vw,340px);gap:var(--s3);overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 var(--s3);margin:0;list-style:none;scrollbar-width:none}
-.step{scroll-snap-align:start;display:grid;gap:12px;align-content:start}
-.step-media{position:relative;margin:0 0 4px}
-.step-media img{width:100%;aspect-ratio:4/5;object-fit:cover}
-.step-num{position:absolute;left:10px;top:10px;padding:3px 8px;background:var(--ink);color:var(--white)} /* pastilla: legible sobre fondos claros */
-.step p{margin:0;max-width:30ch}
-.steps-nav{display:flex;align-items:center;gap:12px;margin-top:var(--s2)}
-.steps-nav .btn{width:48px;padding:0}
-
-/* workshop */
-.techs{display:grid;gap:var(--s4)}
-.tech{display:grid;gap:12px;align-content:start}
-.tech img{width:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1) contrast(1.1)}
-.tech p{margin:0;max-width:40ch}
-.scarcity{display:grid;gap:var(--s4);margin:0 0 var(--s12);padding:0;list-style:none}
-.scarcity li{display:grid;gap:8px;border-top:1.5px solid currentColor;padding-top:var(--s2)}
-.scarcity p{margin:0;max-width:34ch}
-.subhead{margin:0 0 var(--s4)}
-@media (min-width:860px){.scarcity{grid-template-columns:repeat(3,1fr)}}
-@media (min-width:860px){.techs{grid-template-columns:repeat(3,1fr)}}
 
 /* lines */
 .lines{display:grid;gap:0;margin:0;padding:0;list-style:none;border-top:1.5px solid currentColor}
@@ -237,7 +200,7 @@ a{color:inherit}
 
 /* close + footer */
 /* Cierre: réplica de la pág. 10 del PDF (Montserrat = tipografía del original) */
-.closing{position:relative;display:grid;place-items:center;text-align:center;width:100%;aspect-ratio:16/9;min-height:560px;max-height:100svh;padding:0 var(--gutter);background:var(--ink) url(assets/cierre-fondo.webp) center/cover;font-family:"Montserrat",var(--font);color:var(--white)}
+.closing{position:relative;display:grid;place-items:center;text-align:center;width:100%;aspect-ratio:16/9;min-height:560px;max-height:100svh;padding:0 var(--gutter);background:var(--ink) url(assets/ig/cierre.webp) center/cover;font-family:"Montserrat",var(--font);color:var(--white)}
 .closing-inner{display:grid;justify-items:center;margin-top:-9.6%}
 .closing .logo-mark{width:clamp(110px,10.4vw,180px);height:auto;filter:drop-shadow(0 0 4px rgba(255,255,255,.35))}
 .closing-tag{margin:clamp(10px,1.15vw,20px) -.36em 0 0;font-weight:500;font-size:clamp(9px,.8vw,12px);letter-spacing:.36em;line-height:1.65;text-transform:uppercase;color:rgba(255,255,255,.65)}
@@ -284,26 +247,26 @@ a{color:inherit}
 
 /* registro: marcas de serigrafía en la esquina de fichas y fotos de técnica */
 .closing-tag span{display:block}
-.product,.tech{position:relative}
+.product{position:relative}
 .reg{position:absolute;top:-12px;right:-12px;z-index:1;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-dasharray:1;pointer-events:none}
 /* Revelados (racleta, peso, registro): se disparan al entrar en pantalla y corren a su propio ritmo, una sola vez.
    Antes iban ligados al scroll y, al bajar rápido, terminaban antes de verse.
    .motion la pone el script del <head> (JS + IntersectionObserver + sin "reducir movimiento"); sin ella todo se ve quieto.
    --d: retraso en cascada (80 ms) cuando entran varios a la vez; lo calcula el script del final */
 .motion :is(.section-head .display,.triad span,.closing-tag span):not(.in){clip-path:inset(-20% 100% -20% -5%)}
-.motion :is(.product,.step):not(.in){opacity:0;translate:0 -20px}
+.motion .product:not(.in){opacity:0;translate:0 -20px}
 .motion .reg:not(.in){stroke-dashoffset:1}
 /* racleta: ease-in-out, como una pasada real (arranca, cruza, frena) */
 .motion :is(.section-head .display,.triad span,.closing-tag span).in{animation:racleta-txt .75s cubic-bezier(.77,0,.175,1) var(--d,0ms) both}
 /* peso: ease-out fuerte, cae y asienta */
-.motion :is(.product,.step).in{animation:peso .65s cubic-bezier(.23,1,.32,1) var(--d,0ms) both}
+.motion .product.in{animation:peso .65s cubic-bezier(.23,1,.32,1) var(--d,0ms) both}
 .motion .reg.in{animation:registro .9s cubic-bezier(.77,0,.175,1) calc(var(--d,0ms) + .25s) both}
 
 /* Entrada (.intro: primera carga de la sesión, ~1,5 s). Todo es clicable desde el primer instante.
    La foto del hero es el LCP: nunca parte invisible, solo se asienta (escala) */
 .hero h1 .ln{display:block;width:max-content} /* "HEAVYWEIGHT" sobresale de los 9ch del h1: el recorte debe medir la palabra, no la caja */
 .intro .logo svg{animation:racleta-txt .6s cubic-bezier(.77,0,.175,1) both}
-.intro :is(.nav a,.header-cta,.menu-btn){animation:asoma .4s cubic-bezier(.23,1,.32,1) .15s both}
+.intro :is(.nav a,.header-cta,.cart-btn,.menu-btn){animation:asoma .4s cubic-bezier(.23,1,.32,1) .15s both}
 .intro .nav a:nth-child(2){animation-delay:.2s}
 .intro .nav a:nth-child(3){animation-delay:.25s}
 .intro .nav a:nth-child(4){animation-delay:.3s}
@@ -335,14 +298,6 @@ a{color:inherit}
 .hero-data{border-top:0;padding-top:0}
 .gsm-rule{flex:0 0 100%;position:relative;display:flex;justify-content:space-between;padding-top:16px;font-size:10px;text-transform:none;color:var(--gray);background:linear-gradient(var(--line-light),var(--line-light)) top/100% 1px no-repeat,repeating-linear-gradient(90deg,var(--line-light) 0 1px,transparent 1px 4%) top/100% 5px no-repeat,repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1px,transparent 1px 20%) top/100% 9px no-repeat}
 .gsm-mark{position:absolute;left:64%;top:0;height:28px;padding:14px 0 0 6px;border-left:2px solid var(--white);color:var(--white)} /* (310-150)/250 = 64% */
-/* muestras de técnica: tinta plana, punto de DTF, capas de relieve */
-.tech-title{display:flex;align-items:center;gap:10px}
-.tech-sw{width:26px;height:26px;flex:none;fill:currentColor}
-/* ruta del proceso: línea discontinua que une los 7 pasos */
-.step{position:relative;padding-top:26px}
-.step::before{content:"";position:absolute;top:6px;left:6px;right:calc(-1 * var(--s3));border-top:1.5px dashed var(--gray)}
-.step::after{content:"";position:absolute;top:1px;left:0;width:12px;height:12px;border-radius:50%;background:var(--white)}
-.step:last-child::before{display:none}
 
 @keyframes racleta-txt{from{clip-path:inset(-20% 100% -20% -5%)}to{clip-path:inset(-20% -5% -20% -5%)}}
 @keyframes registro{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -396,12 +351,11 @@ a{color:inherit}
   <a class="logo" href="#top" aria-label="INBOUND, inicio"><svg viewBox="0 0 143.8 24" aria-hidden="true"><use href="#logo-inbound"/></svg></a>
   <nav class="nav label" id="site-nav" aria-label="Secciones">
     <a href="#drop">Drop 001</a>
-    <a href="#disena">Estudio</a>
-    <a href="#proceso">Proceso</a>
-    <a href="#taller">Taller</a>
+    <a href="#estudio">Estudio</a>
     <a href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Instagram</a>
   </nav>
-  <a class="btn btn-solid header-cta" href="#disena">Diseña la tuya</a>
+  <a class="btn btn-solid header-cta" href="prototipo-3d/">Pruébala en 3D</a>
+  <button class="btn btn-ghost cart-btn" type="button" data-cart-open>Carrito <span data-cart-count>0</span></button>
   <button class="btn btn-ghost menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menú</button>
 </header>
 
@@ -410,16 +364,16 @@ a{color:inherit}
     <img class="hero-art" src="assets/marca/destello-hero.webp" alt="" width="1536" height="1024" fetchpriority="high">
     <div class="hero-copy">
       <h1 id="hero-title" class="display" lang="en"><span class="ln">Heavyweight</span> <span class="ln">Oversize</span> <span class="ln">Culture.</span></h1>
-      <p class="lede">310 gramos. Corte boxy u oversize. Tu diseño o el nuestro.</p>
+      <p class="lede">310 gramos. Boxy fit, oversize o crop top.</p>
       <div class="hero-actions">
-        <a class="btn btn-solid" href="#disena">Diseña la tuya</a>
+        <a class="btn btn-solid" href="prototipo-3d/">Pruébala en 3D</a>
         <a class="hero-link" href="#drop">Ver el Drop 001</a>
       </div>
     </div>
     <ul class="hero-data data">
       <!-- regla de gramaje (Fase 2c): escala 150–400 g/m², marca en 310 -->
       <li class="gsm-rule" aria-hidden="true"><span>150</span><span class="gsm-mark">310</span><span>400 g/m²</span></li>
-      <li>310+ GSM</li><li>Boxy / Oversize</li><li>Drop 001</li><li>Hecho en Colombia</li>
+      <li>310+ GSM</li><li>Boxy / Oversize / Crop top</li><li>Drop 001</li><li>Hecho en Colombia</li>
     </ul>
   </section>
 
@@ -427,43 +381,46 @@ a{color:inherit}
     <div class="manifesto">
       <div class="manifesto-copy">
         <h2 id="manifiesto-title" class="triad"><span>Entra.</span> <span>Impacta.</span> <span>Trasciende.</span></h2>
-        <p class="lede muted">INBOUND es ropa pesada hecha en Colombia para quien no pide permiso. Algodón que se siente, cortes amplios y gráficos que no pasan desapercibidos.</p>
+        <p class="lede muted">INBOUND es ropa pesada hecha en Colombia para quien no pide permiso. Algodón de 310 gramos, cortes amplios y gráficos de gran formato.</p>
         <p class="h3" lang="en">Own your style.</p>
       </div>
-      <img src="assets/hero-espaldas.webp" alt="Dos modelos de espaldas con camisetas negras oversize de INBOUND: una con el logo, otra con una huella dactilar gigante." loading="lazy" width="600" height="800">
+      <img src="assets/ig/manifiesto.webp" alt="Tres modelos de noche junto a un coche: dos con el crop top Destello y una con la oversize del rostro." loading="lazy" width="1200" height="1600">
     </div>
   </section>
 
   <section id="drop" class="section" aria-labelledby="drop-title">
     <div class="section-head">
       <h2 id="drop-title" class="display h2" lang="en">Drop 001</h2>
-      <p class="lede muted">Primera tirada. Pocas unidades por diseño. Se pide por mensaje directo.</p>
+      <p class="lede muted">Primera tirada. Pocas unidades por diseño. Añádela al carrito y envíanos el pedido por chat.</p>
     </div>
     <div class="drop-grid">
       <article class="product">
         <svg class="reg" aria-hidden="true"><use href="#reg"/></svg>
-        <button class="quick" type="button" aria-label="Ver Siluetas de cerca" data-worn="assets/lineas/grafica.jpg" data-worn-alt="Modelo de espaldas con la camiseta Siluetas puesta."><img src="assets/drop-siluetas.webp" alt="Espalda de una camiseta negra boxy con dos siluetas difuminadas en azul y blanco y la etiqueta INBOUND, Hecho en Colombia." loading="lazy" width="1245" height="1245"><span class="quick-hint data" aria-hidden="true">Ver de cerca</span></button>
+        <button class="quick" type="button" aria-label="Ver Siluetas de cerca" data-worn="assets/ig/linea-grafica.webp" data-worn-alt="Modelo de espaldas con la camiseta Siluetas puesta."><img src="assets/drop-siluetas.webp" alt="Espalda de una camiseta negra boxy con dos siluetas difuminadas en azul y blanco y la etiqueta INBOUND, Hecho en Colombia." loading="lazy" width="1245" height="1245"><span class="quick-hint data" aria-hidden="true">Ver de cerca</span></button>
         <div class="product-meta"><h3 class="h3">Siluetas</h3><span class="data">IB-001</span></div>
-        <p class="data" style="margin:0">Boxy fit, 310 GSM</p>
-        <a href="https://ig.me/m/inbound.st" target="_blank" rel="noopener">Pedir por DM</a>
+        <p class="data" style="margin:0">Boxy fit, algodón 310 GSM</p>
+        <p class="muted fit">Ancha y corta, de caída recta y cuadrada.</p>
+        <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="siluetas" data-nombre="Siluetas" data-corte="Boxy fit">Añadir al carrito</button><a href="prototipo-3d/?diseno=siluetas&amp;corte=Boxy%20fit">Verla en 3D</a></div>
       </article>
       <article class="product">
         <svg class="reg" aria-hidden="true"><use href="#reg"/></svg>
-        <button class="quick" type="button" aria-label="Ver Destello de cerca" data-worn="assets/lineas/drop-top.jpg" data-worn-alt="Modelo con el drop top Destello puesto, de frente y de espaldas."><img src="assets/drop-destello.webp" alt="Camiseta corta negra con una estrella blanca que gotea y el texto INBOUND." loading="lazy" width="1245" height="1245"><span class="quick-hint data" aria-hidden="true">Ver de cerca</span></button>
+        <button class="quick" type="button" aria-label="Ver Destello de cerca" data-worn="assets/ig/linea-croptop.webp" data-worn-alt="Modelo con el crop top Destello puesto, junto a una mesa de billar."><img src="assets/drop-destello.webp" alt="Camiseta corta negra con una estrella blanca que gotea y el texto INBOUND." loading="lazy" width="1245" height="1245"><span class="quick-hint data" aria-hidden="true">Ver de cerca</span></button>
         <div class="product-meta"><h3 class="h3">Destello</h3><span class="data">IB-002</span></div>
-        <p class="data" style="margin:0">Drop top, 310 GSM</p>
-        <a href="https://ig.me/m/inbound.st" target="_blank" rel="noopener">Pedir por DM</a>
+        <p class="data" style="margin:0">Crop top, algodón 310 GSM</p>
+        <p class="muted fit">Corta por encima de la cintura, con el ancho del boxy.</p>
+        <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="destello" data-nombre="Destello" data-corte="Crop top">Añadir al carrito</button><a href="prototipo-3d/?diseno=destello&amp;corte=Crop%20top">Verla en 3D</a></div>
       </article>
       <article class="product">
         <svg class="reg" aria-hidden="true"><use href="#reg"/></svg>
         <button class="quick" type="button" aria-label="Ver Anónimo 26 de cerca"><img src="assets/drop-balaclava.webp" alt="Camiseta negra con el retrato de un rostro cubierto por un pasamontañas de malla y el año 2026." loading="lazy" width="388" height="377"><span class="quick-hint data" aria-hidden="true">Ver de cerca</span></button>
         <div class="product-meta"><h3 class="h3">Anónimo 26</h3><span class="data">IB-003</span></div>
-        <p class="data" style="margin:0">Boxy fit, 310 GSM</p>
-        <a href="https://ig.me/m/inbound.st" target="_blank" rel="noopener">Pedir por DM</a>
+        <p class="data" style="margin:0">Boxy fit, algodón 310 GSM</p>
+        <p class="muted fit">Ancha y corta, de caída recta y cuadrada.</p>
+        <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="anonimo26" data-nombre="Anónimo 26" data-corte="Boxy fit">Añadir al carrito</button></div>
       </article>
     </div>
     <div class="next-drop">
-      <img src="assets/estudio-bocetos.webp" alt="Diseñador con capucha frente a una pared de bocetos de camisetas con notas de próximamente." loading="lazy" width="576" height="720">
+      <img src="assets/ig/drop-002.webp" alt="Modelo de noche con una camiseta negra oversize con el gráfico de un rostro." loading="lazy" width="900" height="1125">
       <div>
         <h3 class="h3" lang="en">Drop 002</h3>
         <p class="muted">En el taller. Lo enseñamos primero en Instagram.</p>
@@ -472,144 +429,11 @@ a{color:inherit}
     </div>
   </section>
 
-  <section id="disena" class="section light" aria-labelledby="disena-title">
+  <section id="estudio" class="section light" aria-labelledby="estudio-title">
     <div class="section-head">
-      <h2 id="disena-title" class="display h2">Diseña la tuya</h2>
-      <p class="lede muted">Tú pones la idea. Nosotros, el peso. Arma tu camiseta aquí o ábrela en 3D con tus propios gráficos.</p>
-      <div><a class="btn btn-solid" href="prototipo-3d/index.html">Abrir el estudio 3D</a></div>
-    </div>
-
-    <div class="config">
-      <div class="preview">
-        <svg id="tee" viewBox="0 0 440 470" role="img" aria-labelledby="tee-desc">
-          <desc id="tee-desc">Vista previa de tu camiseta</desc>
-          <path id="tee-body" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>
-          <path id="tee-neck" fill="none" stroke-width="7"/>
-          <g id="tee-print"></g>
-        </svg>
-        <div class="view-toggle" role="group" aria-label="Vista">
-          <label class="chip"><input type="radio" name="view" value="espalda" checked><span>Espalda</span></label>
-          <label class="chip"><input type="radio" name="view" value="frente"><span>Frente</span></label>
-        </div>
-      </div>
-
-      <form class="controls" id="config-form">
-        <fieldset class="field">
-          <legend class="label">Corte</legend>
-          <div class="chips">
-            <label class="chip"><input type="radio" name="corte" value="Normal"><span>Normal</span></label>
-            <label class="chip"><input type="radio" name="corte" value="Oversize" checked><span>Oversize</span></label>
-            <label class="chip"><input type="radio" name="corte" value="Boxy fit"><span>Boxy fit</span></label>
-          </div>
-          <p class="hint" id="corte-hint" aria-live="polite">Holgada y larga, con el hombro caído.</p>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend class="label">Color de la prenda</legend>
-          <div class="chips" id="colors"></div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend class="label">Gramaje</legend>
-          <div class="chips">
-            <label class="chip"><input type="radio" name="gramaje" value="250 g"><span>250 g, más fluida</span></label>
-            <label class="chip"><input type="radio" name="gramaje" value="310 g" checked><span>310 g, más estructura</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend class="label">Gráfico en la espalda</legend>
-          <div class="chips">
-            <label class="chip"><input type="radio" name="grafico" value="Estrella" checked><span>Estrella</span></label>
-            <label class="chip"><input type="radio" name="grafico" value="Eclipse"><span>Eclipse</span></label>
-            <label class="chip"><input type="radio" name="grafico" value="The future is yours"><span lang="en">The future is yours</span></label>
-            <label class="chip"><input type="radio" name="grafico" value="Logo grande"><span>Logo grande</span></label>
-            <label class="chip"><input type="radio" name="grafico" value="Sin gráfico"><span>Sin gráfico</span></label>
-          </div>
-        </fieldset>
-
-        <div class="field">
-          <label class="label" for="frase">Frase en el pecho</label>
-          <input class="text-input" id="frase" name="frase" maxlength="18" value="INBOUND" autocomplete="off" aria-describedby="frase-hint">
-          <p class="hint" id="frase-hint">Hasta 18 caracteres. Déjala vacía si no quieres frase.</p>
-        </div>
-
-        <fieldset class="field">
-          <legend class="label">Talla</legend>
-          <div class="chips">
-            <label class="chip"><input type="radio" name="talla" value="S"><span>S</span></label>
-            <label class="chip"><input type="radio" name="talla" value="M"><span>M</span></label>
-            <label class="chip"><input type="radio" name="talla" value="L" checked><span>L</span></label>
-            <label class="chip"><input type="radio" name="talla" value="XL"><span>XL</span></label>
-          </div>
-        </fieldset>
-
-        <div class="check">
-          <h3>Tu diseño</h3>
-          <ul id="summary"></ul>
-          <div class="order-actions">
-            <button class="btn btn-solid" type="button" id="copy-order">Copiar pedido</button>
-            <a class="btn btn-ghost" href="https://ig.me/m/inbound.st" target="_blank" rel="noopener">Abrir chat de Instagram</a>
-          </div>
-          <p class="status" id="status" role="status"></p>
-        </div>
-      </form>
-    </div>
-  </section>
-
-  <section id="proceso" class="section" aria-labelledby="proceso-title">
-    <div class="section-head">
-      <h2 id="proceso-title" class="display h2-m">Del diseño a la prenda</h2>
-      <p class="lede muted">De tu pantalla a tu puerta, en un solo taller.</p>
-    </div>
-    <ol class="steps" tabindex="0" aria-label="Pasos del proceso, desplázate horizontalmente">
-      <!-- Imágenes generadas con IA (Figma, provisionales): sustituir por fotos reales del taller -->
-      <li class="step"><figure class="step-media"><img src="assets/proceso/01-elige.jpg" alt="" loading="lazy" width="960" height="1200"><span class="step-num data">01</span></figure><h3 class="h3">Elige</h3><p class="muted">Corte boxy u oversize, color y gramaje según la caída que buscas.</p></li>
-      <li class="step"><figure class="step-media"><img src="assets/proceso/02-disena.jpg" alt="" loading="lazy" width="960" height="1200"><span class="step-num data">02</span></figure><h3 class="h3">Diseña</h3><p class="muted">Gráficos de la marca, tu frase o tu imagen. La ves en 3D antes de pedirla.</p></li>
-      <li class="step"><figure class="step-media"><img src="assets/proceso/03-validamos.jpg" alt="" loading="lazy" width="960" height="1200"><span class="step-num data">03</span></figure><h3 class="h3">Validamos</h3><p class="muted">Revisamos que se pueda producir y que siga siendo INBOUND.</p></li>
-      <li class="step"><figure class="step-media"><img src="assets/proceso/04-producimos.jpg" alt="" loading="lazy" width="960" height="1200"><span class="step-num data">04</span></figure><h3 class="h3">Producimos</h3><p class="muted">Serigrafía, DTF o alta densidad: la técnica la decide tu diseño.</p></li>
-      <li class="step"><figure class="step-media"><img src="assets/proceso/05-controlamos.jpg" alt="" loading="lazy" width="960" height="1200"><span class="step-num data">05</span></figure><h3 class="h3">Controlamos</h3><p class="muted">Estampado, medidas y acabados, prenda por prenda.</p></li>
-      <li class="step"><figure class="step-media"><img src="assets/proceso/06-empacamos.jpg" alt="" loading="lazy" width="960" height="1200"><span class="step-num data">06</span></figure><h3 class="h3">Empacamos</h3><p class="muted">La caja se cierra solo cuando todo está como lo pediste.</p></li>
-      <li class="step"><figure class="step-media"><img src="assets/proceso/07-entregamos.jpg" alt="" loading="lazy" width="960" height="1200"><span class="step-num data">07</span></figure><h3 class="h3">Entregamos</h3><p class="muted">A la puerta de tu casa.</p></li>
-    </ol>
-    <div class="steps-nav">
-      <button class="btn btn-ghost" type="button" data-steps="-1" aria-label="Paso anterior">‹</button>
-      <button class="btn btn-ghost" type="button" data-steps="1" aria-label="Paso siguiente">›</button>
-      <span class="data" id="steps-pos" aria-live="polite">01 / 07</span>
-    </div>
-  </section>
-
-  <section id="taller" class="section light" aria-labelledby="taller-title">
-    <div class="section-head">
-      <h2 id="taller-title" class="display h2-m">Por qué hay pocas</h2>
-      <p class="lede muted">La serigrafía no se apura. Cada diseño pide su propio marco, ajustes y pruebas, y el taller produce una cantidad limitada al día. Por eso cada tirada es corta.</p>
-    </div>
-    <ul class="scarcity">
-      <li><span class="data">Preparación</span><p>Antes de la primera camiseta hay que diseñar, insolar y armar el marco.</p></li>
-      <li><span class="data">Cambios</span><p>Cada diseño nuevo implica otros ajustes y otras pruebas de color.</p></li>
-      <li><span class="data">Capacidad</span><p>El taller procesa una cantidad limitada de prendas por día.</p></li>
-    </ul>
-    <h3 class="h3 subhead">Cada técnica donde rinde más</h3>
-    <div class="techs">
-      <article class="tech">
-        <svg class="reg" aria-hidden="true"><use href="#reg"/></svg>
-        <img src="assets/tec-serigrafia.jpg" alt="Pulpo de serigrafía manual: marco con el logo INBOUND en la malla, racleta y una camiseta negra en la plancha." width="1200" height="900" loading="lazy">
-        <h4 class="h3 tech-title"><svg class="tech-sw" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32"/></svg>Serigrafía</h4>
-        <p class="muted">Gráficos grandes. Tinta que se queda en la tela.</p>
-      </article>
-      <article class="tech">
-        <svg class="reg" aria-hidden="true"><use href="#reg"/></svg>
-        <img src="assets/tec-dtf.jpg" alt="Impresora DTF sacando una película impresa con la estrella y el logo INBOUND repetidos." width="1200" height="900" loading="lazy">
-        <h4 class="h3 tech-title"><svg class="tech-sw" viewBox="0 0 40 40" aria-hidden="true"><pattern id="sw-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.4"/></pattern><rect x="4" y="4" width="32" height="32" fill="url(#sw-dots)"/></svg>DTF</h4>
-        <p class="muted">Letras y detalles finos. Se imprime en film y se fija con prensa térmica.</p>
-      </article>
-      <article class="tech">
-        <svg class="reg" aria-hidden="true"><use href="#reg"/></svg>
-        <!-- Imagen IA (Figma, archivo "INBOUND – imágenes del proceso"), provisional hasta tener foto real del taller -->
-        <img src="assets/tec-alta-densidad.png" alt="Prensa de marquillas con una etiqueta negra que lleva el logo INBOUND en relieve de alta densidad." width="960" height="720" loading="lazy">
-        <h4 class="h3 tech-title"><svg class="tech-sw" viewBox="0 0 40 40" aria-hidden="true"><rect x="12" y="4" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="8" y="8" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="12" width="24" height="24"/></svg>Alta densidad</h4>
-        <p class="muted">Marquillas con relieve que se siente al tacto y aguanta lavado tras lavado.</p>
-      </article>
+      <h2 id="estudio-title" class="display h2">Estudio 3D</h2>
+      <p class="lede muted">Elige un diseño y un corte: boxy fit, oversize o crop top. Gírala y mira dónde cae la estampa antes de pedirla.</p>
+      <div><a class="btn btn-solid" href="prototipo-3d/">Abrir el estudio 3D</a></div>
     </div>
   </section>
 
@@ -618,37 +442,37 @@ a{color:inherit}
       <h2 id="lineas-title" class="display h2-m">Tu estilo, nuestra esencia</h2>
       <p class="lede muted">Tres líneas. La misma base.</p>
     </div>
-    <!-- Fotos: PDF de estrategia p08 (KlingAI) recortadas sin la interfaz de tienda; provisionales hasta tener originales.
+    <!-- Fotos: publicaciones de @inbound.st (con permiso de la marca).
          Pendiente del cliente: la foto de Clásica es camiseta, el texto dice camisa de botón. -->
     <div class="lineas-body">
       <div class="lineas-media" aria-hidden="true">
-        <img src="assets/lineas/clasica.jpg" alt="" width="1200" height="1500" loading="lazy">
-        <img src="assets/lineas/drop-top.jpg" alt="" width="1200" height="1500" loading="lazy">
-        <img src="assets/lineas/grafica.jpg" alt="" width="1200" height="1500" loading="lazy">
+        <img src="assets/ig/linea-clasica.webp" alt="" width="1200" height="1500" loading="lazy">
+        <img src="assets/ig/linea-croptop.webp" alt="" width="1086" height="1357" loading="lazy">
+        <img src="assets/ig/linea-grafica.webp" alt="" width="1086" height="1357" loading="lazy">
       </div>
       <ol class="lines">
         <li class="line">
-          <figure class="line-media"><img src="assets/lineas/clasica.jpg" alt="Dos modelos de frente y de espalda con camiseta negra lisa y logo INBOUND discreto" width="1200" height="1500" loading="lazy"></figure>
+          <figure class="line-media"><img src="assets/ig/linea-clasica.webp" alt="Modelo con camiseta negra lisa y el logo INBOUND pequeño en el pecho" width="1200" height="1500" loading="lazy"></figure>
           <p class="data line-num">01</p>
           <h3 class="h3">Clásica</h3>
           <p class="data line-tags">Clásico · Elegante · Atemporal</p>
-          <p class="muted">Camisas de botón, manga larga y corta. Diseño mínimo: los detalles marcan la diferencia.</p>
+          <p class="muted">Camisas de botón, manga larga y corta. Diseño mínimo, con el logo pequeño.</p>
           <ul class="swatches" aria-label="Colores: negro, blanco, gris, beige y azul marino"><li style="--c:#080808"></li><li style="--c:#FFFFFF"></li><li style="--c:#858585"></li><li style="--c:#D6D0C5"></li><li style="--c:#1F2A44"></li></ul>
         </li>
         <li class="line">
-          <figure class="line-media"><img src="assets/lineas/drop-top.jpg" alt="Modelo de frente y de espalda con drop top negro con el gráfico Destello" width="1200" height="1500" loading="lazy"></figure>
+          <figure class="line-media"><img src="assets/ig/linea-croptop.webp" alt="Modelo con crop top negro con el gráfico Destello, junto a una mesa de billar" width="1086" height="1357" loading="lazy"></figure>
           <p class="data line-num">02</p>
-          <h3 class="h3">Drop top</h3>
-          <p class="data line-tags">Drop top · Moderna · Versátil</p>
-          <p class="muted">Drop top, oversize y boxy fit en tonos neutros. Cómodas para el día a día.</p>
+          <h3 class="h3">Crop top</h3>
+          <p class="data line-tags">Crop top · Moderna · Versátil</p>
+          <p class="muted">Crop top, oversize y boxy fit en negro, blanco, gris y beige.</p>
           <ul class="swatches" aria-label="Colores: negro, blanco, gris y beige"><li style="--c:#080808"></li><li style="--c:#FFFFFF"></li><li style="--c:#858585"></li><li style="--c:#D6D0C5"></li></ul>
         </li>
         <li class="line">
-          <figure class="line-media"><img src="assets/lineas/grafica.jpg" alt="Dos modelos con camiseta oversize negra, una de espalda con estampado de siluetas azules" width="1200" height="1500" loading="lazy"></figure>
+          <figure class="line-media"><img src="assets/ig/linea-grafica.webp" alt="Modelo de espaldas frente a una máquina recreativa con la camiseta Siluetas" width="1086" height="1357" loading="lazy"></figure>
           <p class="data line-num">03</p>
           <h3 class="h3">Gráfica</h3>
           <p class="data line-tags">Estampados · Urbano · Expresión</p>
-          <p class="muted">Estampados originales en oversize y boxy fit, con raíz en la cultura urbana. Variedad de colores y combinaciones.</p>
+          <p class="muted">Estampados propios en oversize y boxy fit, de gran formato en la espalda o el pecho.</p>
         </li>
       </ol>
     </div>
@@ -673,8 +497,9 @@ a{color:inherit}
         <p class="data muted" id="quick-code"></p>
         <h2 class="display h2-m" id="quick-title"></h2>
         <p class="data" id="quick-spec"></p>
-        <p class="muted">Primera tirada, pocas unidades. Se pide por mensaje directo: te confirmamos talla y entrega.</p>
-        <div class="quick-actions"><a class="btn btn-solid" href="https://ig.me/m/inbound.st" target="_blank" rel="noopener">Pedir por DM</a><button class="btn" type="button" data-close>Cerrar</button></div>
+        <p class="muted" id="quick-fit"></p>
+        <p class="muted">Primera tirada, pocas unidades. Eliges la talla en el carrito y te confirmamos precio y entrega por chat.</p>
+        <div class="quick-actions"><button class="btn btn-solid" type="button" data-add id="quick-add">Añadir al carrito</button><button class="btn" type="button" data-close>Cerrar</button></div>
       </div>
     </div>
   </dialog>
@@ -687,10 +512,7 @@ a{color:inherit}
       <h2 class="data">Explora</h2>
       <ul>
         <li><a href="#drop">Drop 001</a></li>
-        <li><a href="#disena">Estudio</a></li>
-        <li><a href="prototipo-3d/index.html">Estudio 3D</a></li>
-        <li><a href="#proceso">Proceso</a></li>
-        <li><a href="#taller">Taller</a></li>
+        <li><a href="prototipo-3d/">Estudio 3D</a></li>
       </ul>
     </div>
     <div>
@@ -708,153 +530,6 @@ a{color:inherit}
 
 <script>
 (() => {
-  const COLORS = [
-    { name: "Negro", hex: "#080808", dark: true },
-    { name: "Blanco", hex: "#FFFFFF", dark: false },
-    { name: "Gris", hex: "#858585", dark: true },
-    { name: "Beige", hex: "#D6D0C5", dark: false },
-  ];
-  const INK_LIGHT = "#FFFFFF", INK_DARK = "#080808";
-  const NS = "http://www.w3.org/2000/svg";
-  const form = document.getElementById("config-form");
-  const colorBox = document.getElementById("colors");
-
-  COLORS.forEach((c, i) => {
-    colorBox.insertAdjacentHTML("beforeend",
-      `<label class="chip swatch" style="--c:${c.hex}"><input type="radio" name="color" value="${c.name}" ${i === 0 ? "checked" : ""} aria-label="${c.name}"><span></span></label>`);
-  });
-
-  // Siluetas (calcadas de los modelos 3D del estudio): normal = proporción 0,65 ancho/largo, hombro en su sitio y manga
-  // que cae a ~40°; oversize = más ancha y larga, hombro caído;
-  // boxy = la más ancha y la más corta. hw = medio ancho, len = largo, sl = manga, arm = sisa, cuff = puño (exterior/interior)
-  const CUTS = {
-    "Normal":   { hw: 124, len: 380, sl: 76, arm: 112, cuffOut: 88,  cuffIn: 130, hint: "Corte clásico: hombro en su sitio y largo de siempre." },
-    "Oversize": { hw: 132, len: 410, sl: 82, arm: 128, cuffOut: 120, cuffIn: 168, hint: "Holgada y larga, con el hombro caído." },
-    "Boxy fit": { hw: 150, len: 370, sl: 70, arm: 128, cuffOut: 120, cuffIn: 168, hint: "Ancha y corta, de caída recta y cuadrada." },
-  };
-  function teePath(cut) {
-    const cx = 220, top = 30, { hw, len, sl, arm, cuffOut, cuffIn } = CUTS[cut] || CUTS.Oversize;
-    const p = [
-      [cx - 46, top], [cx - hw + 14, top + 22], [cx - hw - sl + 20, top + cuffOut], [cx - hw - sl + 52, top + cuffIn],
-      [cx - hw, top + arm], [cx - hw + 4, top + len], [cx + hw - 4, top + len], [cx + hw, top + arm],
-      [cx + hw + sl - 52, top + cuffIn], [cx + hw + sl - 20, top + cuffOut], [cx + hw - 14, top + 22], [cx + 46, top],
-    ];
-    return { d: "M" + p.map(q => q.join(",")).join(" L") + " Q" + cx + "," + (top + 34) + " " + p[0].join(",") + " Z", top, len, hw };
-  }
-
-  function el(tag, attrs, text) {
-    const n = document.createElementNS(NS, tag);
-    for (const k in attrs) n.setAttribute(k, attrs[k]);
-    if (text != null) n.textContent = text;
-    return n;
-  }
-
-  function star(g, ink, x, y, r) {
-    const k = r * 0.16;
-    g.append(el("path", { d: `M${x},${y - r} Q${x + k},${y - k} ${x + r},${y} Q${x + k},${y + k} ${x},${y + r} Q${x - k},${y + k} ${x - r},${y} Q${x - k},${y - k} ${x},${y - r} Z`, fill: ink }));
-  }
-
-  function techniqueFor(s) {
-    const t = [];
-    if (s.grafico !== "Sin gráfico") t.push("Serigrafía para el gráfico");
-    if (s.frase) t.push("DTF para la frase");
-    t.push("marquilla en alta densidad");
-    return t.join(", ");
-  }
-
-  function state() {
-    const f = new FormData(form);
-    return {
-      corte: f.get("corte"), color: f.get("color"), gramaje: f.get("gramaje"),
-      grafico: f.get("grafico"), frase: (f.get("frase") || "").trim().toUpperCase(), talla: f.get("talla"),
-      view: document.querySelector('input[name="view"]:checked').value,
-    };
-  }
-
-  function render() {
-    const s = state();
-    const color = COLORS.find(c => c.name === s.color);
-    const ink = color.dark ? INK_LIGHT : INK_DARK;
-    const shape = teePath(s.corte);
-    const hint = document.getElementById("corte-hint"), hintText = (CUTS[s.corte] || CUTS.Oversize).hint;
-    if (hint.textContent !== hintText) hint.textContent = hintText;   // solo al cambiar de corte: el lector de pantalla no lo repite
-    const body = document.getElementById("tee-body");
-    body.setAttribute("d", shape.d);
-    body.setAttribute("fill", color.hex);
-    const neck = document.getElementById("tee-neck");
-    const nTop = shape.top, cx = 220;
-    neck.setAttribute("d", s.view === "frente"
-      ? `M${cx - 46},${nTop} Q${cx},${nTop + 34} ${cx + 46},${nTop}`
-      : `M${cx - 46},${nTop} Q${cx},${nTop + 12} ${cx + 46},${nTop}`);
-    neck.setAttribute("stroke", color.dark ? "rgba(255,255,255,.12)" : "rgba(0,0,0,.12)");
-
-    const g = document.getElementById("tee-print");
-    g.replaceChildren();
-    const font = { "font-family": "Archivo, Arial, sans-serif", "font-weight": 900, "font-stretch": "125%", "text-anchor": "middle", fill: ink };
-
-    if (s.view === "frente") {
-      if (s.frase) {
-        const size = Math.max(11, Math.min(22, 260 / s.frase.length));
-        g.append(el("text", { ...font, x: cx, y: nTop + 100, "font-size": size, "letter-spacing": "1" }, s.frase));
-      }
-      // marquilla de alta densidad
-      g.append(el("rect", { x: cx - shape.hw + 26, y: nTop + shape.len - 52, width: 46, height: 16, fill: ink }));
-      g.append(el("text", { ...font, fill: color.hex, x: cx - shape.hw + 49, y: nTop + shape.len - 40.5, "font-size": 8 }, "INBOUND"));
-    } else {
-      const midY = nTop + shape.len * 0.48;
-      g.append(el("text", { ...font, x: cx, y: nTop + 70, "font-size": 15, "letter-spacing": "4" }, "INBOUND"));
-      if (s.grafico === "Estrella") {
-        g.append(el("circle", { cx, cy: midY, r: 84, fill: "none", stroke: ink, "stroke-width": 1.5 }));
-        star(g, ink, cx, midY, 72);
-        star(g, ink, cx + 62, midY - 58, 12);
-      } else if (s.grafico === "Eclipse") {
-        g.append(el("circle", { cx, cy: midY, r: 80, fill: ink }));
-        g.append(el("circle", { cx: cx + 18, cy: midY - 10, r: 74, fill: color.hex }));
-        g.append(el("circle", { cx, cy: midY, r: 92, fill: "none", stroke: ink, "stroke-width": 1, "stroke-dasharray": "2 6" }));
-      } else if (s.grafico === "The future is yours") {
-        ["THE", "FUTURE", "IS YOURS"].forEach((w, i) =>
-          g.append(el("text", { ...font, x: cx, y: midY - 30 + i * 46, "font-size": 40 }, w)));
-      } else if (s.grafico === "Logo grande") {
-        g.append(el("text", { ...font, x: cx, y: midY + 22, "font-size": 64, textLength: 240, lengthAdjust: "spacingAndGlyphs" }, "INBOUND"));
-        g.append(el("text", { ...font, "font-weight": 500, "font-stretch": "100%", x: cx, y: midY + 52, "font-size": 11, "letter-spacing": "3" }, "ESTABLISHED 2025"));
-      }
-    }
-
-    document.getElementById("tee-desc").textContent =
-      `Camiseta ${s.corte.toLowerCase()} color ${s.color.toLowerCase()}, vista de ${s.view}.`;
-
-    const rows = [
-      ["Corte", s.corte], ["Color", s.color], ["Gramaje", s.gramaje], ["Gráfico", s.grafico],
-      ["Frase", s.frase || "Sin frase"], ["Talla", s.talla],
-      ["Tinta", `${color.dark ? "Blanco" : "Negro"}, para que contraste con la prenda`],
-      ["Técnica", techniqueFor(s)],
-    ];
-    document.getElementById("summary").replaceChildren(...rows.map(([k, v]) => {
-      const li = document.createElement("li");
-      li.innerHTML = "<b></b><span></span>";
-      li.children[0].textContent = k; li.children[1].textContent = v;
-      return li;
-    }));
-    return rows;
-  }
-
-  form.addEventListener("input", render);
-  document.querySelectorAll('input[name="view"]').forEach(i => i.addEventListener("change", render));
-
-  const status = document.getElementById("status");
-  document.getElementById("copy-order").addEventListener("click", async () => {
-    const text = "Hola INBOUND, quiero este diseño:\n" + render().map(([k, v]) => `${k}: ${v}`).join("\n");
-    try {
-      await navigator.clipboard.writeText(text);
-      status.textContent = "Pedido copiado. Pégalo en el chat de Instagram para confirmarlo.";
-    } catch {
-      status.textContent = "No se pudo copiar automáticamente. Escríbenos por Instagram con los datos de Tu diseño.";
-    }
-  });
-
-  if (document.fonts) document.fonts.ready.then(render);
-  render();
-
   // Menú móvil a pantalla completa
   const header = document.getElementById("site-header"), menuBtn = header.querySelector(".menu-btn");
   const setMenu = (open) => {
@@ -898,11 +573,10 @@ a{color:inherit}
   // Revelados al entrar en pantalla: una sola vez y en cascada (80 ms, máx. 400 ms) si entran varios a la vez.
   // Se observa siempre un contenedor sin recortar: el navegador mide la intersección DESPUÉS del clip-path,
   // así que un texto recortado (racleta en estado inicial) puede no "entrar" nunca y quedarse invisible.
-  // .steps se revela como grupo: sus tarjetas fuera de vista en horizontal no deben quedar esperando un swipe
   if (document.documentElement.classList.contains("motion")) {
     const parts = el =>
       el.matches(".section-head") ? el.querySelectorAll(".display") :
-      el.matches(".triad, .closing-tag, .steps") ? el.children : [el];
+      el.matches(".triad, .closing-tag") ? el.children : [el];
     const io = new IntersectionObserver(entries => {
       let i = 0;
       for (const e of entries) {
@@ -914,21 +588,10 @@ a{color:inherit}
         }
       }
     }, { rootMargin: "0px 0px -10% 0px" });
-    document.querySelectorAll(".section-head, .triad, .closing-tag, .product, .reg, .steps").forEach(el => io.observe(el));
+    document.querySelectorAll(".section-head, .triad, .closing-tag, .product, .reg").forEach(el => io.observe(el));
   }
 
-  // Proceso: flechas y posición (01 / 07)
-  const steps = document.querySelector(".steps"), stepPos = document.getElementById("steps-pos");
-  const total = steps.children.length, pad = n => String(n).padStart(2, "0");
-  const stepW = () => steps.children[0].getBoundingClientRect().width + parseFloat(getComputedStyle(steps).columnGap);
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.querySelectorAll("[data-steps]").forEach(b => b.addEventListener("click", () =>
-    steps.scrollBy({ left: +b.dataset.steps * stepW(), behavior: reduceMotion ? "auto" : "smooth" })));
-  steps.addEventListener("scroll", () => {
-    const atEnd = steps.scrollLeft + steps.clientWidth >= steps.scrollWidth - 2;
-    const i = atEnd ? total : Math.round(steps.scrollLeft / stepW()) + 1;
-    stepPos.textContent = `${pad(i)} / ${pad(total)}`;
-  }, { passive: true });
 
   // Drop: ficha rápida. La foto viaja desde la ficha con View Transitions; sin soporte o con menos movimiento abre sin animar
   const quick = document.getElementById("quick"), qFlat = document.getElementById("quick-flat"), qWorn = document.getElementById("quick-worn");
@@ -947,6 +610,8 @@ a{color:inherit}
     document.getElementById("quick-title").textContent = card.querySelector("h3").textContent;
     document.getElementById("quick-code").textContent = card.querySelector(".product-meta .data").textContent;
     document.getElementById("quick-spec").textContent = card.querySelector("p.data").textContent;
+    document.getElementById("quick-fit").textContent = card.querySelector(".fit").textContent;
+    Object.assign(document.getElementById("quick-add").dataset, card.querySelector("[data-add]").dataset);
     qWorn.parentElement.hidden = !worn;
     quick.querySelector(".quick-media").classList.toggle("has-worn", !!worn);
     if (worn) { qWorn.src = worn; qWorn.alt = btn.dataset.wornAlt; }
@@ -960,7 +625,14 @@ a{color:inherit}
   };
   quick.addEventListener("cancel", e => { e.preventDefault(); closeQuick(); });   // Esc
   quick.addEventListener("click", e => { if (e.target === quick || e.target.closest("[data-close]")) closeQuick(); });
+  // carrito (carrito.js): desde la portada se añade una unidad en negro; la talla se elige en el carrito
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-add]"); if (!b || !window.InboundCart) return;
+    if (quick.open) quick.close();
+    window.InboundCart.add({ diseno: b.dataset.diseno, nombre: b.dataset.nombre, corte: b.dataset.corte, color: "Negro", cantidad: 1 });
+  });
 })();
 </script>
+<script src="carrito.js" defer></script>
 </body>
 </html>

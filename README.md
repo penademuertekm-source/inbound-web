@@ -59,7 +59,7 @@ El precio y la entrega se confirman por chat.
 ## Secciones
 
 1. **Hero:** Heavyweight Oversize Culture.
-2. **Manifiesto:** Entra. Impacta. Trasciende.
+2. **Manifiesto:** «Entra Impacta Trasciende», sin punto, con un díptico de fotos de espalda.
 3. **Drop 001:** prendas en stock, con «Añadir al carrito» y «Verla en 3D».
 4. **Estudio 3D:** acceso al estudio.
 5. **Tu estilo, nuestra esencia:** las tres líneas.
@@ -67,12 +67,12 @@ El precio y la entrega se confirman por chat.
 
 ## Tipografías
 
-- [Archivo](https://fonts.google.com/specimen/Archivo) y [Montserrat](https://fonts.google.com/specimen/Montserrat), servidas desde `assets/fuentes/` (licencia SIL OFL; sin peticiones a Google).
+- [Archivo](https://fonts.google.com/specimen/Archivo), [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) y [Martian Mono](https://fonts.google.com/specimen/Martian+Mono), servidas desde `assets/fuentes/` (licencia SIL OFL; sin peticiones a Google).
 
 ## Pendiente
 
 - Precios del Drop 001 y número de WhatsApp (por ahora los pedidos van por Instagram).
-- Logo oficial en vector (el actual está redibujado a partir del PDF).
+- Logo oficial en vector (el actual es Unbounded 900 contorneado, lo más cercano al cartel y las prendas).
 - Año de fundación: la foto del hero dice 2024 y la web 2025.
 - Modelo 3D con los patrones reales de la marca (CLO3D / Marvelous) y medidas reales de cada estampa.
 

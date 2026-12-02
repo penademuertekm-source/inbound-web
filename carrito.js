@@ -31,7 +31,7 @@
   .cart::backdrop{background:rgba(8,8,8,.6)}
   .cart-in{display:grid;grid-template-rows:auto 1fr auto;height:100%}
   .cart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1.5px solid var(--ink,#080808)}
-  .cart-head h2{margin:0;font-stretch:125%;font-weight:900;font-size:22px;text-transform:uppercase}
+  .cart-head h2{margin:0;font-family:var(--display,Archivo,sans-serif);font-stretch:125%;font-weight:900;font-size:22px;text-transform:uppercase}
   .cart-list{list-style:none;margin:0;padding:8px 20px;overflow-y:auto}
   .cart-item{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid rgba(0,0,0,.14)}
   .cart-item p{margin:0}

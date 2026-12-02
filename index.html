@@ -7,6 +7,7 @@
 <meta name="description" content="Camisetas boxy fit, oversize y crop top en algodón 310+ GSM. Drop 001 en pocas unidades: pruébala en 3D y pídela por chat.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080808'/%3E%3Ctext x='16' y='24' font-family='Arial' font-weight='900' font-size='22' text-anchor='middle' fill='%23FFFFFF'%3EI%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="assets/fuentes/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fuentes/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 /* Motion antes del primer pintado (sin parpadeo): .motion activa los revelados; .intro, la entrada (una vez por sesión) */
 (() => {
@@ -21,8 +22,10 @@
 /* Fuentes servidas desde el propio sitio (SIL OFL 1.1): sin peticiones a Google */
 @font-face { font-family: 'Archivo'; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url(assets/fuentes/archivo-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Archivo'; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url(assets/fuentes/archivo-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 300 600; font-display: swap; src: url(assets/fuentes/montserrat-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 300 600; font-display: swap; src: url(assets/fuentes/montserrat-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Instrument Sans'; font-style: normal; font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; src: url(assets/fuentes/instrument-sans-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Instrument Sans'; font-style: normal; font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; src: url(assets/fuentes/instrument-sans-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Martian Mono'; font-style: normal; font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; src: url(assets/fuentes/martian-mono-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Martian Mono'; font-style: normal; font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; src: url(assets/fuentes/martian-mono-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 :root{
   /* Paleta de "Identidad_visual_INBOUND.pdf" */
   --ink:#080808; --white:#FFFFFF; --gray:#858585; --beige:#D6D0C5;
@@ -31,13 +34,15 @@
   --line-dark:rgba(0,0,0,.18); --line-light:rgba(255,255,255,.22);
   --gutter:clamp(16px,4vw,56px);
   --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s6:48px; --s8:64px; --s12:96px; --s18:144px;
-  --font:"Archivo","Arial Narrow",Arial,sans-serif;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --font:"Instrument Sans",Arial,sans-serif;
+  --mono:"Martian Mono",ui-monospace,Consolas,monospace;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
 section[id]{scroll-margin-top:63px}
 @media (max-width:599px){section[id]{scroll-margin-top:110px}}
-body{margin:0;background:var(--ink);color:var(--white);font-family:var(--font);font-size:16px;line-height:1.55;font-stretch:100%;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--ink);color:var(--white);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%;height:auto}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--white);outline-offset:3px}
@@ -45,11 +50,11 @@ a{color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* type roles: display (hero) · título L (secciones principales) · título M (secundarias) · h3 único · dato */
-.display{font-stretch:125%;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.88;margin:0}
+.display{font-family:var(--display);font-stretch:125%;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.88;margin:0}
 .h2{font-size:clamp(38px,6.4vw,96px)}
 .h2-m{font-size:clamp(30px,4.2vw,60px);line-height:.92}
-.h3{margin:0;font-stretch:125%;font-weight:850;font-size:clamp(21px,2vw,28px);text-transform:uppercase;line-height:1}
-.data{font-stretch:62%;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.h3{margin:0;font-family:var(--display);font-stretch:125%;font-weight:850;font-size:clamp(21px,2vw,28px);text-transform:uppercase;line-height:1}
+.data{font-family:var(--mono);font-stretch:75%;font-weight:500;font-size:12px;letter-spacing:.02em;text-transform:uppercase;font-variant-numeric:tabular-nums}
 .label{font-stretch:72%;font-weight:600;font-size:14px;letter-spacing:.02em}
 .lede{font-size:clamp(18px,1.6vw,21px);max-width:52ch;margin:0}
 .muted{color:var(--gray)}
@@ -78,7 +83,7 @@ a{color:inherit}
 /* header: una fila; en móvil la nav es un panel a pantalla completa */
 .site-header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:var(--s3);padding:10px var(--gutter);background:var(--ink);border-bottom:1px solid var(--line-light)}
 .logo{display:inline-flex;align-items:center;min-height:44px;color:var(--white)}
-.logo svg{width:132px;height:auto}
+.logo svg{width:150px;height:auto}
 .nav{display:flex;gap:var(--s3);margin-left:auto;align-items:center}
 .nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;white-space:nowrap}
 /* nav en fila (tableta y ordenador): "pasada de racleta" al pasar el ratón o con foco de teclado.
@@ -102,13 +107,15 @@ a{color:inherit}
 .cart-btn{min-height:40px;padding:0 16px;font-size:15px;gap:6px}
 @media (max-width:479px){.header-cta{display:none}.cart-btn{margin-left:auto}}
 @media (max-width:767px){
-  .logo svg{width:110px}
+  .logo svg{width:124px}
   .header-cta{margin-left:auto}
   .menu-btn{display:inline-flex;min-height:40px;padding:0 16px;font-size:15px}
   .nav{position:fixed;inset:0;z-index:-1;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--s2);padding:var(--gutter);background:var(--ink);visibility:hidden;opacity:0;transition:opacity .2s}
-  .nav a{font-stretch:125%;font-weight:900;font-size:clamp(36px,11vw,56px);text-transform:uppercase;letter-spacing:-.02em}
+  .nav a{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(36px,11vw,56px);text-transform:uppercase;letter-spacing:-.02em}
   .site-header.open .nav{visibility:visible;opacity:1}
 }
+/* bajo 380 px logo, Carrito y Menú suman 354 px y no caben: se encogen huecos, logo y relleno, sin bajar la altura táctil */
+@media (max-width:379px){.site-header{gap:12px}.logo svg{width:104px}.cart-btn,.menu-btn{padding:0 12px}}
 .skip{position:absolute;left:var(--gutter);top:-100px;z-index:20;background:var(--white);color:var(--ink);padding:12px 18px;border-radius:999px;font-weight:700}
 .skip:focus{top:8px}
 
@@ -144,12 +151,39 @@ a{color:inherit}
 .status{min-height:1.55em;margin:0;font-weight:600}
 
 /* manifiesto: lista tipográfica + foto (composición partida) */
-.manifesto{display:grid;gap:var(--s6);align-items:center}
-.triad{margin:0;font-stretch:125%;font-weight:900;font-size:clamp(min(40px,10.4vw),5.6vw,92px);line-height:.86;letter-spacing:-.03em;text-transform:uppercase}
-.triad span{display:block}
+/* Manifiesto (opción E): tríada a todo el ancho, díptico de espaldas a sangre, párrafo y tres cifras */
+.manifesto{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s8);container-type:inline-size}
+/* Tríada: diagonal inclinada 12° como el logo. ENTRA ligera (300, 0,76), IMPACTA estrecha (650 a 100 %, 0,88) y TRASCIENDE en contorno
+   (900, 1) con un halo tenue pegado al trazo, como el difuminado de las estampas. Interlineado 1 (el de la marquilla): con la diagonal
+   las tres líneas se leen como un bloque en escalera. IMPACTA a 125 % se llevaba el 48 % de la tinta; estrecha baja al 36 %.
+   La inclinación nace abajo a la izquierda (transform-origin), así el arranque de cada línea no se mueve; -.09em cancela el margen propio de la E.
+   El cuerpo sale del ancho del bloque (cqi, sin la barra de scroll): TRASCIENDE mide 8,77 em a 125 % (82 %) y empieza en el 17 %. */
+.triad{margin:0;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:min(calc(100cqi/10.7),190px);line-height:1;letter-spacing:-.01em;text-transform:uppercase}
+.triad span{display:block;transform:skewX(-12deg);transform-origin:0 100%}
+.triad span:nth-child(1){font-size:.76em;font-weight:300;margin-left:-.09em}
+.triad span:nth-child(2){font-size:.88em;font-weight:650;font-stretch:100%;margin-left:9cqi}
+.triad span:nth-child(3){margin-left:17cqi;letter-spacing:.012em;filter:drop-shadow(0 0 .03em rgba(255,255,255,.55)) drop-shadow(0 0 .16em rgba(170,195,255,.22))}
+/* contorno: trazo proporcional al cuerpo con un mínimo legible; sin soporte de trazo queda rellena */
+@supports (-webkit-text-stroke:1px #fff){.triad span:nth-child(3){color:transparent;-webkit-text-stroke:max(1.6px,.03em) var(--white)}}
+.manifesto-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin:0 calc(-1*var(--gutter));background:var(--ink)}
+.manifesto-duo figure{margin:0;position:relative;aspect-ratio:4/5;overflow:hidden}
+.manifesto-duo img{width:100%;height:100%;object-fit:cover}
+.manifesto-duo figcaption{position:absolute;left:var(--s2);bottom:14px;color:var(--white)}
 .manifesto-copy{display:grid;gap:var(--s4)}
-.manifesto img{width:100%;aspect-ratio:3/4;object-fit:cover}
-@media (min-width:960px){.manifesto{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none;border-top:1.5px solid currentColor}
+.facts li{padding:14px var(--s2) 0 0}
+.facts b{display:block;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(22px,2.4vw,36px);line-height:1;text-transform:uppercase}
+.facts span{font-size:14px;color:var(--gray)}
+@media (min-width:960px){.manifesto-copy{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s6);align-items:end}}
+/* móvil: a 125 % la tríada queda pequeña; a 100 % TRASCIENDE mide 7,32 em (85 %) y empieza en el 9 %, con sitio para la inclinación */
+@media (max-width:759px){
+  .manifesto{gap:var(--s4)}
+  .triad{font-stretch:100%;font-size:calc(100cqi/8.6)}
+  .triad span:nth-child(2){font-stretch:80%;margin-left:6cqi}
+  .triad span:nth-child(3){margin-left:9cqi}
+  .facts{grid-template-columns:minmax(0,1fr)}
+  .facts li{display:flex;gap:var(--s2);align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line-light)}
+}
 
 /* drop: un solo formato (cuadrado, fondo blanco) */
 .drop-grid{display:grid;gap:var(--s3)}
@@ -199,14 +233,14 @@ a{color:inherit}
 @keyframes racleta{to{clip-path:inset(0 0 0 0)}}
 
 /* close + footer */
-/* Cierre: réplica de la pág. 10 del PDF (Montserrat = tipografía del original) */
-.closing{position:relative;display:grid;place-items:center;text-align:center;width:100%;aspect-ratio:16/9;min-height:560px;max-height:100svh;padding:0 var(--gutter);background:var(--ink) url(assets/ig/cierre.webp) center/cover;font-family:"Montserrat",var(--font);color:var(--white)}
+/* Cierre: composición de la pág. 10 del PDF y del cartel del Drop 001 (logo, lema espaciado, línea en monoespaciada) */
+.closing{position:relative;display:grid;place-items:center;text-align:center;width:100%;aspect-ratio:16/9;min-height:560px;max-height:100svh;padding:0 var(--gutter);background:var(--ink) url(assets/ig/cierre.webp) center/cover;color:var(--white)}
 .closing-inner{display:grid;justify-items:center;margin-top:-9.6%}
 .closing .logo-mark{width:clamp(110px,10.4vw,180px);height:auto;filter:drop-shadow(0 0 4px rgba(255,255,255,.35))}
 .closing-tag{margin:clamp(10px,1.15vw,20px) -.36em 0 0;font-weight:500;font-size:clamp(9px,.8vw,12px);letter-spacing:.36em;line-height:1.65;text-transform:uppercase;color:rgba(255,255,255,.65)}
 .cta-glow{margin-top:clamp(22px,4vw,60px);display:inline-flex;align-items:center;gap:.45em;padding:.56em .95em .56em 1.15em;border:2px solid #DDDDDD;border-radius:999px;font-weight:500;font-size:clamp(20px,3.05vw,44px);letter-spacing:.12em;line-height:1.2;text-decoration:none;text-transform:uppercase;color:var(--white);text-shadow:0 0 8px rgba(255,255,255,.45);box-shadow:0 0 10px rgba(255,255,255,.25),inset 0 0 8px rgba(255,255,255,.12);transition:box-shadow .2s cubic-bezier(.23,1,.32,1)}
 .cta-arrow{width:.55em;height:auto;margin-left:-.06em;filter:drop-shadow(0 0 4px rgba(255,255,255,.45))}
-.closing-meta{position:absolute;left:0;right:0;bottom:9.2%;margin:0;font-weight:500;font-size:clamp(8px,.61vw,9px);letter-spacing:.38em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.closing-meta{position:absolute;left:0;right:0;bottom:9.2%;margin:0;font-family:var(--mono);font-weight:500;font-size:clamp(10px,.72vw,11px);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .closing-meta span{margin:0 1.2em}
 @media (max-width:599px){
   .closing-tag,.closing-meta{letter-spacing:.24em}
@@ -216,7 +250,7 @@ a{color:inherit}
 .footer-cols{display:grid;gap:var(--s4)}
 .footer-cols ul{list-style:none;margin:0;padding:0;display:grid}
 .footer-cols h2{margin:0 0 var(--s1);color:var(--gray)}
-.footer-claim{margin:0;font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:clamp(32px,4.6vw,64px);line-height:.92;letter-spacing:-.02em}
+.footer-claim{margin:0;font-family:var(--display);font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:clamp(32px,4.6vw,64px);line-height:.92;letter-spacing:-.02em}
 .footer-mark{display:block;width:100%;height:auto;color:var(--white)}
 .footer-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s2);color:var(--gray)}
 @media (min-width:860px){.footer-cols{grid-template-columns:2fr 1fr 1fr}}
@@ -253,7 +287,7 @@ a{color:inherit}
    Antes iban ligados al scroll y, al bajar rápido, terminaban antes de verse.
    .motion la pone el script del <head> (JS + IntersectionObserver + sin "reducir movimiento"); sin ella todo se ve quieto.
    --d: retraso en cascada (80 ms) cuando entran varios a la vez; lo calcula el script del final */
-.motion :is(.section-head .display,.triad span,.closing-tag span):not(.in){clip-path:inset(-20% 100% -20% -5%)}
+.motion :is(.section-head .display,.triad span,.closing-tag span):not(.in){clip-path:inset(-50% 100% -50% -10%)}
 .motion .product:not(.in){opacity:0;translate:0 -20px}
 .motion .reg:not(.in){stroke-dashoffset:1}
 /* racleta: ease-in-out, como una pasada real (arranca, cruza, frena) */
@@ -299,7 +333,7 @@ a{color:inherit}
 .gsm-rule{flex:0 0 100%;position:relative;display:flex;justify-content:space-between;padding-top:16px;font-size:10px;text-transform:none;color:var(--gray);background:linear-gradient(var(--line-light),var(--line-light)) top/100% 1px no-repeat,repeating-linear-gradient(90deg,var(--line-light) 0 1px,transparent 1px 4%) top/100% 5px no-repeat,repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1px,transparent 1px 20%) top/100% 9px no-repeat}
 .gsm-mark{position:absolute;left:64%;top:0;height:28px;padding:14px 0 0 6px;border-left:2px solid var(--white);color:var(--white)} /* (310-150)/250 = 64% */
 
-@keyframes racleta-txt{from{clip-path:inset(-20% 100% -20% -5%)}to{clip-path:inset(-20% -5% -20% -5%)}}
+@keyframes racleta-txt{from{clip-path:inset(-50% 100% -50% -10%)}to{clip-path:inset(-50% -10% -50% -10%)}} /* margen amplio: no recorta halos ni la inclinación de la tríada */
 @keyframes registro{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes peso{from{translate:0 -20px;opacity:0}to{translate:0 0;opacity:1}}
 
@@ -336,19 +370,16 @@ a{color:inherit}
 <body>
 <a class="skip" href="#top">Saltar al contenido</a>
 
-<!-- Logo oficial (redibujado del PDF): se define una vez y se reutiliza -->
+<!-- Logo: "INBOUND" en Unbounded 900 (Google Fonts, OFL) inclinado 12°, contorneado como en el cartel del Drop 001 y las prendas.
+     El anterior (redibujado del PDF) está en assets/marca/logo-anterior.svg. Se define una vez y se reutiliza -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="logo-inbound" viewBox="0 0 143.8 24">
-    <g fill="currentColor"><rect x="0" y="0" width="3.4" height="24"/><rect x="7.8" y="0" width="3.4" height="24"/><rect x="23.4" y="0" width="3.4" height="24"/><polygon points="12.5,0 16.9,0 22.1,24 17.7,24"/><rect x="31.2" y="0" width="3.4" height="24"/><rect x="101.4" y="0" width="3.4" height="24"/><rect x="117" y="0" width="3.4" height="24"/><polygon points="106.1,0 110.5,0 115.7,24 111.3,24"/><rect x="124.8" y="0" width="3.4" height="24"/></g>
-    <g fill="none" stroke="currentColor" stroke-width="3.4"><path d="M35.9,1.7 H42.9 a5.6,5.6 0 0 1 5.6,5.6 V6.4 a5.6,5.6 0 0 1 -5.6,5.6 H35.9 M35.9,13.7 H43.5 a5.6,5.6 0 0 1 5.6,5.6 V16.7 a5.6,5.6 0 0 1 -5.6,5.6 H35.9"/><rect x="56.3" y="1.7" width="15.6" height="20.6" rx="5.6"/><path d="M79.7,0 V16.7 a5.6,5.6 0 0 0 5.6,5.6 H89.7 a5.6,5.6 0 0 0 5.6,-5.6 V0"/><path d="M129.5,1.7 H133.5"/><path d="M142.1,6.7 V16.7 a5.6,5.6 0 0 1 -5.6,5.6 H129.5"/></g>
-    
-  </symbol>
+  <symbol id="logo-inbound" viewBox="0 0 185.6 24"><path fill="currentColor" transform="matrix(0.030534 0 0 0.030534 -1.83 23.45)" d="M219 -750H477L318 0H60ZM1173 -188 1099 -171 1222 -750H1472L1313 0H990L741 -578L814 -595L688 0H438L597 -750H930ZM2054 -364 2084 -410Q2169 -407 2220 -383Q2272 -359 2292 -316Q2311 -274 2299 -215Q2286 -154 2248 -105Q2210 -56 2148 -28Q2086 0 2002 0H1413L1552 -385L1572 -750H2140Q2244 -750 2293 -702Q2342 -653 2324 -567Q2313 -518 2282 -475Q2251 -432 2195 -402Q2139 -373 2054 -364ZM1677 -56 1603 -171H1956Q1989 -171 2012 -188Q2035 -206 2041 -236Q2047 -263 2032 -282Q2018 -301 1982 -301H1686L1722 -469H1980Q2006 -469 2027 -485Q2047 -501 2053 -526Q2058 -549 2045 -564Q2032 -579 2003 -579H1691L1813 -694L1798 -385ZM2759 18Q2622 18 2530 -31Q2438 -80 2400 -168Q2362 -257 2387 -375Q2412 -493 2488 -582Q2563 -670 2676 -719Q2789 -768 2926 -768Q3063 -768 3155 -719Q3247 -670 3286 -582Q3324 -493 3299 -375Q3274 -257 3198 -168Q3122 -80 3009 -31Q2896 18 2759 18ZM2808 -212Q2869 -212 2917 -232Q2965 -251 2997 -288Q3028 -324 3039 -375Q3050 -426 3034 -462Q3018 -499 2978 -518Q2938 -538 2877 -538Q2816 -538 2768 -518Q2720 -499 2689 -462Q2658 -426 2647 -375Q2636 -324 2652 -288Q2667 -251 2707 -232Q2747 -212 2808 -212ZM3632 -344Q3623 -303 3632 -274Q3640 -244 3666 -228Q3693 -212 3740 -212Q3788 -212 3821 -228Q3855 -243 3875 -273Q3895 -303 3904 -344L3990 -750H4248L4159 -330Q4137 -225 4071 -147Q4006 -69 3908 -26Q3810 18 3691 18Q3573 18 3494 -26Q3415 -69 3382 -147Q3349 -225 3371 -330L3460 -750H3718ZM4935 -188 4861 -171 4984 -750H5234L5075 0H4752L4503 -578L4576 -595L4450 0H4200L4359 -750H4692ZM5752 -750Q5889 -750 5982 -704Q6075 -657 6114 -573Q6153 -489 6129 -375Q6105 -262 6030 -178Q5955 -93 5842 -46Q5730 0 5593 0H5195L5354 -750ZM5475 -115 5384 -230H5662Q5717 -230 5760 -248Q5803 -265 5831 -298Q5859 -330 5869 -375Q5878 -421 5864 -453Q5850 -485 5814 -502Q5779 -520 5724 -520H5446L5586 -635Z"/></symbol>
   <!-- Marca de registro de serigrafía (Fase 2b): pathLength=1 para dibujarla con stroke-dashoffset -->
   <symbol id="reg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" pathLength="1"/><path d="M12 0V24M0 12H24" pathLength="1"/></symbol>
 </svg>
 
 <header class="site-header" id="site-header">
-  <a class="logo" href="#top" aria-label="INBOUND, inicio"><svg viewBox="0 0 143.8 24" aria-hidden="true"><use href="#logo-inbound"/></svg></a>
+  <a class="logo" href="#top" aria-label="INBOUND, inicio"><svg viewBox="0 0 185.6 24" aria-hidden="true"><use href="#logo-inbound"/></svg></a>
   <nav class="nav label" id="site-nav" aria-label="Secciones">
     <a href="#drop">Drop 001</a>
     <a href="#estudio">Estudio</a>
@@ -377,14 +408,17 @@ a{color:inherit}
     </ul>
   </section>
 
-  <section class="section light" aria-labelledby="manifiesto-title">
+  <section class="section" aria-labelledby="manifiesto-title">
     <div class="manifesto">
-      <div class="manifesto-copy">
-        <h2 id="manifiesto-title" class="triad"><span>Entra.</span> <span>Impacta.</span> <span>Trasciende.</span></h2>
-        <p class="lede muted">INBOUND es ropa pesada hecha en Colombia para quien no pide permiso. Algodón de 310 gramos, cortes amplios y gráficos de gran formato.</p>
-        <p class="h3" lang="en">Own your style.</p>
+      <h2 id="manifiesto-title" class="triad"><span>Entra</span> <span>Impacta</span> <span>Trasciende</span></h2>
+      <div class="manifesto-duo">
+        <figure><img src="assets/ig/manifiesto-ascensor.webp" alt="De espaldas en un ascensor de acero, con una oversize negra de estampado grande en blanco y azul." loading="lazy" width="1125" height="1406"><figcaption class="data">Oversize · espalda</figcaption></figure>
+        <figure><img src="assets/ig/manifiesto-calle.webp" alt="De espaldas en la calle, de noche, con la misma oversize y pantalón ancho." loading="lazy" width="1125" height="1406"><figcaption class="data">Oversize · de noche</figcaption></figure>
       </div>
-      <img src="assets/ig/manifiesto.webp" alt="Tres modelos de noche junto a un coche: dos con el crop top Destello y una con la oversize del rostro." loading="lazy" width="1200" height="1600">
+      <div class="manifesto-copy">
+        <p class="lede muted">INBOUND es ropa pesada hecha en Colombia para quien no pide permiso. Algodón de 310 gramos, cortes amplios y gráficos de gran formato.</p>
+        <ul class="facts"><li><b>310 g</b><span>algodón por m²</span></li><li><b>3</b><span>cortes: boxy, oversize, crop top</span></li><li><b>CO</b><span>hecho en Colombia</span></li></ul>
+      </div>
     </div>
   </section>
 
@@ -480,7 +514,7 @@ a{color:inherit}
 
   <section class="closing" aria-label="Comprar">
     <div class="closing-inner">
-      <svg class="logo-mark" viewBox="0 0 143.8 24" role="img" aria-label="INBOUND"><use href="#logo-inbound"/></svg>
+      <svg class="logo-mark" viewBox="0 0 185.6 24" role="img" aria-label="INBOUND"><use href="#logo-inbound"/></svg>
       <p class="closing-tag"><span>No necesitas perseguir la atención.</span> <span>La atención llega a ti.</span></p>
       <a class="cta-glow" href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Compra ahora <svg class="cta-arrow" viewBox="0 0 22 16" aria-hidden="true"><path d="M1 8H20M13 1.5L20 8L13 14.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
     </div>
@@ -524,7 +558,7 @@ a{color:inherit}
       <p class="muted">Hecho en Colombia.</p>
     </div>
   </div>
-  <svg class="footer-mark" viewBox="0 0 143.8 24" role="img" aria-label="INBOUND"><use href="#logo-inbound"/></svg>
+  <svg class="footer-mark" viewBox="0 0 185.6 24" role="img" aria-label="INBOUND"><use href="#logo-inbound"/></svg>
   <div class="footer-base data"><span>INBOUND STUDIO</span><span>Est. 2025</span></div>
 </footer>
 

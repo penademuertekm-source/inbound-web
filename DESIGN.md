@@ -12,8 +12,8 @@ muestra como un estudio que fabrica, no como una tienda genérica. Referencias d
 y muy pesados ("CÓMO FUNCIONA?", "CUELLO DE BOTELLA", "MERCADO"), wordmark condensado en portada,
 botones píldora, hairlines finas, moodboard con 4 swatches.
 
-Idea rectora: **el peso es la marca** (310+ GSM). La tipografía lo expresa con el eje de anchura de una sola
-familia: condensada en etiquetas, expandida y negra en titulares.
+Idea rectora: **el peso es la marca** (310+ GSM). La tipografía lo expresa con Archivo expandida y negra en titulares;
+los textos van en Instrument Sans y los datos en Martian Mono.
 
 ## Color Palette
 Fuente oficial: `Identidad_visual_INBOUND.pdf` (manda sobre los swatches del moodboard). Fondos principalmente
@@ -36,7 +36,7 @@ seleccionado = fondo `ink`, texto `white`; foco = contorno 2px `ink` sobre claro
 Botones: negros con texto blanco; sobre fondo negro se usa la versión invertida (blanco con texto negro).
 
 ## Typography
-**Familia única:** Archivo (servida desde `assets/fuentes/`, variable `wdth 62–125`, `wght 100–900`) — fallback `"Arial Narrow", Arial, sans-serif`.
+**Tres familias** (Google Fonts, SIL OFL, servidas desde `assets/fuentes/`): Archivo para títulos (`--display`, `wdth 125`), Instrument Sans para textos y botones (`--font`) y Martian Mono para datos (`--mono`, `wdth 75`).
 
 | Rol | Ajuste | Uso |
 |-----|--------|-----|
@@ -44,16 +44,16 @@ Botones: negros con texto blanco; sobre fondo negro se usa la versión invertida
 | Título L | Display a `clamp(38px, 6.4vw, 96px)` (`.h2`) | Secciones principales: Drop 001, Estudio 3D |
 | Título M | Display a `clamp(30px, 4.2vw, 60px)` (`.h2-m`) | Secciones secundarias: Líneas |
 | H3 | `wdth 125`, `wght 850`, `clamp(21px, 2vw, 28px)` (`.h3`), un solo tamaño en toda la página | Productos, pasos, técnicas, líneas |
-| Dato | `wdth 62`, `wght 700`, mayúsculas, tracking +0.08em, cifras tabulares (`.data`) | Datos verificables: 310+ GSM, códigos IB-001, cortes. Única excepción a "sin mayúsculas en etiquetas" |
-| Etiqueta | `wdth 72`, `wght 600`, tracking +0.02em, sentence case | Nav, etiquetas de controles |
+| Dato | Martian Mono `wdth 75`, `wght 500`, 12px, mayúsculas, tracking +0.02em (`.data`) | Datos verificables: 310+ GSM, códigos IB-001, cortes. Única excepción a "sin mayúsculas en etiquetas" |
+| Etiqueta | Instrument Sans `wght 600`, sentence case | Nav, etiquetas de controles |
 
 Idioma: lemas y titulares de marca en inglés (Heavyweight Oversize Culture, Own your style, Drop 001); explicaciones, botones y datos en español.
 Composición: ninguna sección repite la anterior (a sangre/partida, lista tipográfica + foto, grid de producto, herramienta, carrusel, lista de razones). Logo: un solo símbolo SVG (`#logo-inbound`) en header, cierre y footer.
-| Cuerpo | `wdth 100`, `wght 400`, lh 1.55, medida ≤ 62ch | Párrafos |
+| Cuerpo | Instrument Sans `wght 400`, lh 1.55, medida ≤ 62ch | Párrafos |
 
-**Cierre (réplica de la pág. 10 del PDF):** Montserrat 500/600 (servida desde `assets/fuentes/`) para lema, botón "Compra ahora" y
-pie, en mayúsculas con tracking amplio (.12em botón, .36em lema). Logo: `assets/logo-inbound.svg`, wordmark
-redibujado del PDF (no hay archivo vectorial oficial). Fuentes embebidas en el PDF de estrategia: Monument Extended
+**Cierre (pág. 10 del PDF y cartel del Drop 001):** lema y botón en Instrument Sans; la línea final en Martian Mono.
+Logo: `assets/logo-inbound.svg`, «INBOUND» en Unbounded 900 (Google Fonts, OFL) inclinado 12° y contorneado, como en el
+cartel y las prendas. El anterior, redibujado del PDF, está en `assets/marca/logo-anterior.svg`. Fuentes embebidas en el PDF de estrategia: Monument Extended
 Bold (titulares pág. 7–9), Oswald Bold, Quicksand, Glacial Indifference, DM Sans, Prompt, Open Sauce One.
 
 Escala modular 1.333 (expresiva), base 16px:
@@ -117,8 +117,8 @@ Plano. Sin sombras. La jerarquía se construye con contraste negro/hueso, tamañ
 ## Do's and Don'ts
 ### Do
 - Usar las fotos reales de la marca (sus publicaciones de Instagram, en `assets/ig/`) a sangre. Nunca fotos generadas con IA.
-- Expresar jerarquía con el eje de anchura de Archivo, no con más familias.
-- Puntuación: los claims de marca terminan en punto, como sentencias (*Culture.*, *Own your style.*, *Entra. Impacta. Trasciende.*), igual que los titulares del deck del cliente; los títulos de sección y la navegación van sin punto. En titulares partidos en `<span>` por línea, dejar un espacio entre spans para que el texto se lea bien (lectores de pantalla, buscadores).
+- Expresar jerarquía con tamaño y peso dentro de las tres familias; no añadir otras.
+- Puntuación: los claims de marca terminan en punto, como sentencias (*Culture.*, *Own your style.*), igual que los titulares del deck del cliente; los títulos de sección y la navegación van sin punto. Excepción: la tríada del manifiesto (*Entra Impacta Trasciende*) va sin punto, porque se compone como una forma en escalera y no como tres frases. En titulares partidos en `<span>` por línea, dejar un espacio entre spans para que el texto se lea bien (lectores de pantalla, buscadores).
 - Numerar solo lo que es secuencia o índice (las tres líneas).
 - Usar el beige solo como detalle cálido, nunca como fondo de sección.
 - Escribir en español, frases cortas, verbos claros ("Añadir al carrito", "Verla en 3D", "Enviar por Instagram").
@@ -175,7 +175,7 @@ Mobile-first. `< 768px`: una columna; nav como fila desplazable.
 `≥ 700px`: Drop 001 en tres columnas.
 
 ## Agent Prompt Guide
-- Una sola familia (Archivo); el contraste viene de `wdth` y `wght`.
+- Tres familias: Archivo (títulos), Instrument Sans (texto), Martian Mono (datos). Logo en Unbounded 900 contorneado, nunca como texto.
 - Paleta cerrada de la guía: ink #080808, white #FFFFFF, gray #858585, beige #D6D0C5 (+ derivados gray-text y tint).
 - Lema de marca: "Own your style".
 - Base 8px; radio solo 0 o píldora.

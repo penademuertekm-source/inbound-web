@@ -51,7 +51,6 @@ Idioma: lemas y titulares de marca en inglés (Heavyweight Oversize Culture, Own
 Composición: ninguna sección repite la anterior (a sangre/partida, lista tipográfica + foto, grid de producto, herramienta, carrusel, lista de razones). Logo: un solo símbolo SVG (`#logo-inbound`) en header, cierre y footer.
 | Cuerpo | Instrument Sans `wght 400`, lh 1.55, medida ≤ 62ch | Párrafos |
 
-**Cierre (pág. 10 del PDF y cartel del Drop 001):** lema y botón en Instrument Sans; la línea final en Martian Mono.
 Logo: `assets/logo-inbound.svg`, «INBOUND» en Unbounded 900 (Google Fonts, OFL) inclinado 12° y contorneado, como en el
 cartel y las prendas. El anterior, redibujado del PDF, está en `assets/marca/logo-anterior.svg`. Fuentes embebidas en el PDF de estrategia: Monument Extended
 Bold (titulares pág. 7–9), Oswald Bold, Quicksand, Glacial Indifference, DM Sans, Prompt, Open Sauce One.
@@ -76,7 +75,7 @@ Escala modular 1.333 (expresiva), base 16px:
 | Chip de opción | Primitivo | Elegir corte, talla | por defecto, seleccionado (`ink`), foco |
 | Swatch | Primitivo | Elegir color de prenda | solo los colores en que se vende cada diseño, seleccionado con anillo |
 | Header | Componente | Wordmark + nav de anclas + Instagram + "Pruébala en 3D" + carrito con contador | claro sobre negro |
-| Ficha de producto | Componente | Prenda del Drop 001 | cuadrada, fondo blanco, código IB-00X, corte y "algodón 310 GSM", una línea de cómo queda el corte (el mismo texto que `CUTS` del estudio), "Añadir al carrito" + "Verla en 3D" (si hay archivo del diseño) |
+| Ficha de producto | Componente | Prenda del Drop, dentro de «Así se lleva» | foto puesta 4:5 a sangre y, al pasar el mouse, la prenda sola (vista del estudio 3D: fondo `tint`, misma escala y cuello a la misma altura en todas); código IB-00X, corte y "algodón 310 GSM", una línea de cómo queda el corte (el mismo texto que `CUTS` del estudio), "Añadir al carrito" + "Verla en 3D" (si hay archivo del diseño) |
 | Ficha rápida | Componente | `<dialog>` nativo al tocar la foto de una ficha del Drop: plana + puesta (si hay foto), código, corte, "Añadir al carrito". La foto viaja desde la ficha con View Transitions (.3s, ease-out fuerte); sin soporte o con menos movimiento abre sin animar | Con o sin foto puesta |
 | Índice de líneas | Patrón | "Tu estilo, nuestra esencia": foto 4:5 fija a la izquierda que cambia con una pasada de racleta (clip-path ligado al scroll) al llegar a cada línea; filas con número, nombre, descriptores (Dato) y swatches | Escritorio ≥1024 con soporte de `timeline-scope`; sin soporte, en tableta o con reduced-motion, la foto va junto a cada fila |
 | Estudio 3D | Patrón | Vista previa de la prenda real: catálogo de diseños de la marca + corte (Boxy fit, Oversize, Crop top) + color + talla y cantidad. El cliente no edita la estampa: sale con su ficha (pieza, ancho en cm, distancia al cuello), pintada sobre el patrón (UV) | `?diseno=` y `?corte=` |
@@ -87,8 +86,7 @@ Escala modular 1.333 (expresiva), base 16px:
 
 | Gesto | Qué hace | Dónde |
 |-------|----------|-------|
-| Racleta | Revela de izquierda a derecha con `clip-path: inset()`, como una pasada de serigrafía (.75s, ease-in-out) | Titulares de sección, tríada del manifiesto, lema del cierre por líneas, titular del hero (entrada), foto del índice de líneas (ligada al scroll) |
-| Registro | Marcas de registro SVG que se dibujan (`stroke-dashoffset`) al entrar | Fichas del Drop |
+| Racleta | Revela de izquierda a derecha con `clip-path: inset()`, como una pasada de serigrafía (.75s, ease-in-out) | Titulares de sección, tríada del manifiesto, titular del hero (entrada), foto del índice de líneas (ligada al scroll) |
 | Metro | La regla de gramaje se estira como una cinta métrica y después caen sus cifras | Hero (entrada) |
 | Peso | Cae unos px y asienta, sin rebote | Fichas del Drop |
 | Parallax | 2 capas en el hero: el arte baja más lento que el scroll, el texto sube un poco | Hero |
@@ -97,7 +95,7 @@ Escala modular 1.333 (expresiva), base 16px:
 
 Reglas:
 - **Parallax** e índice de líneas: ligados al scroll (`animation-timeline`), dentro de `@supports`.
-- **Revelados** (racleta, registro, peso): por tiempo, disparados al entrar en pantalla (IntersectionObserver) y una sola vez; en cascada de 80 ms (máx. 400 ms) si entran varios a la vez. Ligados al scroll se perdían al bajar rápido.
+- **Revelados** (racleta, peso): por tiempo, disparados al entrar en pantalla (IntersectionObserver) y una sola vez; en cascada de 80 ms (máx. 400 ms) si entran varios a la vez. Ligados al scroll se perdían al bajar rápido.
 - **Entrada** (header + hero, ~1,5 s): solo la primera carga de la sesión (`sessionStorage`). Todo es clicable desde el primer instante. La foto del hero es el LCP: nunca parte invisible, solo se asienta (escala 1.04 → 1).
 - El script del `<head>` pone `.motion` (y `.intro`) antes del primer pintado, salvo con "reducir movimiento" o sin IntersectionObserver: entonces se ve todo quieto en su estado final.
 - Solo `transform/translate`, `opacity` y `clip-path` (más `stroke-dashoffset` en las marcas pequeñas). Nada de blur, sombras ni `font-stretch` animados.
@@ -172,13 +170,13 @@ Dos rondas de estudio (noviembre de 2026): 16 marcas internacionales (Fear of Go
 
 ## Responsive
 Mobile-first. `< 768px`: una columna; nav como fila desplazable.
-`≥ 700px`: Drop 001 en tres columnas.
+Drop: dos columnas en el celular y cuatro desde 768 px, sin margen entre fotos.
 
 ## Agent Prompt Guide
 - Tres familias: Archivo (títulos), Instrument Sans (texto), Martian Mono (datos). Logo en Unbounded 900 contorneado, nunca como texto.
 - Paleta cerrada de la guía: ink #080808, white #FFFFFF, gray #858585, beige #D6D0C5 (+ derivados gray-text y tint).
 - Lema de marca: "Own your style".
 - Base 8px; radio solo 0 o píldora.
-- Motion de taller (racleta, registro, peso) ligado al scroll; respetar `prefers-reduced-motion`.
+- Motion de taller (racleta, peso) disparado al entrar en pantalla; respetar `prefers-reduced-motion`.
 - Antes de entregar, pasar las "Reglas anti-IA".
 - Contenido real del PDF; todo lo inventado se marca como provisional.

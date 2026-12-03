@@ -14,7 +14,7 @@ doble de CLO (cara exterior + cara interior de la tela) conserva la exterior, cl
 Cuello, centra la prenda (punto más alto del cuello en z=0, frente hacia -Y = +Z en el GLB), opcionalmente la
 alarga (Oversize) o la acorta (Crop top) moviendo también las UV del patrón, reduce polígonos a un tamaño apto para móvil, cierra las costuras (pegado + faldón oculto) y copia
 las normales de la malla original en alta para que el sombreado no muestre la reducción.
-DENSIDAD=2 en el entorno duplica las caras (solo para comparar calidad).
+DENSIDAD en el entorno cambia el número de caras (por defecto 3; ver abajo).
 """
 import bpy, bmesh, math, sys
 from mathutils import Vector, Matrix
@@ -26,7 +26,9 @@ assert MODO in ("", "alargar", "acortar"), MODO
 ALARGAR = MODO == "alargar"
 BAJO_CROP = -0.54   # Crop top: bajo a 54 cm del punto más alto del cuello, ~12 cm bajo la sisa (hombro caído), como en las fotos
 import os
-DENSIDAD = float(os.environ.get("DENSIDAD", "1"))   # multiplicador de caras (pruebas de calidad)
+# Multiplicador de caras. 3 (03-12): con 1 la estampa se corría y las arrugas se facetaban; de 3 a 4 la imagen cambia
+# un 0,2 % y el archivo crece 0,5 MB, así que 3 es el punto medio (~1,8 MB por corte)
+DENSIDAD = float(os.environ.get("DENSIDAD", "3"))
 TARGET = {k: int(v * DENSIDAD) for k, v in {"Frente": 9000, "Espalda": 9000, "Mangas": 5000, "Cuello": 1500}.items()}
 MIN_AREA = 4e-4                                                              # 4 cm²: por debajo son pespuntes o vistas
 
@@ -85,6 +87,19 @@ for o in parts:
         groups.setdefault(g, []).append(o)
     else:
         bpy.data.objects.remove(o, do_unlink=True)
+
+# Pestañas de costura del cuello: CLO modela el sobrante de tela del escote como tiras de 6–8 cm² por debajo del ribete
+# (en frente y espalda). Están también en el original sin reducir: dentro del cuello se veían como una línea clara y en
+# la costura de la espalda dejaban puntos de fondo. Sin ellas no se abre ninguna rendija (comprobado, 03-12)
+ribete = [o for o in groups.get("Cuello", []) if meta[o][1] > 3e-3]
+def pestana(o):
+    c, area, _ = meta[o]
+    lado = [b for b in ribete if (meta[b][0].y > cy) == (c.y > cy)]
+    return area < 1.5e-3 and lado and c.z < sum(meta[b][0].z for b in lado) / len(lado)
+pestanas = [o for o in groups.get("Cuello", []) if pestana(o)]
+print(f"CAMISETA pestañas del cuello quitadas: {len(pestanas)}")
+for o in pestanas:
+    groups["Cuello"].remove(o); bpy.data.objects.remove(o, do_unlink=True)
 
 
 def radial(o):
@@ -326,6 +341,11 @@ for name, m in final.items():
     near = lambda p, d: tree.find_nearest(p)[3] < d
     seam = [e for e in bm.edges if e.is_boundary and all(near(v.co, 0.0015) for v in e.verts)
             and near((e.verts[0].co + e.verts[1].co) / 2, 0.003)]
+    if name == "Cuello":
+        # Sin faldón en el cuello: la espalda es una lámina sin grosor y el faldón, hundido 4 mm, la atravesaba y asomaba
+        # dentro del cuello como un escalón claro (se veía al mirar la prenda de frente). Con las costuras ya pegadas no
+        # tapaba ninguna rendija: comprobado por fuera, sin puntos de fondo nuevos (densidad 3, 03-12)
+        seam = []
     dirs = {}
     for e in seam:
         a, b = e.verts[0].co, e.verts[1].co

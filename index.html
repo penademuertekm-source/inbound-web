@@ -78,7 +78,6 @@ a{color:inherit}
   .chip:not(.swatch):hover span{background:rgba(0,0,0,.06)}
   .chip input:checked:hover+span{background:var(--ink)}
   .swatch input:checked:hover+span{background:var(--c)}
-  .cta-glow:hover{box-shadow:0 0 22px rgba(255,255,255,.42),inset 0 0 14px rgba(255,255,255,.2)}
 }
 
 /* header: una fila; en móvil la nav es un panel a pantalla completa. En tableta y escritorio: secciones a la izquierda,
@@ -111,11 +110,14 @@ a{color:inherit}
 .menu-btn{display:none}
 .cart-btn{min-height:40px;padding:0 16px;font-size:15px;gap:6px}
 @media (max-width:479px){.header-cta{display:none}}
+/* «Estudio» repite «Pruébala en 3D»: solo se queda en el menú del celular, donde ese botón no cabe en la barra */
+@media (min-width:480px){.nav .nav-estudio{display:none}}
 @media (max-width:767px){
   .logo svg{width:124px}
   .menu-btn{display:inline-flex;min-height:40px;padding:0 16px;font-size:15px}
-  .nav{position:fixed;inset:0;z-index:-1;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--s2);padding:var(--gutter);background:var(--ink);visibility:hidden;opacity:0;transition:opacity .2s}
-  .nav a{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(36px,11vw,56px);text-transform:uppercase;letter-spacing:-.02em}
+  /* Menú del celular: arranca bajo la barra y a la izquierda, con los enlaces apilados y juntos (como Our Legacy), no centrado en la pantalla */
+  .nav{position:fixed;inset:0;z-index:-1;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:var(--s1);padding:calc(var(--cab) + var(--s4)) var(--gutter) var(--gutter);background:var(--ink);visibility:hidden;opacity:0;transition:opacity .2s}
+  .nav a{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(36px,11vw,56px);line-height:1.05;text-transform:uppercase;letter-spacing:-.02em}
   .site-header.open .nav{visibility:visible;opacity:1}
 }
 /* bajo 380 px logo, Carrito y Menú suman 354 px y no caben: se encogen huecos, logo y relleno, sin bajar la altura táctil */
@@ -216,22 +218,25 @@ a{color:inherit}
   .facts li{display:flex;gap:var(--s2);align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line-light)}
 }
 
-/* drop: un solo formato (cuadrado, fondo blanco) */
-.drop-grid{display:grid;gap:var(--s3)}
-.product{display:grid;gap:10px;align-content:start}
-.product img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--white)}
+/* drop, fusionado con «Así se lleva» (03-12): fotos puestas a sangre, 4:5 y sin margen entre ellas (como Our Legacy o Cole Buxton).
+   Al pasar el mouse se ve la prenda sola: vistas del estudio 3D, con el mismo fondo y la misma escala en las cuatro */
+.drop-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--s2) var(--s4);max-width:none;margin-bottom:var(--s6)}
+.drop-head .lede{margin:var(--s3) 0 0}
+.drop-head .hero-link{font-size:17px}
+.tienda{list-style:none;margin:0 calc(var(--gutter) * -1);padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s6) 4px}
+.product{display:flex;flex-direction:column;gap:10px}
+.product p{margin:0}
+.product .quick{aspect-ratio:4/5;overflow:hidden;background:var(--tint)}
+.product .quick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.product .puesta{transition:opacity .2s cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.product .quick:is(:hover,:focus-visible) .puesta{opacity:0}}
+.ficha{flex:1;display:flex;flex-direction:column;gap:6px;padding:4px 12px 0}
 .product-meta{display:flex;justify-content:space-between;gap:var(--s2);align-items:baseline;flex-wrap:wrap}
 .product .data{color:var(--gray)}
 .product a{font-weight:700;display:inline-flex;align-items:center;min-height:44px;justify-self:start;text-underline-offset:4px}
-.product-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin-top:var(--s1)}
+.product-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin-top:auto;padding-top:var(--s1)}
 .site-footer a{display:inline-flex;align-items:center;min-height:44px}
-@media (min-width:700px){.drop-grid{grid-template-columns:repeat(3,1fr)}}
-.next-drop{display:grid;gap:var(--s3);align-items:center;margin-top:var(--s8);padding-top:var(--s4);border-top:1px solid var(--line-light)}
-.next-drop img{width:100%;max-width:280px;aspect-ratio:4/5;object-fit:cover}
-.next-drop > div{display:grid;gap:10px;max-width:420px}
-.next-drop .data{color:var(--gray)}
-.next-drop p{margin:0;max-width:46ch}
-@media (min-width:860px){.next-drop{grid-template-columns:280px 1fr}}
+@media (max-width:767px){.tienda{grid-template-columns:1fr 1fr;row-gap:var(--s4)}.ficha{padding:2px 10px 0}.ficha .fit{display:none}}
 
 /* lines */
 .lines{display:grid;gap:0;margin:0;padding:0;list-style:none;border-top:1.5px solid currentColor}
@@ -265,20 +270,7 @@ a{color:inherit}
 }
 @keyframes racleta{to{clip-path:inset(0 0 0 0)}}
 
-/* close + footer */
-/* Cierre: composición de la pág. 10 del PDF y del cartel del Drop 001 (logo, lema espaciado, línea en monoespaciada) */
-.closing{position:relative;display:grid;place-items:center;text-align:center;width:100%;aspect-ratio:16/9;min-height:560px;max-height:100svh;padding:0 var(--gutter);background:var(--ink) url(assets/ig/cierre.webp) center/cover;color:var(--white)}
-.closing-inner{display:grid;justify-items:center;margin-top:-9.6%}
-.closing .logo-mark{width:clamp(110px,10.4vw,180px);height:auto;filter:drop-shadow(0 0 4px rgba(255,255,255,.35))}
-.closing-tag{margin:clamp(10px,1.15vw,20px) -.36em 0 0;font-weight:500;font-size:clamp(9px,.8vw,12px);letter-spacing:.36em;line-height:1.65;text-transform:uppercase;color:rgba(255,255,255,.65)}
-.cta-glow{margin-top:clamp(22px,4vw,60px);display:inline-flex;align-items:center;gap:.45em;padding:.56em .95em .56em 1.15em;border:2px solid #DDDDDD;border-radius:999px;font-weight:500;font-size:clamp(20px,3.05vw,44px);letter-spacing:.12em;line-height:1.2;text-decoration:none;text-transform:uppercase;color:var(--white);text-shadow:0 0 8px rgba(255,255,255,.45);box-shadow:0 0 10px rgba(255,255,255,.25),inset 0 0 8px rgba(255,255,255,.12);transition:box-shadow .2s cubic-bezier(.23,1,.32,1)}
-.cta-arrow{width:.55em;height:auto;margin-left:-.06em;filter:drop-shadow(0 0 4px rgba(255,255,255,.45))}
-.closing-meta{position:absolute;left:0;right:0;bottom:9.2%;margin:0;font-family:var(--mono);font-weight:500;font-size:clamp(10px,.72vw,11px);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.55)}
-.closing-meta span{margin:0 1.2em}
-@media (max-width:599px){
-  .closing-tag,.closing-meta{letter-spacing:.24em}
-  .closing-tag{margin-right:-.24em}
-}
+/* footer */
 .site-footer{display:grid;gap:var(--s8);padding:var(--s12) var(--gutter) var(--s4);border-top:1px solid var(--line-light)}
 .footer-cols{display:grid;gap:var(--s4)}
 .footer-cols ul{list-style:none;margin:0;padding:0;display:grid}
@@ -320,22 +312,16 @@ a{color:inherit}
 @keyframes entra{from{opacity:0;translate:0 16px}}
 @keyframes cabecera{from{background-color:transparent;border-bottom-color:transparent}}
 
-/* registro: marcas de serigrafía en la esquina de fichas y fotos de técnica */
-.closing-tag span{display:block}
-.product{position:relative}
-.reg{position:absolute;top:-12px;right:-12px;z-index:1;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-dasharray:1;pointer-events:none}
-/* Revelados (racleta, peso, registro): se disparan al entrar en pantalla y corren a su propio ritmo, una sola vez.
+/* Revelados (racleta, peso): se disparan al entrar en pantalla y corren a su propio ritmo, una sola vez.
    Antes iban ligados al scroll y, al bajar rápido, terminaban antes de verse.
    .motion la pone el script del <head> (JS + IntersectionObserver + sin "reducir movimiento"); sin ella todo se ve quieto.
    --d: retraso en cascada (80 ms) cuando entran varios a la vez; lo calcula el script del final */
-.motion :is(.section-head .display,.triad span,.closing-tag span):not(.in){clip-path:inset(-50% 100% -50% -10%)}
+.motion :is(.section-head .display,.triad span):not(.in){clip-path:inset(-50% 100% -50% -10%)}
 .motion .product:not(.in){opacity:0;translate:0 -20px}
-.motion .reg:not(.in){stroke-dashoffset:1}
 /* racleta: ease-in-out, como una pasada real (arranca, cruza, frena) */
-.motion :is(.section-head .display,.triad span,.closing-tag span).in{animation:racleta-txt .75s cubic-bezier(.77,0,.175,1) var(--d,0ms) both}
+.motion :is(.section-head .display,.triad span).in{animation:racleta-txt .75s cubic-bezier(.77,0,.175,1) var(--d,0ms) both}
 /* peso: ease-out fuerte, cae y asienta */
 .motion .product.in{animation:peso .65s cubic-bezier(.23,1,.32,1) var(--d,0ms) both}
-.motion .reg.in{animation:registro .9s cubic-bezier(.77,0,.175,1) calc(var(--d,0ms) + .25s) both}
 
 /* Entrada del header (.intro: primera carga de la sesión). Todo es clicable desde el primer instante */
 .intro .logo svg{animation:racleta-txt .6s cubic-bezier(.77,0,.175,1) both}
@@ -349,29 +335,31 @@ a{color:inherit}
 /* 2D (Fase 2c) */
 
 @keyframes racleta-txt{from{clip-path:inset(-50% 100% -50% -10%)}to{clip-path:inset(-50% -10% -50% -10%)}} /* margen amplio: no recorta halos ni la inclinación de la tríada */
-@keyframes registro{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes peso{from{translate:0 -20px;opacity:0}to{translate:0 0;opacity:1}}
 
 /* Ficha rápida del Drop (Fase 3b) */
 .quick{position:relative;display:block;width:100%;padding:0;border:0;background:none;color:inherit;cursor:zoom-in}
-.quick-hint{position:absolute;right:10px;bottom:10px;padding:3px 8px;background:var(--ink);color:var(--white)}
 .quick-view{width:min(1040px,calc(100% - 2 * var(--gutter)));max-height:calc(100svh - 2 * var(--gutter));padding:0;border:0;background:var(--ink);color:var(--white);overflow:auto}
 .quick-view::backdrop{background:rgba(8,8,8,.78)}
 .quick-body{display:grid;gap:var(--s4);padding:var(--s4)}
-.quick-media{display:grid;gap:var(--s2)}
-.quick-media img{width:100%;max-height:72svh;aspect-ratio:4/5;object-fit:contain;background:var(--white)}
-.quick-worn{margin:0;display:grid;gap:8px}
-.quick-worn[hidden]{display:none}
-.quick-media.has-worn{grid-template-columns:1fr 1fr} /* plana y puesta lado a lado, también en móvil */
-.quick-worn img{object-fit:cover}
-.quick-info{display:grid;gap:var(--s2);align-content:end}
+/* Galería: una foto a la vez, del tamaño de la ficha (4:5). Se desliza en táctil (scroll-snap) o con «Prenda» y «Puesta», como Frente y Espalda en el estudio */
+.quick-media{position:relative}
+.quick-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.quick-track::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:no-preference){.quick-track{scroll-behavior:smooth}}
+.quick-track img{flex:0 0 100%;width:100%;max-height:72svh;aspect-ratio:4/5;object-fit:contain;background:var(--tint);scroll-snap-align:start}
+#quick-worn{object-fit:cover}
+.quick-track img[hidden]{display:none}   /* el img{display:block} global le gana al [hidden] del navegador */
+.quick-tabs{position:absolute;top:12px;left:12px;display:flex;gap:8px}
+.quick-tabs[hidden]{display:none}
+.quick-tabs .btn{min-height:44px;padding:0 18px;background:var(--white);color:var(--ink);border-color:var(--ink)}
+.quick-tabs .btn[aria-pressed="true"]{background:var(--ink);color:var(--white)}
+.quick-info{display:grid;gap:var(--s2);align-content:center}
 .quick-info p{margin:0;max-width:40ch}
 .quick-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s1)}
 #quick-flat{view-transition-name:quick-img} /* la foto viaja desde la ficha pulsada */
-@media (min-width:860px){
-  .quick-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
-  .quick-body:has(.has-worn){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
-}
+@media (max-width:599px){.quick-body{padding:var(--s2);gap:var(--s3)}}
+@media (min-width:860px){.quick-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
 ::view-transition-group(quick-img){animation-duration:.3s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
 
@@ -389,14 +377,12 @@ a{color:inherit}
      El anterior, en Unbounded 900 inclinado 12°, está en el historial de git; el redibujado del PDF, en assets/marca/logo-anterior.svg -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="logo-inbound" viewBox="0 0 207.3 24"><path fill="currentColor" transform="matrix(0.033708 0 0 0.033708 -2.49 23.60)" d="M74 0V-688H321V0ZM469 0V-688H684L1024 -401Q1030 -396 1041.0 -386.0Q1052 -376 1064.0 -365.0Q1076 -354 1086 -345H1096Q1096 -359 1096.0 -382.5Q1096 -406 1096 -428V-688H1328V0H1115L792 -271Q771 -288 747.5 -309.0Q724 -330 710 -343H701Q701 -329 701.0 -303.5Q701 -278 701 -252V0ZM1476 0V-688H2070Q2126.647887323944 -688.0 2173.323943661972 -666.5Q2220 -645 2247.5 -607.0Q2275 -569 2275 -519Q2275 -469 2258.0 -437.0Q2241 -405 2212.5421686746986 -386.5Q2184.0843373493976 -368.0 2150 -359V-355Q2189.1020408163267 -347.0 2221.0510204081634 -327.5Q2253 -308 2272.0 -273.0Q2291 -238 2291 -183Q2291 -128 2262.5 -87.0Q2234 -46 2185.0 -23.0Q2136 0 2076 0ZM1723 -160H1977Q2004.3617021276596 -160.0 2021.1808510638298 -176.0Q2038 -192 2038 -224Q2038 -239 2030.2799239098624 -251.5Q2022.5598478197248 -264.0 2008.5642376353526 -271.0Q1994.5686274509803 -278.0 1977 -278H1723ZM1723 -420H1961Q1980.380281690141 -420.0 1993.6901408450703 -427.5Q2007 -435 2014.5 -449.0Q2022 -463 2022 -484Q2022 -506 2004.235294117647 -521.5Q1986.4705882352941 -537.0 1961 -537H1723ZM2835.598382749326 12.0Q2695.4690026954177 12.0 2592.234501347709 -31.0Q2489 -74 2433.0 -153.5Q2377 -233 2377.0 -343.52697095435684Q2377 -455 2433.0 -535.0Q2489 -615 2592.234501347709 -657.5Q2695.4690026954177 -700.0 2835.598382749326 -700.0Q2978 -700 3080.5 -657.5Q3183 -615 3239.0 -535.0Q3295 -455 3295.0 -343.52697095435684Q3295 -233 3239.0 -153.5Q3183 -74 3080.5 -31.0Q2978 12 2835.598382749326 12.0ZM2836 -159Q2883 -159 2921.0 -171.5Q2959 -184 2986.0 -207.5Q3013 -231 3027.0 -263.08333333333337Q3041.0 -295.1666666666667 3041 -333V-357Q3041.0 -394.63013698630135 3027.0 -426.31506849315065Q3013 -458 2986.0 -481.0Q2959 -504 2921.0 -516.5Q2883 -529 2836 -529Q2789 -529 2751.0 -516.5Q2713 -504 2686.0 -481.0Q2659 -458 2645.0 -426.31506849315065Q2631.0 -394.63013698630135 2631 -357V-333Q2631.0 -295.1666666666667 2645.0 -263.08333333333337Q2659 -231 2686.0 -207.5Q2713 -184 2751.0 -171.5Q2789 -159 2836 -159ZM3834 12Q3692 12 3599.0 -27.5Q3506 -67 3460.0 -143.5Q3414 -220 3414 -331V-688H3661V-342Q3661 -256 3706.5 -208.0Q3752 -160 3834 -160Q3917 -160 3962.5 -208.0Q4008 -256 4008 -342V-688H4255V-331Q4255 -220 4209.0 -143.5Q4163 -67 4069.5 -27.5Q3976 12 3834 12ZM4403 0V-688H4618L4958 -401Q4964 -396 4975.0 -386.0Q4986 -376 4998.0 -365.0Q5010 -354 5020 -345H5030Q5030 -359 5030.0 -382.5Q5030 -406 5030 -428V-688H5262V0H5049L4726 -271Q4705 -288 4681.5 -309.0Q4658 -330 4644 -343H4635Q4635 -329 4635.0 -303.5Q4635 -278 4635 -252V0ZM5410 0V-688H5810Q5938 -688 6031.0 -648.0Q6124 -608 6174.0 -531.0Q6224 -454 6224 -344Q6224 -234 6174.0 -157.0Q6124 -80 6031.0 -40.0Q5938 0 5810 0ZM5657 -171H5795Q5836 -171 5868.0 -183.0Q5900 -195 5923.0 -216.5Q5946 -238 5958.0 -267.5Q5970 -297 5970 -333V-357Q5970 -393 5958.0 -422.0Q5946 -451 5923.0 -472.5Q5900 -494 5868.0 -505.5Q5836 -517 5795 -517H5657Z"/></symbol>
-  <!-- Marca de registro de serigrafía (Fase 2b): pathLength=1 para dibujarla con stroke-dashoffset -->
-  <symbol id="reg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" pathLength="1"/><path d="M12 0V24M0 12H24" pathLength="1"/></symbol>
 </svg>
 
 <header class="site-header" id="site-header">
   <nav class="nav label" id="site-nav" aria-label="Secciones">
     <a href="#drop">Drop 001</a>
-    <a href="#estudio">Estudio</a>
+    <a class="nav-estudio" href="#estudio">Estudio</a>
     <a href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Instagram</a>
   </nav>
   <a class="logo" href="#top" aria-label="INBOUND, inicio"><svg viewBox="0 0 207.3 24" aria-hidden="true"><use href="#logo-inbound"/></svg></a>
@@ -440,46 +426,53 @@ a{color:inherit}
   </section>
 
   <section id="drop" class="section" aria-labelledby="drop-title">
-    <div class="section-head">
-      <h2 id="drop-title" class="display h2" lang="en">Drop 001</h2>
-      <p class="lede muted">Primera tirada. Pocas unidades por diseño. Añádela al carrito y envíanos el pedido por chat.</p>
-    </div>
-    <div class="drop-grid">
-      <article class="product">
-        <svg class="reg" aria-hidden="true"><use href="#reg"/></svg>
-        <button class="quick" type="button" aria-label="Ver Siluetas de cerca" data-worn="assets/ig/linea-grafica.webp" data-worn-alt="Modelo de espaldas con la camiseta Siluetas puesta."><img src="assets/drop-siluetas.webp" alt="Espalda de una camiseta negra boxy con dos siluetas difuminadas en azul y blanco y la etiqueta INBOUND, Hecho en Colombia." loading="lazy" width="1245" height="1245"><span class="quick-hint data" aria-hidden="true">Ver de cerca</span></button>
-        <div class="product-meta"><h3 class="h3">Siluetas</h3><span class="data">IB-001</span></div>
-        <p class="data" style="margin:0">Boxy fit, algodón 310 GSM</p>
-        <p class="muted fit">Ancha y corta, de caída recta y cuadrada.</p>
-        <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="siluetas" data-nombre="Siluetas" data-corte="Boxy fit">Añadir al carrito</button><a href="prototipo-3d/?diseno=siluetas&amp;corte=Boxy%20fit">Verla en 3D</a></div>
-      </article>
-      <article class="product">
-        <svg class="reg" aria-hidden="true"><use href="#reg"/></svg>
-        <button class="quick" type="button" aria-label="Ver Destello de cerca" data-worn="assets/ig/linea-croptop.webp" data-worn-alt="Modelo con el crop top Destello puesto, junto a una mesa de billar."><img src="assets/drop-destello.webp" alt="Camiseta corta negra con una estrella blanca que gotea y el texto INBOUND." loading="lazy" width="1245" height="1245"><span class="quick-hint data" aria-hidden="true">Ver de cerca</span></button>
-        <div class="product-meta"><h3 class="h3">Destello</h3><span class="data">IB-002</span></div>
-        <p class="data" style="margin:0">Crop top, algodón 310 GSM</p>
-        <p class="muted fit">Corta por encima de la cintura, con el ancho del boxy.</p>
-        <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="destello" data-nombre="Destello" data-corte="Crop top">Añadir al carrito</button><a href="prototipo-3d/?diseno=destello&amp;corte=Crop%20top">Verla en 3D</a></div>
-      </article>
-      <article class="product">
-        <svg class="reg" aria-hidden="true"><use href="#reg"/></svg>
-        <button class="quick" type="button" aria-label="Ver Anónimo 26 de cerca"><img src="assets/drop-balaclava.webp" alt="Camiseta negra con el retrato de un rostro cubierto por un pasamontañas de malla y el año 2026." loading="lazy" width="388" height="377"><span class="quick-hint data" aria-hidden="true">Ver de cerca</span></button>
-        <div class="product-meta"><h3 class="h3">Anónimo 26</h3><span class="data">IB-003</span></div>
-        <p class="data" style="margin:0">Boxy fit, algodón 310 GSM</p>
-        <p class="muted fit">Ancha y corta, de caída recta y cuadrada.</p>
-        <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="anonimo26" data-nombre="Anónimo 26" data-corte="Boxy fit">Añadir al carrito</button></div>
-      </article>
-    </div>
-    <div class="next-drop" id="drop-002">
-      <img src="assets/ig/drop-002.webp" alt="Modelo de noche con la oversize Calor, negra, con el gráfico de un rostro." loading="lazy" width="900" height="1125">
+    <div class="section-head drop-head">
       <div>
-        <div class="product-meta"><h3 class="h3">Calor</h3><span class="data">Drop 002</span></div>
-        <p class="data">Oversize, algodón 310 GSM</p>
-        <p class="muted">Holgada y larga, con el hombro caído.</p>
-        <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="calor" data-nombre="Calor" data-corte="Oversize">Añadir al carrito</button><a class="hero-link" href="prototipo-3d/?diseno=calor&amp;corte=Oversize">Verla en 3D</a></div>
+        <h2 id="drop-title" class="display h2" lang="en">Drop 001</h2>
+        <p class="lede muted">Primera tirada. Pocas unidades por diseño. Añádela al carrito y envíanos el pedido por chat.</p>
       </div>
+      <a class="hero-link" href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Más fotos en @inbound.st</a>
     </div>
+    <ul class="tienda">
+      <li class="product">
+        <button class="quick" type="button" aria-label="Ver Siluetas de cerca" data-worn="assets/ig/calle-siluetas.webp" data-worn-alt="En un arcade con luz roja y verde, un chico de espaldas con la Siluetas junto a dos amigas."><img src="assets/ficha-siluetas.webp" alt="Espalda de la Siluetas, boxy fit negra, con dos siluetas difuminadas en azul y blanco." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/ig/calle-siluetas.webp" alt="" loading="lazy" width="864" height="1080"></button>
+        <div class="ficha">
+          <div class="product-meta"><h3 class="h3">Siluetas</h3><span class="data">IB-001</span></div>
+          <p class="data">Boxy fit, algodón 310 GSM</p>
+          <p class="muted fit">Ancha y corta, de caída recta y cuadrada.</p>
+          <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="siluetas" data-nombre="Siluetas" data-corte="Boxy fit">Añadir al carrito</button><a href="prototipo-3d/?diseno=siluetas&amp;corte=Boxy%20fit">Verla en 3D</a></div>
+        </div>
+      </li>
+      <li class="product">
+        <button class="quick" type="button" aria-label="Ver Destello de cerca" data-worn="assets/ig/calle-destello.webp" data-worn-alt="En un billar, una chica con el crop top Destello apoyada en la mesa."><img src="assets/ficha-destello.webp" alt="Crop top Destello negro con una estrella blanca que gotea y el texto INBOUND." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/ig/calle-destello.webp" alt="" loading="lazy" width="864" height="1080"></button>
+        <div class="ficha">
+          <div class="product-meta"><h3 class="h3">Destello</h3><span class="data">IB-002</span></div>
+          <p class="data">Crop top, algodón 310 GSM</p>
+          <p class="muted fit">Corta por encima de la cintura, con el ancho del boxy.</p>
+          <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="destello" data-nombre="Destello" data-corte="Crop top">Añadir al carrito</button><a href="prototipo-3d/?diseno=destello&amp;corte=Crop%20top">Verla en 3D</a></div>
+        </div>
+      </li>
+      <li class="product" id="drop-002">
+        <button class="quick" type="button" aria-label="Ver Calor de cerca" data-worn="assets/ig/drop-002.webp" data-worn-alt="De noche, un chico con la oversize Calor."><img src="assets/ficha-calor.webp" alt="Oversize Calor negra con el gráfico de un rostro en naranja, rosa y azul." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/ig/drop-002.webp" alt="" loading="lazy" width="900" height="1125"></button>
+        <div class="ficha">
+          <div class="product-meta"><h3 class="h3">Calor</h3><span class="data">Drop 002</span></div>
+          <p class="data">Oversize, algodón 310 GSM</p>
+          <p class="muted fit">Holgada y larga, con el hombro caído.</p>
+          <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="calor" data-nombre="Calor" data-corte="Oversize">Añadir al carrito</button><a href="prototipo-3d/?diseno=calor&amp;corte=Oversize">Verla en 3D</a></div>
+        </div>
+      </li>
+      <li class="product">
+        <button class="quick" type="button" aria-label="Ver Anónimo 26 de cerca"><img src="assets/ficha-anonimo26.webp" alt="Boxy fit negra con el retrato de un rostro cubierto por un pasamontañas de malla, INBOUND y el año 2026." loading="lazy" width="1000" height="1250"></button>
+        <div class="ficha">
+          <div class="product-meta"><h3 class="h3">Anónimo 26</h3><span class="data">IB-003</span></div>
+          <p class="data">Boxy fit, algodón 310 GSM</p>
+          <p class="muted fit">Ancha y corta, de caída recta y cuadrada.</p>
+          <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="anonimo26" data-nombre="Anónimo 26" data-corte="Boxy fit">Añadir al carrito</button><a href="prototipo-3d/?diseno=anonimo26&amp;corte=Boxy%20fit">Verla en 3D</a></div>
+        </div>
+      </li>
+    </ul>
   </section>
+
 
   <section id="estudio" class="section light" aria-labelledby="estudio-title">
     <div class="section-head">
@@ -530,20 +523,15 @@ a{color:inherit}
     </div>
   </section>
 
-  <section class="closing" aria-label="Comprar">
-    <div class="closing-inner">
-      <svg class="logo-mark" viewBox="0 0 207.3 24" role="img" aria-label="INBOUND"><use href="#logo-inbound"/></svg>
-      <p class="closing-tag"><span>No necesitas perseguir la atención.</span> <span>La atención llega a ti.</span></p>
-      <a class="cta-glow" href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Compra ahora <svg class="cta-arrow" viewBox="0 0 22 16" aria-hidden="true"><path d="M1 8H20M13 1.5L20 8L13 14.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-    </div>
-    <p class="closing-meta">Inbound<span aria-hidden="true">|</span>Streetwear<span aria-hidden="true">|</span>Est. 2025</p>
-  </section>
   <!-- Ficha rápida del Drop (Fase 3b): se rellena desde la ficha pulsada -->
   <dialog class="quick-view" id="quick" aria-labelledby="quick-title">
     <div class="quick-body">
       <div class="quick-media">
-        <img id="quick-flat" alt="" width="900" height="900">
-        <figure class="quick-worn" hidden><img id="quick-worn" alt="" width="600" height="750"><figcaption class="data">Puesta</figcaption></figure>
+        <div class="quick-track" id="quick-track">
+          <img id="quick-flat" alt="" width="1000" height="1250">
+          <img id="quick-worn" alt="" width="864" height="1080" hidden>
+        </div>
+        <div class="quick-tabs" role="group" aria-label="Fotos" hidden><button class="btn" type="button" aria-pressed="true">Prenda</button><button class="btn" type="button" aria-pressed="false">Puesta</button></div>
       </div>
       <div class="quick-info">
         <p class="data muted" id="quick-code"></p>
@@ -626,7 +614,7 @@ a{color:inherit}
   if (document.documentElement.classList.contains("motion")) {
     const parts = el =>
       el.matches(".section-head") ? el.querySelectorAll(".display") :
-      el.matches(".triad, .closing-tag") ? el.children : [el];
+      el.matches(".triad") ? el.children : [el];
     const io = new IntersectionObserver(entries => {
       let i = 0;
       for (const e of entries) {
@@ -638,13 +626,17 @@ a{color:inherit}
         }
       }
     }, { rootMargin: "0px 0px -10% 0px" });
-    document.querySelectorAll(".section-head, .triad, .closing-tag, .product, .reg").forEach(el => io.observe(el));
+    document.querySelectorAll(".section-head, .triad, .product").forEach(el => io.observe(el));
   }
 
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Drop: ficha rápida. La foto viaja desde la ficha con View Transitions; sin soporte o con menos movimiento abre sin animar
   const quick = document.getElementById("quick"), qFlat = document.getElementById("quick-flat"), qWorn = document.getElementById("quick-worn");
+  const qTrack = document.getElementById("quick-track"), qTabs = quick.querySelector(".quick-tabs"), qTabBtns = [...qTabs.children];
+  // galería: los botones llevan a cada foto y se marcan según la foto que se ve (también al deslizar)
+  qTabBtns.forEach((b, i) => b.addEventListener("click", () => qTrack.scrollTo({ left: i * qTrack.clientWidth })));
+  qTrack.addEventListener("scroll", () => { const i = Math.round(qTrack.scrollLeft / qTrack.clientWidth); qTabBtns.forEach((b, j) => b.setAttribute("aria-pressed", i === j)); }, { passive: true });
   const vt = fn => {
     if (!document.startViewTransition || reduceMotion) { fn(); return null; }
     const t = document.startViewTransition(fn);
@@ -662,15 +654,16 @@ a{color:inherit}
     document.getElementById("quick-spec").textContent = card.querySelector("p.data").textContent;
     document.getElementById("quick-fit").textContent = card.querySelector(".fit").textContent;
     Object.assign(document.getElementById("quick-add").dataset, card.querySelector("[data-add]").dataset);
-    qWorn.parentElement.hidden = !worn;
-    quick.querySelector(".quick-media").classList.toggle("has-worn", !!worn);
+    qWorn.hidden = qTabs.hidden = !worn;
     if (worn) { qWorn.src = worn; qWorn.alt = btn.dataset.wornAlt; }
     img.style.viewTransitionName = "quick-img";
-    vt(() => { img.style.viewTransitionName = ""; quick.showModal(); });
+    vt(() => { img.style.viewTransitionName = ""; quick.showModal(); qTrack.scrollTo({ left: 0, behavior: "instant" }); });
   }));
   const closeQuick = () => {
-    const t = vt(() => { quick.close(); qSource.style.viewTransitionName = "quick-img"; });
-    const clear = () => { qSource.style.viewTransitionName = ""; };
+    const enPrenda = qTrack.scrollLeft < 2;   // si se cierra viendo «Puesta», la prenda no vuela de vuelta desde fuera de la vista
+    if (!enPrenda) qFlat.style.viewTransitionName = "none";
+    const t = vt(() => { quick.close(); if (enPrenda) qSource.style.viewTransitionName = "quick-img"; });
+    const clear = () => { qSource.style.viewTransitionName = ""; qFlat.style.viewTransitionName = ""; };
     t ? t.finished.finally(clear) : clear();
   };
   quick.addEventListener("cancel", e => { e.preventDefault(); closeQuick(); });   // Esc

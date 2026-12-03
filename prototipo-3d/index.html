@@ -201,6 +201,8 @@ const DISENOS = {
   destello: { name: 'Destello', grupo: 'drop', src: '../assets/marca/destello.jpg', sobreNegro: true, pieza: 'Frente', cm: 26, top: 8, corte: 'Crop top', colores: ['Negro', 'Gris'] },
   siluetas: { name: 'Siluetas', grupo: 'drop', src: '../assets/marca/siluetas.jpg', sobreNegro: true, pieza: 'Espalda', cm: 40, top: 12, corte: 'Boxy fit', colores: ['Negro', 'Gris'] },
   calor:    { name: 'Calor', grupo: 'drop', src: '../assets/marca/calor.jpg', sobreNegro: true, pieza: 'Frente', cm: 30, top: 12, corte: 'Oversize', colores: ['Negro', 'Gris'] },
+  // Anónimo 26: estampa sacada del mockup de 388 px y ampliada 4× (Real-ESRGAN) y con «20» y «26» redibujados en Arial Bold (la IA los deformaba). Cambiar por el archivo original del cliente
+  anonimo26: { name: 'Anónimo 26', grupo: 'drop', src: '../assets/marca/anonimo26.jpg', sobreNegro: true, pieza: 'Frente', cm: 34, top: 9, corte: 'Boxy fit', colores: ['Negro', 'Gris'] },
   eyes:       dtf('Eyes Vision', 'eyes', 9),
   hd:         dtf('Etiqueta HD', 'hd', 21.5),
   rosario:    dtf('Cruz rosario', 'rosario', 11.5),
@@ -358,7 +360,11 @@ function uvInfo(mesh) {
   const det = ax * by - bx * ay;                       // inversa de J = [[ax, bx], [ay, by]]: de (x, y) a (u, v)
   const toUV = (x, y) => new THREE.Vector2((by * x - bx * y) / det, (-ay * x + ax * y) / det).normalize();
   const side = mesh.name === 'Frente' ? 1 : -1;       // desde atrás, la derecha de quien mira es -x
-  const down = toUV(0, -1), right = toUV(side, 0), neckUV = new THREE.Vector2(U.getX(neck), U.getY(neck));
+  // El vértice del cuello cae hasta 1,5 cm fuera del centro (en el escote en U del frente gana el más alto, a un lado,
+  // y con más polígonos casi siempre hay uno en el borde de la ventana): se corre en el patrón hasta x = 0 para que la
+  // estampa quede centrada
+  const down = toUV(0, -1), right = toUV(side, 0);
+  const neckUV = new THREE.Vector2(U.getX(neck), U.getY(neck)).addScaledVector(toUV(1, 0), -P.getX(neck) / s);
   // largo de la pieza desde el cuello hasta el bajo, en metros
   let hem = 0;
   for (let i = 0; i < n; i++) hem = Math.max(hem, ((U.getX(i) - neckUV.x) * down.x + (U.getY(i) - neckUV.y) * down.y) * s);

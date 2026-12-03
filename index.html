@@ -83,7 +83,8 @@ a{color:inherit}
 
 /* header: una fila; en móvil la nav es un panel a pantalla completa. En tableta y escritorio: secciones a la izquierda,
    logo al centro, 3D y carrito a la derecha. Sobre la foto del hero es transparente (bloque Motion); el degradado solo se ve entonces */
-.site-header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:var(--s3);padding:10px var(--gutter);background:linear-gradient(rgba(8,8,8,.55),rgba(8,8,8,0)) var(--ink);border-bottom:1px solid var(--line-light)}
+.site-header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:var(--s3);padding:10px var(--gutter);background:linear-gradient(rgba(8,8,8,.55),rgba(8,8,8,0)) no-repeat var(--ink);border-bottom:1px solid var(--line-light)}
+/* no-repeat: el degradado mide el interior (64 px); si se repite, su fila más oscura asoma por el borde transparente como una línea negra */
 .lado{display:flex;align-items:center;gap:inherit;margin-left:auto}
 @media (min-width:768px){.site-header{display:grid;grid-template-columns:1fr auto 1fr}.lado{justify-self:end}}
 .logo{display:inline-flex;align-items:center;min-height:44px;color:var(--white)}

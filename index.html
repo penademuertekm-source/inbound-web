@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<base href="../">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>INBOUND STUDIO | Heavyweight Oversize Culture</title>
@@ -17,6 +18,10 @@
   try { if (sessionStorage.getItem("inbound-intro")) return; sessionStorage.setItem("inbound-intro", "1"); } catch (e) {}
   d.classList.add("intro");
 })();
+</script>
+<!-- three.js del estudio: solo se descarga cuando la sección del estudio se acerca (import() en el script del final) -->
+<script type="importmap">
+{"imports":{"three":"./prototipo-3d/vendor/three/build/three.module.min.js","three/addons/":"./prototipo-3d/vendor/three/examples/jsm/"}}
 </script>
 <style>
 /* Fuentes servidas desde el propio sitio (SIL OFL 1.1): sin peticiones a Google */
@@ -350,10 +355,14 @@ a{color:inherit}
 .quick-track img{flex:0 0 100%;width:100%;max-height:72svh;aspect-ratio:4/5;object-fit:contain;background:var(--tint);scroll-snap-align:start}
 #quick-worn{object-fit:cover}
 .quick-track img[hidden]{display:none}   /* el img{display:block} global le gana al [hidden] del navegador */
-.quick-tabs{position:absolute;top:12px;left:12px;display:flex;gap:8px}
+/* fotos: dos líneas bajo la foto (no la tapan); se toca una línea o la mitad izquierda/derecha de la foto */
+.quick-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .quick-tabs[hidden]{display:none}
-.quick-tabs .btn{min-height:44px;padding:0 18px;background:var(--white);color:var(--ink);border-color:var(--ink)}
-.quick-tabs .btn[aria-pressed="true"]{background:var(--ink);color:var(--white)}
+.quick-tabs button{display:flex;align-items:center;height:28px;padding:0;border:0;background:none;cursor:pointer}
+.quick-tabs button::before{content:"";flex:1;height:2px;background:rgba(255,255,255,.3);transition:background-color .2s cubic-bezier(.23,1,.32,1)}
+.quick-tabs button[aria-pressed="true"]::before{background:var(--white)}
+.quick-tabs button:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+.quick-media:has(.quick-tabs:not([hidden])) .quick-track{cursor:pointer}
 .quick-info{display:grid;gap:var(--s2);align-content:center}
 .quick-info p{margin:0;max-width:40ch}
 .quick-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s1)}
@@ -362,6 +371,38 @@ a{color:inherit}
 @media (min-width:860px){.quick-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
 ::view-transition-group(quick-img){animation-duration:.3s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+
+/* Estudio 3D abierto en la portada. Foto fija del mismo encuadre debajo del lienzo hasta que el 3D está listo.
+   La foto es 8:9 y va en «contain»: el 3D encuadra siempre una caja de 0,8 × 0,9 m, así que prenda y foto miden lo mismo.
+   En el celular el escenario es esa caja más 100 px para los botones y la pista: la prenda ocupa todo el ancho sin tocarlos */
+.estudio{display:grid;gap:var(--s3)}
+.estudio .section-head{margin:0}
+.estudio-stage{position:relative;height:min(calc(100vw * 9 / 8 + 100px),75svh);min-height:300px;margin:0 calc(-1 * var(--gutter));background:var(--tint);overflow:hidden;scroll-margin-top:80px}
+.estudio-poster,.estudio-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.estudio-poster{object-fit:contain}
+.estudio-stage canvas{opacity:0;transition:opacity .4s cubic-bezier(.23,1,.32,1);cursor:grab}
+.estudio-stage canvas:active{cursor:grabbing}
+.estudio-stage.listo canvas{opacity:1}
+.estudio-stage:not(.listo) canvas{pointer-events:none} /* mientras carga no se puede girar una prenda que aún no se ve */
+.estudio-bar{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:6px}
+.estudio-bar[hidden]{display:none}
+.estudio-bar .group{display:flex;gap:6px}
+.estudio-bar .btn{min-height:44px;padding:0 16px;font-size:15px;background:var(--white)}
+.estudio-bar .btn[aria-pressed="true"]{background:var(--ink);color:var(--white)}
+.estudio-hint,.estudio-estado{position:absolute;left:12px;right:12px;bottom:12px;margin:0;text-align:center;color:var(--gray-text);pointer-events:none}
+.estudio-stage:not(.listo) .estudio-hint{visibility:hidden}
+.estudio-hint .tactil{display:none}
+@media (pointer:coarse){.estudio-hint .fino{display:none}.estudio-hint .tactil{display:inline}}
+.estudio-panel{display:grid;gap:var(--s3);align-content:start}
+.estudio-panel .field{gap:0}
+.estudio-panel legend{color:var(--gray-text)}
+.estudio-panel .fit{margin-top:10px}
+#estudio-spec{min-height:1.55em} /* la medida de la estampa llega con el 3D: sin salto */
+.estudio-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
+@media (min-width:860px){
+  .estudio{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto 1fr;column-gap:var(--s6);align-items:start}
+  .estudio-stage{grid-row:1 / span 2;margin:0;height:min(calc(100svh - 120px),820px);min-height:520px}
+}
 
 /* menos movimiento: se quita el desplazamiento; los cambios de color y opacidad se mantienen */
 @media (prefers-reduced-motion:reduce){
@@ -475,10 +516,57 @@ a{color:inherit}
 
 
   <section id="estudio" class="section light" aria-labelledby="estudio-title">
-    <div class="section-head">
-      <h2 id="estudio-title" class="display h2">Estudio 3D</h2>
-      <p class="lede muted">Elige un diseño y un corte: boxy fit, oversize o crop top. Gírala y mira dónde cae la estampa antes de pedirla.</p>
-      <div><a class="btn btn-solid" href="prototipo-3d/">Abrir el estudio 3D</a></div>
+    <div class="estudio">
+      <div class="section-head estudio-head">
+        <h2 id="estudio-title" class="display h2-m" tabindex="-1">Estudio 3D</h2>
+        <p class="lede muted">Elige el diseño, el corte y el color. Gírala y mira dónde cae la estampa antes de pedirla.</p>
+      </div>
+      <div class="estudio-stage" id="estudio-stage">
+        <img class="estudio-poster" id="estudio-poster" src="assets/estudio-poster-calor.webp" width="1280" height="1440" alt="Camiseta oversize negra Calor, de frente, con el rostro estampado en el pecho." loading="lazy">
+        <canvas id="estudio-c" role="img" aria-label="Camiseta en 3D" aria-describedby="estudio-hint"></canvas>
+        <div class="estudio-bar" id="estudio-bar" hidden>
+          <div class="group" role="group" aria-label="Vista">
+            <button class="btn" type="button" data-view="front" aria-pressed="true">Frente</button>
+            <button class="btn" type="button" data-view="back" aria-pressed="false">Espalda</button>
+          </div>
+          <button class="btn" type="button" id="estudio-spin" aria-pressed="false">Girar</button>
+        </div>
+        <p class="estudio-hint data" id="estudio-hint"><span class="fino">Arrastra o usa las flechas para girarla</span><span class="tactil">Desliza de lado para girarla</span></p>
+        <p class="estudio-estado data" id="estudio-estado" role="status"></p>
+      </div>
+      <form class="estudio-panel" id="estudio-form" aria-label="Diseño, corte y color">
+        <fieldset class="field">
+          <legend class="data">Diseño</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="diseno" value="siluetas" data-corte="Boxy fit"><span>Siluetas</span></label>
+            <label class="chip"><input type="radio" name="diseno" value="destello" data-corte="Crop top"><span>Destello</span></label>
+            <label class="chip"><input type="radio" name="diseno" value="calor" data-corte="Oversize" checked><span>Calor</span></label>
+            <label class="chip"><input type="radio" name="diseno" value="anonimo26" data-corte="Boxy fit"><span>Anónimo 26</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="data">Corte</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="corte" value="Boxy fit" data-hint="Ancha y corta, de caída recta y cuadrada."><span>Boxy fit</span></label>
+            <label class="chip"><input type="radio" name="corte" value="Oversize" data-hint="Holgada y larga, con el hombro caído." checked><span>Oversize</span></label>
+            <label class="chip"><input type="radio" name="corte" value="Crop top" data-hint="Corta por encima de la cintura, con el ancho del boxy."><span>Crop top</span></label>
+          </div>
+          <p class="fit muted" id="estudio-corte">Holgada y larga, con el hombro caído. Algodón 310 GSM.</p>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="data">Color</legend>
+          <div class="chips">
+            <label class="chip swatch" style="--c:#080808"><input type="radio" name="color" value="Negro" aria-label="Negro" checked><span></span></label>
+            <label class="chip swatch" style="--c:#858585"><input type="radio" name="color" value="Gris" aria-label="Gris"><span></span></label>
+          </div>
+        </fieldset>
+        <p class="hint" id="estudio-spec" aria-live="polite"></p>
+        <div class="estudio-acciones">
+          <button class="btn btn-solid" type="button" id="estudio-add">Añadir al carrito</button>
+          <a class="hero-link" id="estudio-full" href="prototipo-3d/?diseno=calor&amp;corte=Oversize">Abrir el estudio completo</a>
+        </div>
+        <p class="hint">La talla la eliges en el carrito. En el estudio completo hay más diseños.</p>
+      </form>
     </div>
   </section>
 
@@ -531,7 +619,7 @@ a{color:inherit}
           <img id="quick-flat" alt="" width="1000" height="1250">
           <img id="quick-worn" alt="" width="864" height="1080" hidden>
         </div>
-        <div class="quick-tabs" role="group" aria-label="Fotos" hidden><button class="btn" type="button" aria-pressed="true">Prenda</button><button class="btn" type="button" aria-pressed="false">Puesta</button></div>
+        <div class="quick-tabs" role="group" aria-label="Fotos" hidden><button type="button" aria-label="Prenda" aria-pressed="true"></button><button type="button" aria-label="Puesta" aria-pressed="false"></button></div>
       </div>
       <div class="quick-info">
         <p class="data muted" id="quick-code"></p>
@@ -636,6 +724,11 @@ a{color:inherit}
   const qTrack = document.getElementById("quick-track"), qTabs = quick.querySelector(".quick-tabs"), qTabBtns = [...qTabs.children];
   // galería: los botones llevan a cada foto y se marcan según la foto que se ve (también al deslizar)
   qTabBtns.forEach((b, i) => b.addEventListener("click", () => qTrack.scrollTo({ left: i * qTrack.clientWidth })));
+  qTrack.addEventListener("click", e => {   // mitad izquierda: prenda; mitad derecha: puesta
+    if (qTabs.hidden) return;
+    const r = qTrack.getBoundingClientRect();
+    qTabBtns[e.clientX < r.left + r.width / 2 ? 0 : 1].click();
+  });
   qTrack.addEventListener("scroll", () => { const i = Math.round(qTrack.scrollLeft / qTrack.clientWidth); qTabBtns.forEach((b, j) => b.setAttribute("aria-pressed", i === j)); }, { passive: true });
   const vt = fn => {
     if (!document.startViewTransition || reduceMotion) { fn(); return null; }
@@ -673,6 +766,113 @@ a{color:inherit}
     const b = e.target.closest("[data-add]"); if (!b || !window.InboundCart) return;
     if (quick.open) quick.close();
     window.InboundCart.add({ diseno: b.dataset.diseno, nombre: b.dataset.nombre, corte: b.dataset.corte, color: "Negro", cantidad: 1 });
+  });
+})();
+</script>
+<script>
+/* Estudio 3D abierto. La foto fija se ve desde el principio; three.js y un modelo (~1,8 MB sin comprimir)
+   se descargan solo cuando la sección está a una pantalla de distancia, y el bucle de dibujo se para cuando sale de ella */
+(() => {
+  const $ = id => document.getElementById(id);
+  const sec = $("estudio"), stage = $("estudio-stage"), canvas = $("estudio-c"), poster = $("estudio-poster"), estado = $("estudio-estado"), form = $("estudio-form");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const f = form.elements;
+  const pick = () => ({ diseno: f.diseno.value, cut: f.corte.value, color: f.color.value });
+  let mod = null, visor = null, sin3d = false, cerca = false, cargando = null;
+
+  function escribir(p) {   // misma ficha y misma descripción del lienzo que el estudio
+    const d = mod.DISENOS[visor.state.diseno], lado = d.pieza === "Frente" ? "parte delantera" : "espalda";
+    $("estudio-spec").textContent = p ? `Estampa en la ${lado}: ${Math.round(p.w * 100)} × ${Math.round(p.h * 100)} cm, a ${d.top} cm del cuello.` : "No se pudo cargar el diseño. Vuelve a elegirlo.";
+    canvas.setAttribute("aria-label", `Camiseta ${visor.state.cut} ${visor.state.color.toLowerCase().replace(/o$/, "a")} con el diseño ${d.name} en la ${lado}`);
+    stage.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === visor.state.view)));
+  }
+  async function actualizar() {
+    const s = pick();
+    $("estudio-full").href = `prototipo-3d/?diseno=${s.diseno}&corte=${encodeURIComponent(s.cut)}`;
+    $("estudio-corte").textContent = form.querySelector("[name=corte]:checked").dataset.hint + " Algodón 310 GSM.";
+    if (sin3d) { poster.src = `assets/estudio-poster-${s.diseno}.webp`; poster.alt = ""; return; }
+    if (!stage.classList.contains("listo")) {   // al terminar de cargar se lee lo elegido; si la carga falló, se reintenta
+      if (visor && !cargando) cargando = iniciar();
+      return;
+    }
+    let p;
+    try { p = await visor.set(s); } catch { estado.textContent = "No se pudo cargar el modelo 3D. Revisa tu conexión y vuelve a elegirlo."; return; }
+    if (p !== undefined) { estado.textContent = ""; escribir(p); }
+  }
+
+  async function iniciar() {
+    estado.textContent = "Cargando la camiseta 3D…";
+    if (!visor) {
+      try {
+        if (!document.createElement("canvas").getContext("webgl2")) throw 0;   // three.js necesita WebGL 2: sin él no se descarga nada
+        mod = await import("./prototipo-3d/visor.js");
+        visor = mod.crearVisor(canvas, { embebido: true });
+      } catch {
+        sin3d = true;   // sin WebGL (o no se pudo descargar): queda la foto, y el selector sigue sirviendo para pedir
+        estado.textContent = "Tu navegador no muestra 3D: te dejamos la foto.";
+        actualizar(); return;
+      }
+      visor.run(cerca);
+      window.__estudio = visor;   // para pruebas
+    }
+    let p;
+    try { p = await visor.start(pick()); } catch {
+      cargando = null;   // un fallo de red no queda guardado: se reintenta al elegir otra cosa o al volver a la sección
+      estado.textContent = "No se pudo cargar el modelo 3D. Revisa tu conexión y vuelve a elegirlo.";
+      return;
+    }
+    stage.classList.add("listo");
+    canvas.tabIndex = 0; $("estudio-bar").hidden = false; estado.textContent = "";
+    escribir(p);
+    if (pick().diseno !== visor.state.diseno || pick().cut !== visor.state.cut || pick().color !== visor.state.color) actualizar();   // eligió algo mientras cargaba
+    setTimeout(() => { poster.hidden = true; }, 500);
+    // un vaivén de 40° la primera vez que se ve: dice «esto gira» sin girar sin fin (nada con menos movimiento)
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); visor.present(); } }, { threshold: .6 }).observe(stage);
+  }
+  new IntersectionObserver(([e]) => {
+    cerca = e.isIntersecting;
+    if (cerca && !cargando) cargando = iniciar();
+    if (visor) visor.run(cerca);
+  }, { rootMargin: "100% 0px" }).observe(stage);
+
+  form.addEventListener("change", e => {
+    if (e.target.name === "diseno") f.corte.value = e.target.dataset.corte;   // cada diseño abre en el corte en que se vende
+    actualizar();
+  });
+  form.addEventListener("pointerover", e => {   // el modelo de un corte se pide al pasar el ratón por su botón, como en el estudio
+    const i = e.target.closest(".chip")?.querySelector("[name=corte]");
+    if (i && visor) visor.loadCut(i.value).catch(() => {});
+  });
+  stage.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { visor.goView(b.dataset.view); escribir(visor.state.printed); }));
+  $("estudio-spin").addEventListener("click", e => {
+    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+    visor.spin(on); e.currentTarget.setAttribute("aria-pressed", String(on));
+  });
+  canvas.addEventListener("vista", () => escribir(visor.state.printed));
+  canvas.addEventListener("keydown", e => {
+    if (!visor || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    e.preventDefault(); visor.turn((e.key === "ArrowLeft" ? -1 : 1) * Math.PI / 6);
+  });
+  $("estudio-add").addEventListener("click", () => {
+    if (!window.InboundCart) return;
+    const s = pick();
+    window.InboundCart.add({ diseno: s.diseno, nombre: form.querySelector("[name=diseno]:checked + span").textContent, corte: s.cut, color: s.color, cantidad: 1 });
+  });
+
+  // «Pruébala en 3D», «Verla en 3D» y «Estudio»: en vez de salir de la portada, llevan al estudio abierto con esa prenda.
+  // Sin JS siguen abriendo el estudio completo
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="prototipo-3d/"], a[href="#estudio"]');
+    if (!a || sec.contains(a) || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const q = new URL(a.href).searchParams;
+    if (q.get("diseno")) {
+      f.diseno.value = q.get("diseno");   // un valor que no existe no marca nada
+      f.corte.value = q.get("corte") || form.querySelector("[name=diseno]:checked").dataset.corte;
+      actualizar();
+    }
+    stage.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    $("estudio-title").focus({ preventScroll: true });
   });
 })();
 </script>

@@ -178,349 +178,83 @@ legend{padding:0;margin-bottom:10px}
 {"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}
 </script>
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { COLORS, CUTS, DISENOS, crearVisor } from './visor.js';
 
-// ---------- Datos ----------
-const COLORS = { Negro: '#080808', Blanco: '#FFFFFF', Gris: '#858585', Beige: '#D6D0C5' };
 const TALLAS = ['S', 'M', 'L', 'XL'];   // provisional hasta que el cliente confirme las tallas
-// Cada corte es un modelo propio. Boxy fit es «Male oversized tshirt» de fashion3designn (CGTrader); Oversize y Crop top
-// salen de él alargando o acortando el cuerpo, con las UV del patrón ajustadas (herramientas/preparar_camisetas_cgtrader.py)
-const CUTS = {
-  'Boxy fit': { file: 'camiseta-boxy.glb',     hint: 'Ancha y corta, de caída recta y cuadrada.' },
-  'Oversize': { file: 'camiseta-oversize.glb', hint: 'Holgada y larga, con el hombro caído.' },
-  'Crop top': { file: 'camiseta-croptop.glb',  hint: 'Corta por encima de la cintura, con el ancho del boxy.' },
-};
-// Ficha de estampa: ancho real (cm), pieza, distancia del borde de arriba a la costura del cuello en el centro (cm) y
-// desplazamiento lateral (cm, + hacia la derecha de quien mira). Medidas provisionales, tomadas de los mockups y las fotos
-// de la marca: pendiente del cliente confirmar las reales.
-// sobreNegro: archivo sobre fondo negro; el negro se vuelve transparente al estampar
-const DISENOS = {
-  destello: { name: 'Destello', grupo: 'drop', src: '../assets/marca/destello.jpg', sobreNegro: true, pieza: 'Frente', cm: 26, top: 8, corte: 'Crop top', colores: ['Negro', 'Gris'] },
-  siluetas: { name: 'Siluetas', grupo: 'drop', src: '../assets/marca/siluetas.jpg', sobreNegro: true, pieza: 'Espalda', cm: 40, top: 12, corte: 'Boxy fit', colores: ['Negro', 'Gris'] },
-  calor:    { name: 'Calor', grupo: 'drop', src: '../assets/marca/calor.jpg', sobreNegro: true, pieza: 'Frente', cm: 30, top: 12, corte: 'Oversize', colores: ['Negro', 'Gris'] },
-  // Anónimo 26: estampa sacada del mockup de 388 px y ampliada 4× (Real-ESRGAN) y con «20» y «26» redibujados en Arial Bold (la IA los deformaba). Cambiar por el archivo original del cliente
-  anonimo26: { name: 'Anónimo 26', grupo: 'drop', src: '../assets/marca/anonimo26.jpg', sobreNegro: true, pieza: 'Frente', cm: 34, top: 9, corte: 'Boxy fit', colores: ['Negro', 'Gris'] },
-  eyes:       dtf('Eyes Vision', 'eyes', 9),
-  hd:         dtf('Etiqueta HD', 'hd', 21.5),
-  rosario:    dtf('Cruz rosario', 'rosario', 11.5),
-  blancoRojo: dtf('Blanco y rojo', 'blancoRojo', 18),
-  ornamental: dtf('Ornamental', 'ornamental', 10.5),
-  valledupar: dtf('Made Different', 'valledupar', 30),
-};
-// Colección en DTF (PDF del cliente, ya con transparencia); cm = tamaño del PDF
-function dtf(name, key, cm) {
-  return { name, src: `disenos/${key}.webp`, thumb: `disenos/${key}-mini.webp`, pieza: 'Frente', cm, top: 8, colores: Object.keys(COLORS) };
-}
-
+const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-const state = { diseno: DISENOS[q.get('diseno')] ? q.get('diseno') : 'destello', cut: null, color: 'Negro', view: 'front', talla: null };
-state.cut = CUTS[q.get('corte')] ? q.get('corte') : DISENOS[state.diseno].corte || 'Boxy fit';
+const sel = { diseno: DISENOS[q.get('diseno')] ? q.get('diseno') : 'destello', cut: null, color: 'Negro', talla: null };
+sel.cut = CUTS[q.get('corte')] ? q.get('corte') : DISENOS[sel.diseno].corte || 'Boxy fit';
 
-// ---------- Escena ----------
-const canvas = document.getElementById('c');
-const stage = canvas.parentElement;
-const loading = document.getElementById('loading');
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-} catch (err) {
+const canvas = $('c'), loading = $('loading');
+let visor;
+try { visor = crearVisor(canvas); } catch (err) {
   loading.innerHTML = '<p>Tu navegador no tiene WebGL activado, así que no puede mostrar la camiseta en 3D. Prueba con Chrome, Edge o Safari actualizados.</p>';
   throw err;
 }
-const coarse = matchMedia('(pointer: coarse)').matches;
-renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2)); // móvil: 1.5 basta y ahorra GPU/batería
-renderer.toneMapping = THREE.NeutralToneMapping; // respeta el color real de la prenda (pensado para e-commerce)
-const scene = new THREE.Scene();
-scene.background = new THREE.Color('#EEEBE6');
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-const key = new THREE.DirectionalLight('#ffffff', 0.75); key.position.set(1.2, 1.6, 2.2); scene.add(key);
-const rim = new THREE.DirectionalLight('#ffffff', 0.6); rim.position.set(-1.5, 1, -2); scene.add(rim);
-
-const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 30);
-const TARGET = new THREE.Vector3(0, -0.37, 0);
-const controls = new OrbitControls(camera, canvas);
-controls.target.copy(TARGET); controls.enableDamping = true; controls.enablePan = false;
-controls.minPolarAngle = Math.PI * 0.2; controls.maxPolarAngle = Math.PI * 0.8;
-
-const shirt = new THREE.Group(); scene.add(shirt);
-const fabric = new THREE.MeshPhysicalMaterial({ color: COLORS.Negro, roughness: 0.9, sheen: 1, sheenRoughness: 0.8, sheenColor: new THREE.Color(0x262626) });
-// Interior de la prenda (cara de atrás de cada pieza): mismo tejido en sombra. Con un solo material de doble cara,
-// three.js iluminaba el interior como el exterior y, al mirar dentro de una manga o del cuello, parecía un hueco claro.
-// Lleva el mismo brillo de tela (sin él, el interior de una prenda oscura era un negro plano, como una tapa) y cede
-// la profundidad ante la cara exterior donde dos piezas se solapan (si no, asomaba en las costuras como puntos oscuros)
-const fabricInner = fabric.clone();
-Object.assign(fabricInner, { side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
-const tintInner = () => { fabricInner.color.copy(fabric.color).multiplyScalar(0.6); fabricInner.sheenColor.copy(fabric.sheenColor).multiplyScalar(0.6); };
-tintInner();
-
-// Render bajo demanda: solo se dibuja cuando algo cambió (cámara, diseño, color, corte)
-let dirty = true;
-const invalidate = () => { dirty = true; };
-
-function fitDistance() {
-  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  return Math.max(0.45 / t, 0.5 / (t * camera.aspect)) * 1.05;
-}
-function resize() {
-  const { clientWidth: w, clientHeight: h } = stage;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h; camera.updateProjectionMatrix(); invalidate();
-  controls.minDistance = fitDistance() * 0.45; controls.maxDistance = fitDistance() * 1.6;
-}
-new ResizeObserver(resize).observe(stage);
-resize();
-camera.position.set(0, -0.3, (DISENOS[state.diseno].pieza === 'Espalda' ? -1 : 1) * fitDistance());
-
-// ---------- Cámara: frente / espalda ----------
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Giro en coordenadas esféricas alrededor de la prenda: ángulo horizontal, altura y distancia se interpolan por separado
-// (en línea recta la cámara se acercaba a mitad de giro y la prenda "se inflaba")
-let tween = null;
-const sphere = new THREE.Spherical();
-controls.addEventListener('start', () => { tween = null; });   // si el usuario agarra la prenda a mitad del giro, manda él
-function goView(view) {
-  state.view = view;
-  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
-  const to = new THREE.Spherical().setFromVector3(new THREE.Vector3(0, -0.3, (view === 'front' ? 1 : -1) * fitDistance()).sub(TARGET));
-  if (reduce) { camera.position.setFromSpherical(to).add(TARGET); controls.target.copy(TARGET); invalidate(); return; }
-  const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(TARGET));
-  // giro por el camino más corto; si está justo enfrente (180°), siempre hacia el mismo lado
-  let d = Math.atan2(Math.sin(to.theta - from.theta), Math.cos(to.theta - from.theta));
-  if (Math.abs(Math.abs(d) - Math.PI) < 1e-3) d = Math.PI;
-  tween = { from, d, to, t0: performance.now(), dur: Math.max(250, 800 * Math.abs(d) / Math.PI) };
-}
-document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
-const easeInOut = k => k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;   // arranca y frena suave: un giro sobre sí misma
-if (DISENOS[state.diseno].pieza === 'Espalda') goView('back');
-
-renderer.setAnimationLoop((now) => {
-  if (tween) {
-    dirty = true;
-    const k = Math.min(1, (now - tween.t0) / tween.dur), e = easeInOut(k), { from, to } = tween;
-    sphere.set(from.radius + (to.radius - from.radius) * e, from.phi + (to.phi - from.phi) * e, from.theta + tween.d * e);
-    camera.position.setFromSpherical(sphere).add(TARGET);
-    controls.target.copy(TARGET);
-    if (k === 1) tween = null;
-  }
-  if (controls.update()) dirty = true;   // true mientras la cámara se mueve (incluida la inercia y el giro automático)
-  if (!dirty) return;
-  dirty = false;
-  renderer.render(scene, camera);
-});
-
-// ---------- Estampa sobre el patrón (UV) ----------
-// Antes el diseño se proyectaba de frente (DecalGeometry), como una diapositiva: se estiraba donde la tela gira hacia el
-// costado y no seguía los pliegues. Una estampa real se imprime plana sobre la pieza de tela y luego cae con ella.
-// Los modelos de CLO traen las UV del patrón real (densidad uniforme), así que el diseño se pinta en esas UV, a su
-// tamaño en cm, en una textura por pieza (Frente y Espalda): se deforma solo como se deformaría la tela.
-const TEX = coarse ? 1024 : 2048;
-function panelTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = TEX;
-  const texture = new THREE.CanvasTexture(c);
-  // flipY falso como las texturas de glTF: v = 0 es la fila de arriba del lienzo
-  Object.assign(texture, { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: renderer.capabilities.getMaxAnisotropy() });
-  const material = fabric.clone(); material.color.set('#ffffff'); material.map = texture;   // el color de la tela va pintado en el lienzo
-  return { canvas: c, ctx: c.getContext('2d'), texture, material };
-}
-const PANEL = { Frente: panelTexture(), Espalda: panelTexture() };
-
-// Geometría del patrón de una pieza: rango UV, metros por unidad UV, centro del cuello en UV y direcciones
-// «abajo» y «derecha de quien mira» en UV
-function uvInfo(mesh) {
-  const g = mesh.geometry, P = g.attributes.position, U = g.attributes.uv, n = P.count;
-  console.assert(U, `la pieza ${mesh.name} necesita UV`);
-  let umin = Infinity, umax = -Infinity, vmin = Infinity, vmax = -Infinity, neck = -1;
-  for (let i = 0; i < n; i++) {
-    const u = U.getX(i), v = U.getY(i);
-    umin = Math.min(umin, u); umax = Math.max(umax, u); vmin = Math.min(vmin, v); vmax = Math.max(vmax, v);
-    if (Math.abs(P.getX(i)) < 0.015 && (neck < 0 || P.getY(i) > P.getY(neck))) neck = i;
-  }
-  // metros por unidad UV: mediana de (largo 3D / largo UV) de las aristas
-  const idx = g.index, r = [], a = new THREE.Vector3(), b = new THREE.Vector3();
-  const tri = idx ? idx.count / 3 : n / 3, step = Math.max(1, Math.floor(tri / 3000));
-  for (let t = 0; t < tri; t += step) for (let e = 0; e < 3; e++) {
-    const i = idx ? idx.getX(t * 3 + e) : t * 3 + e, j = idx ? idx.getX(t * 3 + (e + 1) % 3) : t * 3 + (e + 1) % 3;
-    const du = Math.hypot(U.getX(i) - U.getX(j), U.getY(i) - U.getY(j));
-    if (du > 1e-7) r.push(a.fromBufferAttribute(P, i).distanceTo(b.fromBufferAttribute(P, j)) / du);
-  }
-  r.sort((x, y) => x - y);
-  const s = r[r.length >> 1];
-  // orientación: mínimos cuadrados x ≈ ax·u + bx·v + cx, y ≈ ay·u + by·v + cy en la zona central de la pieza
-  const yNeck = P.getY(neck), M = [0, 0, 0, 0, 0, 0, 0, 0, 0], X = [0, 0, 0], Y = [0, 0, 0];
-  for (let i = 0; i < n; i++) {
-    const x = P.getX(i), y = P.getY(i);
-    if (Math.abs(x) > 0.15 || y > yNeck - 0.05 || y < yNeck - 0.4) continue;
-    const row = [U.getX(i), U.getY(i), 1];
-    for (let p = 0; p < 3; p++) { X[p] += row[p] * x; Y[p] += row[p] * y; for (let k = 0; k < 3; k++) M[p * 3 + k] += row[p] * row[k]; }
-  }
-  const [ax, bx] = solve3(M, X), [ay, by] = solve3(M, Y);
-  const det = ax * by - bx * ay;                       // inversa de J = [[ax, bx], [ay, by]]: de (x, y) a (u, v)
-  const toUV = (x, y) => new THREE.Vector2((by * x - bx * y) / det, (-ay * x + ax * y) / det).normalize();
-  const side = mesh.name === 'Frente' ? 1 : -1;       // desde atrás, la derecha de quien mira es -x
-  // El vértice del cuello cae hasta 1,5 cm fuera del centro (en el escote en U del frente gana el más alto, a un lado,
-  // y con más polígonos casi siempre hay uno en el borde de la ventana): se corre en el patrón hasta x = 0 para que la
-  // estampa quede centrada
-  const down = toUV(0, -1), right = toUV(side, 0);
-  const neckUV = new THREE.Vector2(U.getX(neck), U.getY(neck)).addScaledVector(toUV(1, 0), -P.getX(neck) / s);
-  // largo de la pieza desde el cuello hasta el bajo, en metros
-  let hem = 0;
-  for (let i = 0; i < n; i++) hem = Math.max(hem, ((U.getX(i) - neckUV.x) * down.x + (U.getY(i) - neckUV.y) * down.y) * s);
-  return { umin, vmin, ur: umax - umin, vr: vmax - vmin, s, neckUV, down, right, hem };
-}
-function solve3(M, v) {   // Cramer 3×3
-  const d = (m) => m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]);
-  const D = d(M);
-  return [0, 1, 2].map(c => d(M.map((x, i) => (i % 3 === c ? v[Math.floor(i / 3)] : x))) / D);
-}
-
-// Archivos de los diseños: uno por diseño, bajo demanda
-const artCache = {};
-function loadImg(src) {
-  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-}
-function art(id) {
-  return artCache[id] ??= loadImg(DISENOS[id].src).then(img => {
-    if (!DISENOS[id].sobreNegro) return img;
-    // clave de luminancia: alfa = canal más brillante; se despremultiplica para conservar el color
-    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
-    const d = ctx.getImageData(0, 0, c.width, c.height), p = d.data;
-    for (let i = 0; i < p.length; i += 4) {
-      const a = Math.max(p[i], p[i + 1], p[i + 2]);
-      if (a < 10) { p[i + 3] = 0; continue; }
-      const k = 255 / a; p[i] *= k; p[i + 1] *= k; p[i + 2] *= k; p[i + 3] = a;
-    }
-    ctx.putImageData(d, 0, 0);
-    return c;
-  });
-}
-
-// Tamaño impreso: el de la ficha, reducido si en ese corte no cabe entre el cuello y el bajo (3 cm de margen)
-function printSize(d, info, aspect) {
-  let w = d.cm / 100, h = w / aspect;
-  const room = info.hem - d.top / 100 - 0.03;
-  if (h > room) { w *= room / h; h = room; }
-  return { w, h };
-}
-
-let paintReq = 0;
-async function paint() {
-  const req = ++paintReq, d = DISENOS[state.diseno];
-  const image = await art(state.diseno).catch(() => null);
-  if (req !== paintReq) return;            // el usuario ya cambió de diseño, corte o color
-  for (const mesh of panels) {
-    const info = mesh.userData.uv, { ctx, texture } = PANEL[mesh.name];
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = COLORS[state.color]; ctx.fillRect(0, 0, TEX, TEX);
-    if (image && d.pieza === mesh.name) {
-      const aspect = (image.naturalWidth || image.width) / (image.naturalHeight || image.height);
-      const { w, h } = printSize(d, info, aspect);
-      // de UV a píxeles del lienzo (el rango UV de la pieza ocupa el lienzo entero)
-      const kx = TEX / info.ur, ky = TEX / info.vr, { s, down, right, neckUV } = info;
-      const cx = (d.x || 0) / 100, top = d.top / 100;
-      const u0 = neckUV.x + (down.x * top + right.x * (cx - w / 2)) / s, v0 = neckUV.y + (down.y * top + right.y * (cx - w / 2)) / s;
-      // el cuadrado unidad de la imagen va a la esquina de arriba a la izquierda con los ejes «derecha» y «abajo»
-      ctx.setTransform(right.x * w / s * kx, right.y * w / s * ky, down.x * h / s * kx, down.y * h / s * ky, (u0 - info.umin) * kx, (v0 - info.vmin) * ky);
-      ctx.drawImage(image, 0, 0, 1, 1);
-      state.printed = { w, h };
-    }
-    texture.repeat.set(1 / info.ur, 1 / info.vr); texture.offset.set(-info.umin / info.ur, -info.vmin / info.vr);
-    texture.needsUpdate = true;
-  }
-  if (!image) $('spec').textContent = 'No se pudo cargar el diseño. Revisa tu conexión y vuelve a elegirlo.';
-  else refreshSpec();
-  invalidate();
-}
-
-// ---------- Cargar la camiseta (un modelo por corte) ----------
-// Cada .glb se descarga una vez y queda en memoria
-const cutCache = {}, panels = [];
-const gltf = new GLTFLoader();
-function loadCut(cut) {
-  return cutCache[cut] ??= new Promise((res, rej) => gltf.load(CUTS[cut].file, (g) => {
-    const meshes = []; g.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
-    for (const o of meshes) {
-      const isPanel = o.name === 'Frente' || o.name === 'Espalda';
-      if (isPanel) o.userData.uv = uvInfo(o);
-      o.material = isPanel ? PANEL[o.name].material : fabric;
-      o.add(new THREE.Mesh(o.geometry, fabricInner));   // interior en sombra, sin estampa
-    }
-    res(g.scene);
-  }, undefined, rej));
-}
-let cutReq = 0;
-async function showCut(cut) {
-  const req = ++cutReq;
-  state.cut = cut;
-  $('corte-hint').textContent = `${CUTS[cut].hint} Algodón 310 GSM.`;
-  if (!loading.hidden || !cutCache[cut]) { loading.hidden = false; loading.innerHTML = '<p>Cargando la camiseta…</p>'; }
-  let model;
-  try { model = await loadCut(cut); } catch {
-    loading.hidden = false;
-    loading.innerHTML = '<p>No se pudo cargar el modelo 3D. Revisa tu conexión y vuelve a cargar la página.</p>';
-    return;
-  }
-  if (req !== cutReq) return;          // el usuario ya eligió otro corte mientras este cargaba
-  shirt.clear(); shirt.add(model);
-  panels.length = 0;
-  model.traverse(o => { if (o.userData.uv) panels.push(o); });
-  console.assert(panels.length === 2, 'el modelo debe tener las piezas Frente y Espalda');
-  await paint();
-  if (req !== cutReq) return;
-  loading.hidden = true;
-  invalidate();
-  window.__inbound = { state, panels, PANEL, showCut, select, controls, renderer }; // para pruebas
-}
+window.__inbound = visor;   // para pruebas
 
 // ---------- Panel ----------
-const $ = (id) => document.getElementById(id);
 const radio = (name, value, checked, label, inner, cls = 'chip') =>
   `<label class="${cls}"${cls.includes('swatch') ? ` style="--c:${COLORS[value]}"` : ''}><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}${label ? ` aria-label="${label}"` : ''}>${inner}</label>`;
 
 for (const [id, d] of Object.entries(DISENOS))
   $(d.grupo === 'drop' ? 'drop' : 'coleccion').insertAdjacentHTML('beforeend',
-    radio('diseno', id, id === state.diseno, '', `<img src="${d.thumb || d.src}" alt="" loading="lazy"><span>${d.name}</span>`, 'design'));
-$('cortes').innerHTML = Object.keys(CUTS).map(c => radio('corte', c, c === state.cut, '', `<span>${c}</span>`)).join('');
+    radio('diseno', id, id === sel.diseno, '', `<img src="${d.thumb || d.src}" alt="" loading="lazy"><span>${d.name}</span>`, 'design'));
+$('cortes').innerHTML = Object.keys(CUTS).map(c => radio('corte', c, c === sel.cut, '', `<span>${c}</span>`)).join('');
 $('tallas').innerHTML = TALLAS.map(t => radio('talla', t, false, '', `<span>${t}</span>`)).join('');
 function renderColors() {
-  const allowed = DISENOS[state.diseno].colores;
-  if (!allowed.includes(state.color)) state.color = allowed[0];
-  $('colors').innerHTML = allowed.map(c => radio('color', c, c === state.color, c, '<span></span>', 'chip swatch')).join('');
-  fabric.color.set(COLORS[state.color]); tintInner();
+  const allowed = DISENOS[sel.diseno].colores;
+  if (!allowed.includes(sel.color)) sel.color = allowed[0];
+  $('colors').innerHTML = allowed.map(c => radio('color', c, c === sel.color, c, '<span></span>', 'chip swatch')).join('');
 }
 renderColors();
 
-function refreshSpec() {
-  const d = DISENOS[state.diseno], p = state.printed;
-  if (!p) return;
+function refreshSpec(p) {
+  const d = DISENOS[visor.state.diseno], lado = d.pieza === 'Frente' ? 'parte delantera' : 'espalda';
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === visor.state.view)));
+  if (p === undefined) return;
+  if (!p) { $('spec').textContent = 'No se pudo cargar el diseño. Revisa tu conexión y vuelve a elegirlo.'; return; }
   const cm = (m) => Math.round(m * 100);
-  $('spec').textContent = `Estampa en la ${d.pieza === 'Frente' ? 'parte delantera' : 'espalda'}: ${cm(p.w)} × ${cm(p.h)} cm, a ${d.top} cm del cuello.`;
-  canvas.setAttribute('aria-label', `Camiseta ${state.cut} ${state.color.toLowerCase()} con el diseño ${d.name} en la ${d.pieza === 'Frente' ? 'parte delantera' : 'espalda'}`);
+  $('spec').textContent = `Estampa en la ${lado}: ${cm(p.w)} × ${cm(p.h)} cm, a ${d.top} cm del cuello.`;
+  canvas.setAttribute('aria-label', `Camiseta ${visor.state.cut} ${visor.state.color.toLowerCase().replace(/o$/, 'a')} con el diseño ${d.name} en la ${lado}`);
+}
+// Aplica lo elegido. El aviso de carga sale solo si tarda (un corte o diseño que aún no se descargó)
+async function aplicar(primera) {
+  $('corte-hint').textContent = `${CUTS[sel.cut].hint} Algodón 310 GSM.`;
+  const aviso = setTimeout(() => { loading.hidden = false; loading.innerHTML = '<p>Cargando la camiseta…</p>'; }, primera ? 0 : 150);
+  let p;
+  const { diseno, cut, color } = sel;
+  try { p = await (primera ? visor.start : visor.set)({ diseno, cut, color }); } catch {
+    clearTimeout(aviso);
+    loading.hidden = false;
+    loading.innerHTML = '<p>No se pudo cargar el modelo 3D. Revisa tu conexión y vuelve a elegir el corte.</p>';
+    return;
+  }
+  clearTimeout(aviso);
+  if (p === undefined) return;   // ya se eligió otra cosa mientras esto cargaba
+  loading.hidden = true;
+  refreshSpec(p);
 }
 function syncURL() {
-  try { history.replaceState(null, '', `?diseno=${state.diseno}&corte=${encodeURIComponent(state.cut)}`); } catch { /* file:// o vista previa */ }
-}
-function select(id) {
-  state.diseno = id;
-  renderColors();
-  goView(DISENOS[id].pieza === 'Frente' ? 'front' : 'back');
-  syncURL(); paint();
+  try { history.replaceState(null, '', `?diseno=${sel.diseno}&corte=${encodeURIComponent(sel.cut)}`); } catch { /* file:// o vista previa */ }
 }
 document.querySelector('.panel').addEventListener('change', (e) => {
   const { name, value } = e.target;
-  if (name === 'diseno') select(value);
-  else if (name === 'corte') { syncURL(); showCut(value); }
-  else if (name === 'color') { state.color = value; fabric.color.set(COLORS[value]); tintInner(); paint(); }
-  else if (name === 'talla') { state.talla = value; $('add-hint').textContent = ''; }
+  if (name === 'talla') { sel.talla = value; $('add-hint').textContent = ''; return; }
+  if (name === 'diseno') { sel.diseno = value; renderColors(); }
+  else if (name === 'corte') sel.cut = value;
+  else if (name === 'color') sel.color = value;
+  syncURL(); aplicar();
 });
 // el modelo de un corte se pide al pasar el ratón o enfocar su botón, para que el cambio sea inmediato
 document.querySelectorAll('input[name=corte]').forEach(i => {
-  i.closest('label').addEventListener('pointerenter', () => loadCut(i.value), { once: true });
-  i.addEventListener('focus', () => loadCut(i.value), { once: true });
+  const pedir = () => visor.loadCut(i.value).catch(() => {});
+  i.closest('label').addEventListener('pointerenter', pedir);
+  i.addEventListener('focus', pedir);
 });
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { visor.goView(b.dataset.view); refreshSpec(); }));
+canvas.addEventListener('vista', () => refreshSpec());   // al soltar tras arrastrar, se marca el lado que más se ve
 
 const qty = $('cantidad');
 const setQty = (n) => { qty.value = Math.min(50, Math.max(1, Math.round(n) || 1)); };
@@ -528,16 +262,16 @@ $('menos').addEventListener('click', () => setQty(+qty.value - 1));
 $('mas').addEventListener('click', () => setQty(+qty.value + 1));
 qty.addEventListener('change', () => setQty(+qty.value));
 $('add').addEventListener('click', () => {
-  if (!state.talla) { $('add-hint').textContent = 'Elige una talla.'; $('tallas').querySelector('input').focus(); return; }
+  if (!sel.talla) { $('add-hint').textContent = 'Elige una talla.'; $('tallas').querySelector('input').focus(); return; }
   if (!window.InboundCart) { $('add-hint').textContent = 'No se pudo abrir el carrito. Vuelve a cargar la página.'; return; }
-  window.InboundCart.add({ diseno: state.diseno, nombre: DISENOS[state.diseno].name, corte: state.cut, color: state.color, talla: state.talla, cantidad: +qty.value });
+  window.InboundCart.add({ diseno: sel.diseno, nombre: DISENOS[sel.diseno].name, corte: sel.cut, color: sel.color, talla: sel.talla, cantidad: +qty.value });
 });
 $('spin').addEventListener('click', (e) => {
-  controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 4;
-  e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate));
+  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  visor.spin(on); e.currentTarget.setAttribute('aria-pressed', String(on));
 });
 
-showCut(state.cut);
+aplicar(true);
 </script>
 </body>
 </html>

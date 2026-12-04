@@ -13,6 +13,10 @@ const at = (p) => new URL(p, DIR).href;
 
 // ---------- Datos ----------
 export const COLORS = { Negro: '#080808', Blanco: '#FFFFFF', Gris: '#858585', Beige: '#D6D0C5' };
+// Color que se pinta en el 3D. La luz del estudio aclara los tonos medios (el gris #858585 salía en el pecho como #C0C0C0),
+// así que gris y beige van más oscuros para que el pecho de frente mida lo que la muestra. Medido con capturas: si cambia
+// la luz, hay que volver a medir. Negro y blanco quedan igual (el negro ya lo aclara el brillo de la tela, a propósito)
+const TELA = { ...COLORS, Gris: '#5A5A5A', Beige: '#959189' };
 // Cada corte es un modelo propio. Boxy fit es «Male oversized tshirt» de fashion3designn (CGTrader); Oversize y Crop top
 // salen de él alargando o acortando el cuerpo, con las UV del patrón ajustadas (herramientas/preparar_camisetas_cgtrader.py).
 // bytes: tamaño del archivo sin comprimir, para el % del aviso de carga (al cambiar un GLB, actualizarlo)
@@ -25,12 +29,16 @@ export const CUTS = {
 // desplazamiento lateral (cm, + hacia la derecha de quien mira). Medidas provisionales, tomadas de los mockups y las fotos
 // de la marca: pendiente del cliente confirmar las reales.
 // sobreNegro: archivo sobre fondo negro; el negro se vuelve transparente al estampar
+// enClara: qué se estampa sobre tela que no es negra, para que no se pierda. 'negro' = la misma pantalla con tinta negra
+// (dibujo de línea); 'bloque' = el archivo entero con su fondo negro (una foto de luz sobre negro en tinta negra queda
+// en negativo y su lado en sombra desaparece en la tela)
+// (propuesta para el cliente: ver PENDIENTES-CLIENTE.md)
 export const DISENOS = {
-  destello: { name: 'Destello', grupo: 'drop', src: '../assets/marca/destello.jpg', sobreNegro: true, pieza: 'Frente', cm: 26, top: 8, corte: 'Crop top', colores: ['Negro', 'Gris'] },
+  destello: { name: 'Destello', grupo: 'drop', src: '../assets/marca/destello.jpg', sobreNegro: true, enClara: 'negro', pieza: 'Frente', cm: 26, top: 8, corte: 'Crop top', colores: ['Negro', 'Gris', 'Blanco'] },
   siluetas: { name: 'Siluetas', grupo: 'drop', src: '../assets/marca/siluetas.jpg', sobreNegro: true, pieza: 'Espalda', cm: 40, top: 12, corte: 'Boxy fit', colores: ['Negro', 'Gris'] },
   calor:    { name: 'Calor', grupo: 'drop', src: '../assets/marca/calor.jpg', sobreNegro: true, pieza: 'Frente', cm: 30, top: 12, corte: 'Oversize', colores: ['Negro', 'Gris'] },
   // Anónimo 26: estampa sacada del mockup de 388 px y ampliada 4× (Real-ESRGAN) y con «20» y «26» redibujados en Arial Bold (la IA los deformaba). Cambiar por el archivo original del cliente
-  anonimo26: { name: 'Anónimo 26', grupo: 'drop', src: '../assets/marca/anonimo26.jpg', sobreNegro: true, pieza: 'Frente', cm: 34, top: 9, corte: 'Boxy fit', colores: ['Negro', 'Gris'] },
+  anonimo26: { name: 'Anónimo 26', grupo: 'drop', src: '../assets/marca/anonimo26.jpg', sobreNegro: true, enClara: 'bloque', pieza: 'Frente', cm: 34, top: 9, corte: 'Boxy fit', colores: ['Negro', 'Gris', 'Blanco'] },
   eyes:       dtf('Eyes Vision', 'eyes', 9),
   hd:         dtf('Etiqueta HD', 'hd', 21.5),
   rosario:    dtf('Cruz rosario', 'rosario', 11.5),
@@ -164,7 +172,21 @@ export function crearVisor(canvas, { embebido = false } = {}) {
     // flipY falso como las texturas de glTF: v = 0 es la fila de arriba del lienzo
     Object.assign(texture, { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: renderer.capabilities.getMaxAnisotropy() });
     const material = fabric.clone(); material.color.set('#ffffff'); material.map = texture;   // el color de la tela va pintado en el lienzo
-    return { canvas: c, ctx: c.getContext('2d'), texture, material };
+    // copia de lo que había, para la transición al estampar un diseño nuevo (ver «Estampar»)
+    const viejo = document.createElement('canvas'); viejo.width = viejo.height = TEX;
+    const texViejo = new THREE.CanvasTexture(viejo);
+    Object.assign(texViejo, { colorSpace: THREE.SRGBColorSpace, flipY: false });
+    const u = { mapViejo: { value: texViejo }, uModo: { value: 0 }, uAvance: { value: 0 }, uFuerza: { value: 0 },
+      uCuello: { value: new THREE.Vector2() }, uInvA: { value: new THREE.Vector2() }, uInvB: { value: new THREE.Vector2() }, uCaja: { value: new THREE.Vector4() } };
+    material.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, u);
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\n' + ESTAMPAR_DECL)
+        .replace('#include <map_fragment>', ESTAMPAR_MAP)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.32, liso );');
+    };
+    material.customProgramCacheKey = () => 'estampar';
+    return { canvas: c, ctx: c.getContext('2d'), texture, material, viejo, texViejo, u };
   }
   const PANEL = { Frente: panelTexture(), Espalda: panelTexture() };
 
@@ -183,18 +205,57 @@ export function crearVisor(canvas, { embebido = false } = {}) {
         const k = 255 / a; p[i] *= k; p[i + 1] *= k; p[i + 2] *= k; p[i + 3] = a;
       }
       ctx.putImageData(d, 0, 0);
+      c.original = img;   // con su fondo negro, para 'bloque'
       return c;
     }).then((x) => { artesListos.add(id); return x; }, (e) => { delete artCache[id]; throw e; });
   }
 
+  // La misma pantalla con tinta negra. El alfa del archivo tiene medias tintas (48 % en Anónimo 26) y ruido del JPG:
+  // en negro sobre tela clara quedaban como un velo gris que lavaba el diseño. Una pantalla real no deja pasar media
+  // tinta (pasa o no pasa), así que el alfa se endurece: bajo 40 no hay tinta, sobre 140 es tinta llena.
+  const negras = new WeakMap();
+  function enNegro(img) {
+    if (!negras.has(img)) {
+      const c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+      const d = ctx.getImageData(0, 0, c.width, c.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4) {
+        const t = Math.min(1, Math.max(0, (p[i + 3] - 40) / 100));
+        p[i] = p[i + 1] = p[i + 2] = 8; p[i + 3] = 255 * t * t * (3 - 2 * t);
+      }
+      ctx.putImageData(d, 0, 0);
+      negras.set(img, c);
+    }
+    return negras.get(img);
+  }
+
   let panels = [];
-  function paint(image) {
+  // ---------- Estampar: un diseño nuevo entra con una pasada de racleta ----------
+  // La transición va en el sombreador de la pieza: lleva la textura nueva y una copia de la anterior, y cada cuadro solo
+  // cambia un número (el avance). La primera versión repintaba el lienzo de 2048 px en cada cuadro (16 MB a la GPU) y
+  // daba tirones. Se mide en metros desde el cuello del patrón: a = hacia abajo, b = hacia la derecha de quien mira.
+  // Serigrafía, 0,5 s: una hoja baja y deja la estampa nueva detrás, con borde suave; la tinta fresca brilla un momento y
+  // luego queda mate. (Se probó también una prensa de DTF con film que se despega; se eligió la racleta.)
+  let anim = 0;
+  const cajas = {};   // por pieza: la última estampa { a0, a1, b0, b1 } (metros), para que la hoja también borre la vieja
+  function paint(image, animar = false, limpio = false) {
     const d = DISENOS[state.diseno];
     state.printed = null;
+    cancelAnimationFrame(anim);
+    let anima = null;
     for (const mesh of panels) {
-      const info = mesh.userData.uv, { ctx, texture } = PANEL[mesh.name];
+      const info = mesh.userData.uv, P = PANEL[mesh.name], { ctx, texture } = P;
+      const recibe = animar && image && d.pieza === mesh.name;
+      P.u.uModo.value = 0;
+      if (recibe) {   // lo que había (o la tela lisa) pasa a la copia
+        const v = P.viejo.getContext('2d');
+        if (limpio) { v.fillStyle = TELA[state.color]; v.fillRect(0, 0, TEX, TEX); } else v.drawImage(P.canvas, 0, 0);
+        P.texViejo.needsUpdate = true;
+      }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = COLORS[state.color]; ctx.fillRect(0, 0, TEX, TEX);
+      ctx.fillStyle = TELA[state.color]; ctx.fillRect(0, 0, TEX, TEX);
+      const antes = limpio ? null : cajas[mesh.name];
+      cajas[mesh.name] = null;
       if (image && d.pieza === mesh.name) {
         const aspect = (image.naturalWidth || image.width) / (image.naturalHeight || image.height);
         const { w, h } = printSize(d, info, aspect);
@@ -206,9 +267,39 @@ export function crearVisor(canvas, { embebido = false } = {}) {
         ctx.setTransform(right.x * w / s * kx, right.y * w / s * ky, down.x * h / s * kx, down.y * h / s * ky, (u0 - info.umin) * kx, (v0 - info.vmin) * ky);
         ctx.drawImage(image, 0, 0, 1, 1);
         state.printed = { w, h };
+        const caja = { a0: top, a1: top + h, b0: cx - w / 2, b1: cx + w / 2 };
+        cajas[mesh.name] = caja;
+        if (recibe) {
+          // de coordenadas de textura (0–1 sobre el lienzo) a metros: inversa de la matriz [abajo | derecha] por metro
+          const ab = [down.x / s / info.ur, down.y / s / info.vr], de = [right.x / s / info.ur, right.y / s / info.vr];
+          const det = ab[0] * de[1] - de[0] * ab[1];
+          P.u.uCuello.value.set((neckUV.x - info.umin) / info.ur, (neckUV.y - info.vmin) / info.vr);
+          P.u.uInvA.value.set(de[1] / det, -de[0] / det);
+          P.u.uInvB.value.set(-ab[1] / det, ab[0] / det);
+          // la hoja recorre la estampa nueva y la vieja
+          const z = antes ? { a0: Math.min(caja.a0, antes.a0), a1: Math.max(caja.a1, antes.a1), b0: Math.min(caja.b0, antes.b0), b1: Math.max(caja.b1, antes.b1) } : caja;
+          P.u.uCaja.value.set(z.a0, z.a1, z.b0, z.b1);
+          anima = { u: P.u, z };
+        }
       }
       texture.repeat.set(1 / info.ur, 1 / info.vr); texture.offset.set(-info.umin / info.ur, -info.vmin / info.vr);
+      P.texViejo.repeat.copy(texture.repeat); P.texViejo.offset.copy(texture.offset);
       texture.needsUpdate = true;
+    }
+    if (anima) {
+      const { u, z } = anima, dur = 500;
+      // si la cámara está girando hacia la otra cara, la estampa espera a que llegue
+      const t0 = performance.now() + (tween ? Math.max(0, tween.t0 + tween.dur - performance.now()) : 0);
+      u.uModo.value = 1;
+      const paso = (now) => {
+        const k = Math.min(1, Math.max(0, (now - t0) / dur));
+        const e = (1 - Math.cos(Math.PI * k)) / 2;   // arranca y frena como una pasada a mano
+        u.uAvance.value = z.a0 - 0.04 + (z.a1 - z.a0 + 0.08) * e;
+        u.uFuerza.value = Math.min(1, (1 - k) / 0.2);
+        invalidate();
+        if (k < 1) anim = requestAnimationFrame(paso); else u.uModo.value = 0;
+      };
+      paso(performance.now());
     }
     invalidate();
   }
@@ -254,13 +345,15 @@ export function crearVisor(canvas, { embebido = false } = {}) {
     catch (e) { if (r !== req) return undefined; carga.fin(true); throw e; }   // el fallo de un pedido ya adelantado no le toca a nadie
     if (r !== req) return undefined;
     carga.fin();
-    fabric.color.set(COLORS[state.color]); tintInner();
-    if (shirt.children[0] !== model) {
+    const modeloNuevo = shirt.children[0] !== model, colorNuevo = '#' + fabric.color.getHexString() !== TELA[state.color].toLowerCase();
+    if (modeloNuevo) {
       shirt.clear(); shirt.add(model);
       panels = []; model.traverse(o => { if (o.userData.uv) panels.push(o); });
       console.assert(panels.length === 2, 'el modelo debe tener las piezas Frente y Espalda');
     }
-    paint(image);
+    fabric.color.set(TELA[state.color]); tintInner();
+    const clara = image && state.color !== 'Negro' && d.enClara;
+    paint(clara === 'negro' ? enNegro(image) : clara === 'bloque' ? image.original : image, !reduce && nuevoDiseno && !primera, modeloNuevo || colorNuevo);
     return image ? state.printed : null;
   }
   // Primera vista sin animar: de frente o de espaldas según dónde va la estampa
@@ -330,3 +423,28 @@ function printSize(d, info, aspect) {
   if (h > room) { w *= room / h; h = room; }
   return { w, h };
 }
+
+// ---------- Sombreador de «Estampar» ----------
+const ESTAMPAR_DECL = `
+uniform sampler2D mapViejo;
+uniform float uModo, uAvance, uFuerza;
+uniform vec2 uCuello, uInvA, uInvB;
+uniform vec4 uCaja;`;
+const ESTAMPAR_MAP = `
+float brillo = 0.0, liso = 0.0;
+#ifdef USE_MAP
+  vec4 texN = texture2D( map, vMapUv );
+  if ( uModo > 0.5 ) {
+    vec4 texV = texture2D( mapViejo, vMapUv );
+    vec2 q = vMapUv - uCuello;
+    float a = dot( uInvA, q ), b = dot( uInvB, q );
+    float ancho = 1.0 - smoothstep( 0.03, 0.07, max( uCaja.z - b, b - uCaja.w ) );
+    float d = a - uAvance;
+    float k = 1.0 - smoothstep( -0.03, 0.0, d );
+    texN = mix( texV, texN, k );
+    brillo = exp( -d * d / 0.00008 ) * ancho * uFuerza;
+    liso = k * smoothstep( -0.12, 0.0, d ) * ancho * uFuerza;
+  }
+  diffuseColor *= texN;
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 1.0 ), 0.22 * brillo );
+#endif`;

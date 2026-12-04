@@ -101,6 +101,13 @@ legend{padding:0;margin-bottom:10px}
   .panel{overflow-y:auto;border-left:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Portada → estudio: la vista 3D de la portada se convierte en la del estudio (Chrome, Edge, Safari; Firefox cambia de página sin más) */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-group(estudio){animation-duration:.45s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
+.stage{view-transition-name:estudio;container-type:size}
+/* Foto fija del diseño mientras llega el 3D. Mismo encuadre que el 3D: caja de 1 × 0,9 m en «contain»; la foto es de 0,8 m de ancho */
+.stage-poster{position:absolute;inset:0;margin:auto;width:calc(min(100cqw, 100cqh * 10 / 9) * .8);height:auto;aspect-ratio:8/9;pointer-events:none;transition:opacity .25s cubic-bezier(.23,1,.32,1)}
+.stage-poster.fuera{opacity:0}
 </style>
 </head>
 <body>
@@ -113,6 +120,7 @@ legend{padding:0;margin-bottom:10px}
 <main class="app">
   <section class="stage" aria-label="Vista 3D de la camiseta">
     <canvas id="c" role="img" aria-label="Camiseta en 3D"></canvas>
+    <img class="stage-poster" id="poster" alt="" width="1280" height="1440" hidden>
     <div class="stage-bar">
       <div class="group" role="group" aria-label="Vista">
         <button class="btn" type="button" data-view="front" aria-pressed="true">Frente</button>
@@ -186,7 +194,12 @@ const q = new URLSearchParams(location.search);
 const sel = { diseno: DISENOS[q.get('diseno')] ? q.get('diseno') : 'destello', cut: null, color: 'Negro', talla: null };
 sel.cut = CUTS[q.get('corte')] ? q.get('corte') : DISENOS[sel.diseno].corte || 'Boxy fit';
 
-const canvas = $('c'), loading = $('loading');
+const canvas = $('c'), loading = $('loading'), poster = $('poster');
+// hay foto de los diseños del Drop en su corte, en negro (la misma de la portada)
+if (['calor', 'destello', 'siluetas', 'anonimo26'].includes(sel.diseno) && sel.cut === DISENOS[sel.diseno].corte) {
+  poster.src = `../assets/estudio-poster-${sel.diseno}.webp`; poster.hidden = false;
+}
+const quitarPoster = () => { if (poster.hidden) return; poster.classList.add('fuera'); setTimeout(() => { poster.hidden = true; }, 250); };
 let visor;
 try { visor = crearVisor(canvas); } catch (err) {
   loading.hidden = false;
@@ -232,6 +245,7 @@ async function aplicar(primera) {
   }
   if (p === undefined) return;   // ya se eligió otra cosa mientras esto cargaba
   loading.hidden = true;
+  quitarPoster();
   refreshSpec(p);
 }
 function syncURL() {
@@ -243,7 +257,7 @@ document.querySelector('.panel').addEventListener('change', (e) => {
   if (name === 'diseno') { sel.diseno = value; renderColors(); }
   else if (name === 'corte') sel.cut = value;
   else if (name === 'color') sel.color = value;
-  syncURL(); aplicar();
+  quitarPoster(); syncURL(); aplicar();
 });
 // el modelo de un corte se pide al pasar el ratón o enfocar su botón, para que el cambio sea inmediato
 document.querySelectorAll('input[name=corte]').forEach(i => {
@@ -262,7 +276,7 @@ qty.addEventListener('change', () => setQty(+qty.value));
 $('add').addEventListener('click', () => {
   if (!sel.talla) { $('add-hint').textContent = 'Elige una talla.'; $('tallas').querySelector('input').focus(); return; }
   if (!window.InboundCart) { $('add-hint').textContent = 'No se pudo abrir el carrito. Vuelve a cargar la página.'; return; }
-  window.InboundCart.add({ diseno: sel.diseno, nombre: DISENOS[sel.diseno].name, corte: sel.cut, color: sel.color, talla: sel.talla, cantidad: +qty.value });
+  window.InboundCart.add({ diseno: sel.diseno, nombre: DISENOS[sel.diseno].name, corte: sel.cut, color: sel.color, talla: sel.talla, cantidad: +qty.value }, $('add'));
 });
 $('spin').addEventListener('click', (e) => {
   const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';

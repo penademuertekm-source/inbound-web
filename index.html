@@ -262,6 +262,13 @@ a{color:inherit}
 .product .puesta{opacity:0;transition:opacity .2s cubic-bezier(.23,1,.32,1)}
 @media (hover:hover) and (pointer:fine){.product .quick:is(:hover,:focus-visible):not(.sin-puesta) .puesta{opacity:1}}
 .product .sin-puesta .puesta{transition:none}   /* al abrir la ficha rápida vuela la prenda: la foto puesta se aparta sin fundido */
+/* Foto del Drop que tarda en bajar: una tapa del color del fondo la cubre; al llegar, la hoja de la racleta (borde izquierdo) la corre
+   de izquierda a derecha. Tapa y no clip-path: Chrome no descarga una foto diferida que está recortada entera */
+@media (prefers-reduced-motion:no-preference){
+  .product .quick:is(.espera,.revela)::after{content:"";position:absolute;inset:0 0 0 -3px;background:var(--tint);border-left:3px solid var(--ink);pointer-events:none} /* la hoja empieza fuera, a la izquierda */
+  .product .quick.revela::after{animation:hoja .5s cubic-bezier(.65,0,.35,1) forwards}
+}
+@keyframes hoja{to{transform:translateX(100%)}}
 .ficha{flex:1;display:flex;flex-direction:column;gap:6px;padding:4px 12px 0}
 .product-meta{display:flex;justify-content:space-between;gap:var(--s2);align-items:baseline;flex-wrap:wrap}
 .product .data{color:var(--gray)}
@@ -420,6 +427,9 @@ a{color:inherit}
 @media (min-width:860px){.quick-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
 ::view-transition-group(quick-img){animation-duration:.3s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+/* Portada → estudio: la vista 3D de la portada se convierte en la del estudio (Chrome, Edge, Safari; Firefox cambia de página sin más) */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-group(estudio){animation-duration:.45s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
 
 /* Estudio 3D abierto en la portada. Foto fija del mismo encuadre debajo del lienzo hasta que el 3D está listo.
    La foto es 8:9 y va en «contain»: el 3D encuadra siempre una caja de 0,8 × 0,9 m, así que prenda y foto miden lo mismo.
@@ -869,11 +879,18 @@ a{color:inherit}
   };
   quick.addEventListener("cancel", e => { e.preventDefault(); closeQuick(); });   // Esc
   quick.addEventListener("click", e => { if (e.target === quick || e.target.closest("[data-close]")) closeQuick(); });
+  // fotos del Drop que aún no han bajado: esperan tapadas y se descubren con la pasada al llegar
+  document.querySelectorAll(".product .quick img:not(.puesta)").forEach(img => {
+    if (img.complete) return;
+    const q = img.closest(".quick"); q.classList.add("espera");
+    img.addEventListener("load", () => q.classList.replace("espera", "revela"), { once: true });
+    img.addEventListener("error", () => q.classList.remove("espera"), { once: true });
+  });
   // carrito (carrito.js): desde la portada se añade una unidad en negro; la talla se elige en el carrito
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-add]"); if (!b || !window.InboundCart) return;
-    if (quick.open) quick.close();
-    window.InboundCart.add({ diseno: b.dataset.diseno, nombre: b.dataset.nombre, corte: b.dataset.corte, color: "Negro", cantidad: 1 });
+    const enVista = quick.open; if (enVista) quick.close();   // en la vista rápida el diálogo se cierra: el carrito abre sin espera
+    window.InboundCart.add({ diseno: b.dataset.diseno, nombre: b.dataset.nombre, corte: b.dataset.corte, color: "Negro", cantidad: 1 }, enVista ? null : b);
   });
 })();
 </script>
@@ -884,6 +901,11 @@ a{color:inherit}
   const $ = id => document.getElementById(id);
   const sec = $("estudio"), stage = $("estudio-stage"), canvas = $("estudio-c"), poster = $("estudio-poster"), estado = $("estudio-estado"), form = $("estudio-form");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // la vista viaja al estudio solo si está en pantalla: si no, cruzaría la página desde fuera
+  addEventListener("pageswap", e => {
+    const r = stage.getBoundingClientRect();
+    stage.style.viewTransitionName = e.viewTransition && e.activation?.entry.url.includes("/prototipo-3d/") && r.bottom > 0 && r.top < innerHeight ? "estudio" : "";
+  });
   const f = form.elements;
   const pick = () => ({ diseno: f.diseno.value, cut: f.corte.value, color: f.color.value });
   let mod = null, visor = null, sin3d = false, cerca = false, cargando = null;
@@ -965,7 +987,7 @@ a{color:inherit}
   $("estudio-add").addEventListener("click", () => {
     if (!window.InboundCart) return;
     const s = pick();
-    window.InboundCart.add({ diseno: s.diseno, nombre: form.querySelector("[name=diseno]:checked + span").textContent, corte: s.cut, color: s.color, cantidad: 1 });
+    window.InboundCart.add({ diseno: s.diseno, nombre: form.querySelector("[name=diseno]:checked + span").textContent, corte: s.cut, color: s.color, cantidad: 1 }, $("estudio-add"));
   });
 
   // «Pruébala en 3D», «Verla en 3D» y «Estudio»: en vez de salir de la portada, llevan al estudio abierto con esa prenda.
@@ -1022,9 +1044,9 @@ a{color:inherit}
     $('corte-3d').href = `prototipo-3d/?diseno=${d.diseno}&corte=${encodeURIComponent(d.nombre)}`;
   }
   form.addEventListener('change', pintar);
-  $('corte-add').addEventListener('click', () => {
+  $('corte-add').addEventListener('click', e => {
     const d = CORTES[form.c.value];
-    window.InboundCart?.add({ diseno: d.diseno, nombre: d.prenda, corte: d.nombre, color: 'Negro', talla: form.t.value, cantidad: 1 });
+    window.InboundCart?.add({ diseno: d.diseno, nombre: d.prenda, corte: d.nombre, color: 'Negro', talla: form.t.value, cantidad: 1 }, e.currentTarget);
   });
   new ResizeObserver(medir).observe(mesa);
   medir(); pintar();

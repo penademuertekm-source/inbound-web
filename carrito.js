@@ -67,7 +67,17 @@
   .cart .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .cart-empty{padding:24px 0;color:var(--gray-text,#6E6E6E)}
   @media (prefers-reduced-motion:no-preference){.cart[open]{animation:cart-in .22s cubic-bezier(.2,.8,.2,1)}}
-  @keyframes cart-in{from{transform:translateX(24px);opacity:.6}}`;
+  @keyframes cart-in{from{transform:translateX(24px);opacity:.6}}
+  .c-in{display:inline-grid}
+  .c-in>span{grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1)}
+  .c-hecho{opacity:0;transform:translateY(6px)}
+  .c-ok .c-pedir{opacity:0;transform:translateY(-6px)}
+  .c-ok .c-hecho{opacity:1;transform:none}
+  .c-reg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5}
+  .c-reg *{stroke-dasharray:1;stroke-dashoffset:1}
+  .c-ok .c-reg *{stroke-dashoffset:0;transition:stroke-dashoffset .3s cubic-bezier(.23,1,.32,1) .08s}
+  .c-ok .c-reg circle{transition-delay:.18s}
+  @media (prefers-reduced-motion:reduce){.c-in>span,.c-reg *{transform:none!important;transition:opacity .2s!important;stroke-dashoffset:0}}`;
   const style = document.createElement('style'); style.textContent = css; document.head.append(style);
 
   // ---------- Panel ----------
@@ -169,12 +179,23 @@
   });
 
   function open() { $('cart-status').textContent = ''; render(); if (!dlg.open) dlg.showModal(); }
-  function add(line) {
+  // El botón que añadió dice «Añadido» y dibuja una marca de registro; el carrito se abre después, para que se vea
+  function confirmar(btn) {
+    const label = btn.querySelector('.c-pedir')?.textContent ?? btn.textContent;
+    btn.innerHTML = `<span class="c-in"><span class="c-pedir"></span><span class="c-hecho" aria-hidden="true"><svg class="c-reg" viewBox="0 0 18 18"><path d="M9 1v16M1 9h16" pathLength="1"/><circle cx="9" cy="9" r="5" pathLength="1"/></svg>Añadido</span></span>`;
+    const pedir = btn.querySelector('.c-pedir'); pedir.textContent = label;
+    void btn.offsetWidth; btn.classList.add('c-ok');
+    clearTimeout(btn._vuelta);
+    // si la página cambió el texto mientras tanto (talla nueva), ya no hay nada que devolver
+    btn._vuelta = setTimeout(() => { btn.classList.remove('c-ok'); if (btn.contains(pedir)) setTimeout(() => { if (!btn.classList.contains('c-ok') && btn.contains(pedir)) btn.textContent = pedir.textContent; }, 220); }, 2000);
+  }
+  function add(line, btn) {
     const l = { diseno: String(line.diseno), nombre: String(line.nombre), corte: String(line.corte), color: String(line.color || 'Negro'),
       talla: TALLAS.includes(line.talla) ? line.talla : null, cantidad: Math.min(MAX, Math.max(1, Math.round(+line.cantidad) || 1)) };
     const twin = items.find(x => same(x, l));
     if (twin) twin.cantidad = Math.min(MAX, twin.cantidad + l.cantidad); else items.push(l);
-    save(); open();
+    save();
+    if (btn?.isConnected) { confirmar(btn); setTimeout(open, 650); } else open();
   }
 
   function mount() {

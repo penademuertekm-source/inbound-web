@@ -196,7 +196,7 @@ sel.cut = CUTS[q.get('corte')] ? q.get('corte') : DISENOS[sel.diseno].corte || '
 
 const canvas = $('c'), loading = $('loading'), poster = $('poster');
 // hay foto de los diseños del Drop en su corte, en negro (la misma de la portada)
-if (['calor', 'destello', 'siluetas', 'anonimo26'].includes(sel.diseno) && sel.cut === DISENOS[sel.diseno].corte) {
+if (['calor', 'destello', 'siluetas'].includes(sel.diseno) && sel.cut === DISENOS[sel.diseno].corte) {
   poster.src = `../assets/estudio-poster-${sel.diseno}.webp`; poster.hidden = false;
 }
 const quitarPoster = () => { if (poster.hidden) return; poster.classList.add('fuera'); setTimeout(() => { poster.hidden = true; }, 250); };

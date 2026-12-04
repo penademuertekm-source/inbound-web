@@ -34,11 +34,16 @@ export const CUTS = {
 // en negativo y su lado en sombra desaparece en la tela)
 // (propuesta para el cliente: ver PENDIENTES-CLIENTE.md)
 export const DISENOS = {
-  destello: { name: 'Destello', grupo: 'drop', src: '../assets/marca/destello.jpg', sobreNegro: true, enClara: 'negro', pieza: 'Frente', cm: 26, top: 8, corte: 'Crop top', colores: ['Negro', 'Gris', 'Blanco'] },
-  siluetas: { name: 'Siluetas', grupo: 'drop', src: '../assets/marca/siluetas.jpg', sobreNegro: true, pieza: 'Espalda', cm: 40, top: 12, corte: 'Boxy fit', colores: ['Negro', 'Gris'] },
-  calor:    { name: 'Calor', grupo: 'drop', src: '../assets/marca/calor.jpg', sobreNegro: true, pieza: 'Frente', cm: 30, top: 12, corte: 'Oversize', colores: ['Negro', 'Gris'] },
-  // Anónimo 26: estampa sacada del mockup de 388 px y ampliada 4× (Real-ESRGAN) y con «20» y «26» redibujados en Arial Bold (la IA los deformaba). Cambiar por el archivo original del cliente
-  anonimo26: { name: 'Anónimo 26', grupo: 'drop', src: '../assets/marca/anonimo26.jpg', sobreNegro: true, enClara: 'bloque', pieza: 'Frente', cm: 34, top: 9, corte: 'Boxy fit', colores: ['Negro', 'Gris', 'Blanco'] },
+  destello: { name: 'Destello', grupo: 'drop', src: '../assets/marca/destello.jpg', sobreNegro: true, enClara: 'negro', pieza: 'Frente', cm: 37, top: 10, corte: 'Crop top', colores: ['Negro', 'Gris', 'Blanco'] },
+  // Siluetas: espalda con las dos figuras y la etiqueta encima; INBOUND con brillo en el pecho, a la izquierda de quien la lleva
+  siluetas: { name: 'Siluetas', grupo: 'drop', src: '../assets/marca/siluetas.jpg', sobreNegro: true, pieza: 'Espalda', cm: 54, top: 7.5, bajo: 1, corte: 'Boxy fit', colores: ['Negro', 'Gris'],
+    extras: [
+      { src: '../assets/marca/siluetas-etiqueta.png', pieza: 'Espalda', cm: 6.5, top: 6.5 },
+      { src: '../assets/marca/siluetas-frente.jpg', sobreNegro: true, pieza: 'Frente', cm: 9, top: 11, x: 7.5 },
+    ] },
+  // Calor: la composición del mockup del cliente (figura más chica, INBOUND y STUDIOS abiertos a los lados, ® arriba),
+  // armada con calor.jpg y los textos redibujados en Poppins SemiBold
+  calor:    { name: 'Calor', grupo: 'drop', src: '../assets/marca/calor-estampa.jpg', sobreNegro: true, pieza: 'Frente', cm: 40, top: 23, corte: 'Oversize', colores: ['Negro', 'Gris'] },
   eyes:       dtf('Eyes Vision', 'eyes', 9),
   hd:         dtf('Etiqueta HD', 'hd', 21.5),
   rosario:    dtf('Cruz rosario', 'rosario', 11.5),
@@ -191,10 +196,19 @@ export function crearVisor(canvas, { embebido = false } = {}) {
   const PANEL = { Frente: panelTexture(), Espalda: panelTexture() };
 
   // Archivos de los diseños: uno por diseño, bajo demanda
+  // extras: otras estampas del mismo diseño (otra pieza, una etiqueta); llegan pegadas a la principal en .extras
   const artCache = {};
   function art(id) {
-    return artCache[id] ??= new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = at(DISENOS[id].src); }).then(img => {
-      if (!DISENOS[id].sobreNegro) return img;
+    const d = DISENOS[id];
+    return artCache[id] ??= Promise.all([archivo(d), ...(d.extras || []).map(archivo)]).then(([img, ...extras]) => {
+      img.extras = extras.map((e, i) => ({ ...d.extras[i], img: e }));
+      artesListos.add(id);
+      return img;
+    }, (e) => { delete artCache[id]; throw e; });
+  }
+  function archivo(ficha) {
+    return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = at(ficha.src); }).then(img => {
+      if (!ficha.sobreNegro) return img;
       // clave de luminancia: alfa = canal más brillante; se despremultiplica para conservar el color
       const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
       const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
@@ -207,7 +221,7 @@ export function crearVisor(canvas, { embebido = false } = {}) {
       ctx.putImageData(d, 0, 0);
       c.original = img;   // con su fondo negro, para 'bloque'
       return c;
-    }).then((x) => { artesListos.add(id); return x; }, (e) => { delete artCache[id]; throw e; });
+    });
   }
 
   // La misma pantalla con tinta negra. El alfa del archivo tiene medias tintas (48 % en Anónimo 26) y ruido del JPG:
@@ -238,7 +252,21 @@ export function crearVisor(canvas, { embebido = false } = {}) {
   // luego queda mate. (Se probó también una prensa de DTF con film que se despega; se eligió la racleta.)
   let anim = 0;
   const cajas = {};   // por pieza: la última estampa { a0, a1, b0, b1 } (metros), para que la hoja también borre la vieja
-  function paint(image, animar = false, limpio = false) {
+  // dibuja una estampa (ficha e: cm, top, x) en el lienzo de su pieza; devuelve su caja en metros desde el cuello
+  function estampar(ctx, info, e, image) {
+    const aspect = (image.naturalWidth || image.width) / (image.naturalHeight || image.height);
+    const { w, h } = printSize(e, info, aspect);
+    // de UV a píxeles del lienzo (el rango UV de la pieza ocupa el lienzo entero)
+    const kx = TEX / info.ur, ky = TEX / info.vr, { s, down, right, neckUV } = info;
+    const cx = (e.x || 0) / 100, top = e.top / 100;
+    const u0 = neckUV.x + (down.x * top + right.x * (cx - w / 2)) / s, v0 = neckUV.y + (down.y * top + right.y * (cx - w / 2)) / s;
+    // el cuadrado unidad de la imagen va a la esquina de arriba a la izquierda con los ejes «derecha» y «abajo»
+    ctx.setTransform(right.x * w / s * kx, right.y * w / s * ky, down.x * h / s * kx, down.y * h / s * ky, (u0 - info.umin) * kx, (v0 - info.vmin) * ky);
+    ctx.drawImage(image, 0, 0, 1, 1);
+    return { w, h, a0: top, a1: top + h, b0: cx - w / 2, b1: cx + w / 2 };
+  }
+  const unir = (p, q) => p ? { a0: Math.min(p.a0, q.a0), a1: Math.max(p.a1, q.a1), b0: Math.min(p.b0, q.b0), b1: Math.max(p.b1, q.b1) } : q;
+  function paint(image, animar = false, limpio = false, extras = []) {
     const d = DISENOS[state.diseno];
     state.printed = null;
     cancelAnimationFrame(anim);
@@ -257,19 +285,13 @@ export function crearVisor(canvas, { embebido = false } = {}) {
       const antes = limpio ? null : cajas[mesh.name];
       cajas[mesh.name] = null;
       if (image && d.pieza === mesh.name) {
-        const aspect = (image.naturalWidth || image.width) / (image.naturalHeight || image.height);
-        const { w, h } = printSize(d, info, aspect);
-        // de UV a píxeles del lienzo (el rango UV de la pieza ocupa el lienzo entero)
-        const kx = TEX / info.ur, ky = TEX / info.vr, { s, down, right, neckUV } = info;
-        const cx = (d.x || 0) / 100, top = d.top / 100;
-        const u0 = neckUV.x + (down.x * top + right.x * (cx - w / 2)) / s, v0 = neckUV.y + (down.y * top + right.y * (cx - w / 2)) / s;
-        // el cuadrado unidad de la imagen va a la esquina de arriba a la izquierda con los ejes «derecha» y «abajo»
-        ctx.setTransform(right.x * w / s * kx, right.y * w / s * ky, down.x * h / s * kx, down.y * h / s * ky, (u0 - info.umin) * kx, (v0 - info.vmin) * ky);
-        ctx.drawImage(image, 0, 0, 1, 1);
+        const { w, h, ...principal } = estampar(ctx, info, d, image);
         state.printed = { w, h };
-        const caja = { a0: top, a1: top + h, b0: cx - w / 2, b1: cx + w / 2 };
+        // la hoja de la racleta pasa también por las extras de esta pieza (la etiqueta), para que no aparezcan de golpe
+        const caja = extras.filter(e => e.pieza === mesh.name).reduce((c, e) => unir(c, estampar(ctx, info, e, e.img)), principal);
         cajas[mesh.name] = caja;
         if (recibe) {
+          const { s, down, right, neckUV } = info;
           // de coordenadas de textura (0–1 sobre el lienzo) a metros: inversa de la matriz [abajo | derecha] por metro
           const ab = [down.x / s / info.ur, down.y / s / info.vr], de = [right.x / s / info.ur, right.y / s / info.vr];
           const det = ab[0] * de[1] - de[0] * ab[1];
@@ -277,11 +299,11 @@ export function crearVisor(canvas, { embebido = false } = {}) {
           P.u.uInvA.value.set(de[1] / det, -de[0] / det);
           P.u.uInvB.value.set(-ab[1] / det, ab[0] / det);
           // la hoja recorre la estampa nueva y la vieja
-          const z = antes ? { a0: Math.min(caja.a0, antes.a0), a1: Math.max(caja.a1, antes.a1), b0: Math.min(caja.b0, antes.b0), b1: Math.max(caja.b1, antes.b1) } : caja;
+          const z = unir(antes, caja);
           P.u.uCaja.value.set(z.a0, z.a1, z.b0, z.b1);
           anima = { u: P.u, z };
         }
-      }
+      } else if (image) for (const e of extras) if (e.pieza === mesh.name) cajas[mesh.name] = unir(cajas[mesh.name], estampar(ctx, info, e, e.img));
       texture.repeat.set(1 / info.ur, 1 / info.vr); texture.offset.set(-info.umin / info.ur, -info.vmin / info.vr);
       P.texViejo.repeat.copy(texture.repeat); P.texViejo.offset.copy(texture.offset);
       texture.needsUpdate = true;
@@ -353,7 +375,7 @@ export function crearVisor(canvas, { embebido = false } = {}) {
     }
     fabric.color.set(TELA[state.color]); tintInner();
     const clara = image && state.color !== 'Negro' && d.enClara;
-    paint(clara === 'negro' ? enNegro(image) : clara === 'bloque' ? image.original : image, !reduce && nuevoDiseno && !primera, modeloNuevo || colorNuevo);
+    paint(clara === 'negro' ? enNegro(image) : clara === 'bloque' ? image.original : image, !reduce && nuevoDiseno && !primera, modeloNuevo || colorNuevo, image?.extras);
     return image ? state.printed : null;
   }
   // Primera vista sin animar: de frente o de espaldas según dónde va la estampa
@@ -416,10 +438,10 @@ function solve3(M, v) {   // Cramer 3×3
   const D = d(M);
   return [0, 1, 2].map(c => d(M.map((x, i) => (i % 3 === c ? v[Math.floor(i / 3)] : x))) / D);
 }
-// Tamaño impreso: el de la ficha, reducido si en ese corte no cabe entre el cuello y el bajo (3 cm de margen)
+// Tamaño impreso: el de la ficha, reducido si en ese corte no cabe entre el cuello y el bajo (3 cm de margen, o bajo: cm)
 function printSize(d, info, aspect) {
   let w = d.cm / 100, h = w / aspect;
-  const room = info.hem - d.top / 100 - 0.03;
+  const room = info.hem - d.top / 100 - (d.bajo ?? 3) / 100;
   if (h > room) { w *= room / h; h = room; }
   return { w, h };
 }

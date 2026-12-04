@@ -302,12 +302,12 @@ a{color:inherit}
   .facts li{display:flex;gap:var(--s2);align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line-light)}
 }
 
-/* drop, fusionado con «Así se lleva» (03-12): fichas a sangre, 4:5 y sin margen entre ellas (como Our Legacy o Cole Buxton).
-   Primero la prenda sola (vistas del estudio 3D, mismo fondo y escala en las cuatro); al pasar el mouse, la foto puesta (03-12, invertido) */
+/* drop, fusionado con «Así se lleva» (03-12): fichas a sangre, 4:5 y sin margen entre ellas (como Our Legacy o Cole Buxton); tres columnas desde 768 px (04-12).
+   Primero la prenda sola (vistas del estudio 3D, mismo fondo y escala en las tres); al pasar el mouse, la foto puesta (03-12, invertido) */
 .drop-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--s2) var(--s4);max-width:none;margin-bottom:var(--s6)}
 .drop-head .lede{margin:var(--s3) 0 0}
 .drop-head .hero-link{font-size:17px}
-.tienda{list-style:none;margin:0 calc(var(--gutter) * -1);padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s6) 4px}
+.tienda{list-style:none;margin:0 calc(var(--gutter) * -1);padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s6) 4px}
 .product{display:flex;flex-direction:column;gap:10px}
 .product p{margin:0}
 .product .quick{aspect-ratio:4/5;overflow:hidden;background:var(--tint)}
@@ -328,7 +328,8 @@ a{color:inherit}
 .product a{font-weight:700;display:inline-flex;align-items:center;min-height:44px;justify-self:start;text-underline-offset:4px}
 .product-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin-top:auto;padding-top:var(--s1)}
 .site-footer a{display:inline-flex;align-items:center;min-height:44px}
-@media (max-width:767px){.tienda{grid-template-columns:1fr 1fr;row-gap:var(--s4)}.ficha{padding:2px 10px 0}.ficha .fit{display:none}}
+/* celular: las tres pasan de lado, con la siguiente asomando (04-12: con tres, en dos columnas una quedaba sola) */
+@media (max-width:767px){.tienda{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}.product{scroll-snap-align:start}.ficha{padding:2px 10px 0}.ficha .fit{display:none}}
 
 /* Mesa de corte. Escala: las siluetas salen del estudio 3D a 11,1 px por cm en una caja de 792 × 878 */
 .mesa-corte{overflow:hidden}
@@ -560,8 +561,8 @@ a{color:inherit}
 <header class="site-header barra-ficha" id="site-header">
   <a class="logo" href="#top" aria-label="INBOUND, inicio"><svg viewBox="0 0 207.3 24" aria-hidden="true"><use href="#logo-inbound"/></svg></a>
   <nav class="nav" id="site-nav" aria-label="Secciones">
-    <a class="f f-drop" href="#drop" data-sec="drop" style="--i:0"><img class="vis" src="assets/ig/calle-destello.webp" alt="" loading="lazy" width="864" height="1080"><span class="txt"><span class="n">Drops</span><span class="dato" aria-hidden="true">4 diseños</span><span class="dato-m" aria-hidden="true">Drop 001, 4 diseños</span></span></a>
-    <a class="f f-fila f-estudio" href="#estudio" data-sec="estudio" style="--i:1"><span class="txt"><span class="n">Estudio<br class="br-m"> 3D</span><span class="dato" aria-hidden="true">3 cortes</span><span class="dato-m" aria-hidden="true">Oversize, boxy y crop</span></span><img class="vis" src="assets/estudio-poster-anonimo26.webp" alt="" loading="lazy"></a>
+    <a class="f f-drop" href="#drop" data-sec="drop" style="--i:0"><img class="vis" src="assets/ig/calle-destello.webp" alt="" loading="lazy" width="864" height="1080"><span class="txt"><span class="n">Drops</span><span class="dato" aria-hidden="true">3 diseños</span><span class="dato-m" aria-hidden="true">Drop 001, 3 diseños</span></span></a>
+    <a class="f f-fila f-estudio" href="#estudio" data-sec="estudio" style="--i:1"><span class="txt"><span class="n">Estudio<br class="br-m"> 3D</span><span class="dato" aria-hidden="true">3 cortes</span><span class="dato-m" aria-hidden="true">Oversize, boxy y crop</span></span><img class="vis" src="assets/estudio-poster-siluetas.webp" alt="" loading="lazy"></a>
     <a class="f f-fila f-mesa" href="#mesa-de-corte" data-sec="mesa-de-corte" style="--i:2"><span class="txt"><span class="n">Mesa de<br class="br-m"> corte</span><span class="dato" aria-hidden="true">en cm</span><span class="dato-m" aria-hidden="true">Oversize, talla M</span></span><span class="vis molde" aria-hidden="true"><i></i><span class="cv"><b>78</b></span><span class="ch"><b>70 cm</b></span></span></a>
     <div class="nav-pie data"><a href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">@inbound.st</a><a href="https://ig.me/m/inbound.st" target="_blank" rel="noopener">Escríbenos por DM</a></div>
   </nav>
@@ -615,7 +616,7 @@ a{color:inherit}
     </div>
     <ul class="tienda">
       <li class="product">
-        <button class="quick" type="button" aria-label="Ver Siluetas de cerca" data-worn="assets/ig/calle-siluetas.webp" data-worn-alt="En un arcade con luz roja y verde, un chico de espaldas con la Siluetas junto a dos amigas."><img src="assets/ficha-siluetas.webp" alt="Espalda de la Siluetas, boxy fit negra, con dos siluetas difuminadas en azul y blanco." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/ig/calle-siluetas.webp" alt="" loading="lazy" width="864" height="1080"></button>
+        <button class="quick" type="button" aria-label="Ver Siluetas de cerca" data-worn="assets/ig/calle-siluetas.webp" data-worn-alt="En un arcade con luz roja y verde, un chico de espaldas con la Siluetas junto a dos amigas."><img src="assets/ficha-siluetas.webp" alt="Espalda de la Siluetas, boxy fit negra, con dos siluetas difuminadas en azul y blanco bajo una etiqueta de INBOUND." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/ig/calle-siluetas.webp" alt="" loading="lazy" width="864" height="1080"></button>
         <div class="ficha">
           <div class="product-meta"><h3 class="h3">Siluetas</h3><span class="data">IB-001</span></div>
           <p class="data">Boxy fit, algodón 310 GSM</p>
@@ -633,21 +634,12 @@ a{color:inherit}
         </div>
       </li>
       <li class="product" id="drop-002">
-        <button class="quick" type="button" aria-label="Ver Calor de cerca" data-worn="assets/ig/drop-002.webp" data-worn-alt="De noche, un chico con la oversize Calor."><img src="assets/ficha-calor.webp" alt="Oversize Calor negra con el gráfico de un rostro en naranja, rosa y azul." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/ig/drop-002.webp" alt="" loading="lazy" width="900" height="1125"></button>
+        <button class="quick" type="button" aria-label="Ver Calor de cerca" data-worn="assets/ig/drop-002.webp" data-worn-alt="De noche, un chico con la oversize Calor."><img src="assets/ficha-calor.webp" alt="Oversize Calor negra con un rostro que mira hacia arriba, en naranja y azul, entre las palabras INBOUND y STUDIOS." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/ig/drop-002.webp" alt="" loading="lazy" width="900" height="1125"></button>
         <div class="ficha">
           <div class="product-meta"><h3 class="h3">Calor</h3><span class="data">Drop 002</span></div>
           <p class="data">Oversize, algodón 310 GSM</p>
           <p class="muted fit">Holgada y larga, con el hombro caído.</p>
           <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="calor" data-nombre="Calor" data-corte="Oversize">Añadir al carrito</button><a href="prototipo-3d/?diseno=calor&amp;corte=Oversize">Verla en 3D</a></div>
-        </div>
-      </li>
-      <li class="product">
-        <button class="quick" type="button" aria-label="Ver Anónimo 26 de cerca"><img src="assets/ficha-anonimo26.webp" alt="Boxy fit negra con el retrato de un rostro cubierto por un pasamontañas de malla, INBOUND y el año 2026." loading="lazy" width="1000" height="1250"></button>
-        <div class="ficha">
-          <div class="product-meta"><h3 class="h3">Anónimo 26</h3><span class="data">IB-003</span></div>
-          <p class="data">Boxy fit, algodón 310 GSM</p>
-          <p class="muted fit">Ancha y corta, de caída recta y cuadrada.</p>
-          <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="anonimo26" data-nombre="Anónimo 26" data-corte="Boxy fit">Añadir al carrito</button><a href="prototipo-3d/?diseno=anonimo26&amp;corte=Boxy%20fit">Verla en 3D</a></div>
         </div>
       </li>
     </ul>
@@ -661,7 +653,7 @@ a{color:inherit}
         <p class="lede muted">Elige el diseño, el corte y el color. Gírala y mira dónde cae la estampa antes de pedirla.</p>
       </div>
       <div class="estudio-stage" id="estudio-stage">
-        <img class="estudio-poster" id="estudio-poster" src="assets/estudio-poster-calor.webp" width="1280" height="1440" alt="Camiseta oversize negra Calor, de frente, con el rostro estampado en el pecho." loading="lazy">
+        <img class="estudio-poster" id="estudio-poster" src="assets/estudio-poster-calor.webp" width="1280" height="1440" alt="Camiseta oversize negra Calor, de frente, con el rostro estampado del pecho al bajo, entre INBOUND y STUDIOS." loading="lazy">
         <canvas id="estudio-c" role="img" aria-label="Camiseta en 3D" aria-describedby="estudio-hint"></canvas>
         <div class="estudio-bar" id="estudio-bar" hidden>
           <div class="group" role="group" aria-label="Vista">
@@ -680,7 +672,6 @@ a{color:inherit}
             <label class="chip"><input type="radio" name="diseno" value="siluetas" data-corte="Boxy fit"><span>Siluetas</span></label>
             <label class="chip"><input type="radio" name="diseno" value="destello" data-corte="Crop top"><span>Destello</span></label>
             <label class="chip"><input type="radio" name="diseno" value="calor" data-corte="Oversize" checked><span>Calor</span></label>
-            <label class="chip"><input type="radio" name="diseno" value="anonimo26" data-corte="Boxy fit"><span>Anónimo 26</span></label>
           </div>
         </fieldset>
         <fieldset class="field">

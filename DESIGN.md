@@ -42,8 +42,8 @@ Botones: negros con texto blanco; sobre fondo negro se usa la versión invertida
 |-----|--------|-----|
 | Display | `wdth 125`, `wght 850–900`, mayúsculas, tracking -0.02em, lh 0.88 | Titular del hero (`.display`) |
 | Título L | Display a `clamp(38px, 6.4vw, 96px)` (`.h2`) | Secciones principales: Drop 001, Estudio 3D |
-| Título M | Display a `clamp(30px, 4.2vw, 60px)` (`.h2-m`) | Secciones secundarias: Líneas |
-| H3 | `wdth 125`, `wght 850`, `clamp(21px, 2vw, 28px)` (`.h3`), un solo tamaño en toda la página | Productos, pasos, técnicas, líneas |
+| Título M | Display a `clamp(30px, 4.2vw, 60px)` (`.h2-m`) | Secciones secundarias: Estudio 3D, Mesa de corte |
+| H3 | `wdth 125`, `wght 850`, `clamp(21px, 2vw, 28px)` (`.h3`), un solo tamaño en toda la página | Productos, pasos, técnicas |
 | Dato | Martian Mono `wdth 75`, `wght 500`, 12px, mayúsculas, tracking +0.02em (`.data`) | Datos verificables: 310+ GSM, códigos IB-001, cortes. Única excepción a "sin mayúsculas en etiquetas" |
 | Etiqueta | Instrument Sans `wght 600`, sentence case | Nav, etiquetas de controles |
 
@@ -77,7 +77,7 @@ Escala modular 1.333 (expresiva), base 16px:
 | Header | Componente | Wordmark + nav de anclas + Instagram + "Pruébala en 3D" + carrito con contador | claro sobre negro |
 | Ficha de producto | Componente | Prenda del Drop, dentro de «Así se lleva» | foto puesta 4:5 a sangre y, al pasar el mouse, la prenda sola (vista del estudio 3D: fondo `tint`, misma escala y cuello a la misma altura en todas); código IB-00X, corte y "algodón 310 GSM", una línea de cómo queda el corte (el mismo texto que `CUTS` del estudio), "Añadir al carrito" + "Verla en 3D" (si hay archivo del diseño) |
 | Ficha rápida | Componente | `<dialog>` nativo al tocar la foto de una ficha del Drop: galería de una foto a la vez, 4:5 (prenda y puesta, si hay foto), que se desliza o se cambia con dos líneas bajo la foto o tocando su mitad izquierda o derecha; código, corte, "Añadir al carrito". La foto viaja desde la ficha con View Transitions (.3s, ease-out fuerte); sin soporte o con menos movimiento abre sin animar | Con o sin foto puesta |
-| Índice de líneas | Patrón | "Tu estilo, nuestra esencia": foto 4:5 fija a la izquierda que cambia con una pasada de racleta (clip-path ligado al scroll) al llegar a cada línea; filas con número, nombre, descriptores (Dato) y swatches | Escritorio ≥1024 con soporte de `timeline-scope`; sin soporte, en tableta o con reduced-motion, la foto va junto a cada fila |
+| Mesa de corte | Patrón | Sustituye a "Tu estilo, nuestra esencia" (03-12): los tres cortes a escala sobre una cuadrícula en cm alineada con la prenda. La pieza activa en beige (máscara de la silueta del estudio 3D), los otros dos cortes en contorno; cotas de largo y de manga a manga que se estiran con la talla (.3s, ease-out fuerte, solo `transform`). Al lado: chips de corte y talla, medidas en cm con coma decimal, dónde cae en el cuerpo, foto puesta de ese corte, "Añadir en talla M" y "Verla en 3D" (lleva al estudio con ese corte) | Medidas provisionales (modelo 3D) hasta la tabla del cliente; en celular el título va antes de la mesa |
 | Estudio 3D | Patrón | Vista previa de la prenda real: catálogo de diseños de la marca + corte (Boxy fit, Oversize, Crop top) + color + talla y cantidad. El cliente no edita la estampa: sale con su ficha (pieza, ancho en cm, distancia al cuello), pintada sobre el patrón (UV). Escena y datos en `prototipo-3d/visor.js`, que comparten el estudio completo y el estudio abierto de la portada (`embebido`: sin zoom, solo giro horizontal, foto fija `assets/estudio-poster-*.webp` hasta que carga a una pantalla de distancia) | `?diseno=` y `?corte=` |
 | Carrito | Componente | Panel lateral (`<dialog>`) de `carrito.js`, compartido por la portada y el estudio: líneas con talla, cantidad y quitar; envía el pedido por WhatsApp o Instagram. Sin precios | Contador en el header |
 
@@ -86,7 +86,7 @@ Escala modular 1.333 (expresiva), base 16px:
 
 | Gesto | Qué hace | Dónde |
 |-------|----------|-------|
-| Racleta | Revela de izquierda a derecha con `clip-path: inset()`, como una pasada de serigrafía (.75s, ease-in-out) | Titulares de sección, tríada del manifiesto, titular del hero (entrada), foto del índice de líneas (ligada al scroll) |
+| Racleta | Revela de izquierda a derecha con `clip-path: inset()`, como una pasada de serigrafía (.75s, ease-in-out) | Titulares de sección, tríada del manifiesto, titular del hero (entrada) |
 | Metro | La regla de gramaje se estira como una cinta métrica y después caen sus cifras | Hero (entrada) |
 | Peso | Cae unos px y asienta, sin rebote | Fichas del Drop |
 | Parallax | 2 capas en el hero: el arte baja más lento que el scroll, el texto sube un poco | Hero |
@@ -94,7 +94,7 @@ Escala modular 1.333 (expresiva), base 16px:
 | Header | Se oculta al bajar y vuelve al subir; nunca con el menú abierto o con foco dentro | Global |
 
 Reglas:
-- **Parallax** e índice de líneas: ligados al scroll (`animation-timeline`), dentro de `@supports`.
+- **Parallax**: ligado al scroll (`animation-timeline`), dentro de `@supports`.
 - **Revelados** (racleta, peso): por tiempo, disparados al entrar en pantalla (IntersectionObserver) y una sola vez; en cascada de 80 ms (máx. 400 ms) si entran varios a la vez. Ligados al scroll se perdían al bajar rápido.
 - **Entrada** (header + hero, ~1,5 s): solo la primera carga de la sesión (`sessionStorage`). Todo es clicable desde el primer instante. La foto del hero es el LCP: nunca parte invisible, solo se asienta (escala 1.04 → 1).
 - El script del `<head>` pone `.motion` (y `.intro`) antes del primer pintado, salvo con "reducir movimiento" o sin IntersectionObserver: entonces se ve todo quieto en su estado final.
@@ -117,7 +117,7 @@ Plano. Sin sombras. La jerarquía se construye con contraste negro/hueso, tamañ
 - Usar las fotos reales de la marca (sus publicaciones de Instagram, en `assets/ig/`) a sangre. Nunca fotos generadas con IA.
 - Expresar jerarquía con tamaño y peso dentro de las tres familias; no añadir otras.
 - Puntuación: los claims de marca terminan en punto, como sentencias (*Culture.*, *Own your style.*), igual que los titulares del deck del cliente; los títulos de sección y la navegación van sin punto. Excepción: la tríada del manifiesto (*Entra Impacta Trasciende*) va sin punto, porque se compone como una forma en escalera y no como tres frases. En titulares partidos en `<span>` por línea, dejar un espacio entre spans para que el texto se lea bien (lectores de pantalla, buscadores).
-- Numerar solo lo que es secuencia o índice (las tres líneas).
+- Numerar solo lo que es secuencia o índice.
 - Usar el beige solo como detalle cálido, nunca como fondo de sección.
 - Escribir en español, frases cortas, verbos claros ("Añadir al carrito", "Verla en 3D", "Enviar por Instagram").
 

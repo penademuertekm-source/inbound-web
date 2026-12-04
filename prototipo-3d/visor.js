@@ -21,9 +21,9 @@ const TELA = { ...COLORS, Gris: '#5A5A5A', Beige: '#959189' };
 // salen de él alargando o acortando el cuerpo, con las UV del patrón ajustadas (herramientas/preparar_camisetas_cgtrader.py).
 // bytes: tamaño del archivo sin comprimir, para el % del aviso de carga (al cambiar un GLB, actualizarlo)
 export const CUTS = {
-  'Boxy fit': { file: 'camiseta-boxy.glb',     bytes: 1757448, hint: 'Ancha y corta, de caída recta y cuadrada.' },
+  // Boxy fit oculto (04-12): aún no lo venden. Para volver: 'Boxy fit': { file: 'camiseta-boxy.glb', bytes: 1757448, hint: 'Ancha y corta, de caída recta y cuadrada.' }
   'Oversize': { file: 'camiseta-oversize.glb', bytes: 1757244, hint: 'Holgada y larga, con el hombro caído.' },
-  'Crop top': { file: 'camiseta-croptop.glb',  bytes: 1757504, hint: 'Corta por encima de la cintura, con el ancho del boxy.' },
+  'Crop top': { file: 'camiseta-croptop.glb',  bytes: 1757504, hint: 'Corta por encima de la cintura, ancha y de caída recta.' },
 };
 // Ficha de estampa: ancho real (cm), pieza, distancia del borde de arriba a la costura del cuello en el centro (cm) y
 // desplazamiento lateral (cm, + hacia la derecha de quien mira). Medidas provisionales, tomadas de los mockups y las fotos
@@ -34,27 +34,19 @@ export const CUTS = {
 // en negativo y su lado en sombra desaparece en la tela)
 // (propuesta para el cliente: ver PENDIENTES-CLIENTE.md)
 export const DISENOS = {
-  destello: { name: 'Destello', grupo: 'drop', src: '../assets/marca/destello.jpg', sobreNegro: true, enClara: 'negro', pieza: 'Frente', cm: 37, top: 10, corte: 'Crop top', colores: ['Negro', 'Gris', 'Blanco'] },
+  destello: { name: 'Destello', grupo: 'drop', src: '../assets/marca/destello.jpg', sobreNegro: true, enClara: 'negro', pieza: 'Frente', cm: 37, top: 10, corte: 'Crop top', colores: ['Negro'] },
   // Siluetas: espalda con las dos figuras y la etiqueta encima; INBOUND con brillo en el pecho, a la izquierda de quien la lleva
-  siluetas: { name: 'Siluetas', grupo: 'drop', src: '../assets/marca/siluetas.jpg', sobreNegro: true, pieza: 'Espalda', cm: 54, top: 7.5, bajo: 1, corte: 'Boxy fit', colores: ['Negro', 'Gris'],
+  siluetas: { name: 'Siluetas', grupo: 'drop', src: '../assets/marca/siluetas.jpg', sobreNegro: true, pieza: 'Espalda', cm: 54, top: 7.5, bajo: 1, corte: 'Oversize', colores: ['Negro'],
     extras: [
       { src: '../assets/marca/siluetas-etiqueta.png', pieza: 'Espalda', cm: 6.5, top: 6.5 },
       { src: '../assets/marca/siluetas-frente.jpg', sobreNegro: true, pieza: 'Frente', cm: 9, top: 11, x: 7.5 },
     ] },
-  // Calor: la composición del mockup del cliente (figura más chica, INBOUND y STUDIOS abiertos a los lados, ® arriba),
-  // armada con calor.jpg y los textos redibujados en Poppins SemiBold
-  calor:    { name: 'Calor', grupo: 'drop', src: '../assets/marca/calor-estampa.jpg', sobreNegro: true, pieza: 'Frente', cm: 40, top: 23, corte: 'Oversize', colores: ['Negro', 'Gris'] },
-  eyes:       dtf('Eyes Vision', 'eyes', 9),
-  hd:         dtf('Etiqueta HD', 'hd', 21.5),
-  rosario:    dtf('Cruz rosario', 'rosario', 11.5),
-  blancoRojo: dtf('Blanco y rojo', 'blancoRojo', 18),
-  ornamental: dtf('Ornamental', 'ornamental', 10.5),
-  valledupar: dtf('Made Different', 'valledupar', 30),
+  // Calor: la figura del mockup del cliente (5.jpg) con la composición de la foto del producto (9.jpg, 04-12),
+  // armada con calor.jpg; textos y ® redibujados en Poppins como en la foto del producto (INBOUND y STUDIOS a los lados, a la
+  // altura del cuello). Tamaño y altura de las fotos de la marca (hero-noche, retrato-color): grande, con la ® cerca del cuello
+  calor:    { name: 'Calor', grupo: 'drop', src: '../assets/marca/calor-estampa.jpg', sobreNegro: true, pieza: 'Frente', cm: 46, top: 16.7, corte: 'Oversize', colores: ['Negro'] },
+  // Colección DTF quitada el 04-12 hasta que esté en catálogo: ver _respaldos/coleccion/LEEME.md
 };
-// Colección en DTF (PDF del cliente, ya con transparencia); cm = tamaño del PDF
-function dtf(name, key, cm) {
-  return { name, src: `disenos/${key}.webp`, thumb: `disenos/${key}-mini.webp`, pieza: 'Frente', cm, top: 8, colores: Object.keys(COLORS) };
-}
 
 // canvas: el lienzo WebGL; su padre fija el tamaño. Lanza si no hay WebGL (quien llama deja la foto fija).
 export function crearVisor(canvas, { embebido = false } = {}) {
@@ -255,10 +247,10 @@ export function crearVisor(canvas, { embebido = false } = {}) {
   // dibuja una estampa (ficha e: cm, top, x) en el lienzo de su pieza; devuelve su caja en metros desde el cuello
   function estampar(ctx, info, e, image) {
     const aspect = (image.naturalWidth || image.width) / (image.naturalHeight || image.height);
-    const { w, h } = printSize(e, info, aspect);
+    const { w, h, top } = printSize(e, info, aspect);
     // de UV a píxeles del lienzo (el rango UV de la pieza ocupa el lienzo entero)
     const kx = TEX / info.ur, ky = TEX / info.vr, { s, down, right, neckUV } = info;
-    const cx = (e.x || 0) / 100, top = e.top / 100;
+    const cx = (e.x || 0) / 100;
     const u0 = neckUV.x + (down.x * top + right.x * (cx - w / 2)) / s, v0 = neckUV.y + (down.y * top + right.y * (cx - w / 2)) / s;
     // el cuadrado unidad de la imagen va a la esquina de arriba a la izquierda con los ejes «derecha» y «abajo»
     ctx.setTransform(right.x * w / s * kx, right.y * w / s * ky, down.x * h / s * kx, down.y * h / s * ky, (u0 - info.umin) * kx, (v0 - info.vmin) * ky);
@@ -286,7 +278,7 @@ export function crearVisor(canvas, { embebido = false } = {}) {
       cajas[mesh.name] = null;
       if (image && d.pieza === mesh.name) {
         const { w, h, ...principal } = estampar(ctx, info, d, image);
-        state.printed = { w, h };
+        state.printed = { w, h, top: principal.a0 };   // top: la altura real, si en ese corte subió
         // la hoja de la racleta pasa también por las extras de esta pieza (la etiqueta), para que no aparezcan de golpe
         const caja = extras.filter(e => e.pieza === mesh.name).reduce((c, e) => unir(c, estampar(ctx, info, e, e.img)), principal);
         cajas[mesh.name] = caja;
@@ -438,12 +430,16 @@ function solve3(M, v) {   // Cramer 3×3
   const D = d(M);
   return [0, 1, 2].map(c => d(M.map((x, i) => (i % 3 === c ? v[Math.floor(i / 3)] : x))) / D);
 }
-// Tamaño impreso: el de la ficha, reducido si en ese corte no cabe entre el cuello y el bajo (3 cm de margen, o bajo: cm)
+// Tamaño y altura impresos: los de la ficha. Si en ese corte no cabe entre el cuello y el bajo (3 cm de margen, o bajo: cm),
+// primero sube, como haría el taller con la misma pantalla, hasta TOPE, la altura normal de una estampa de pecho; solo si
+// aun así no cabe, se achica. Los tres cortes tienen el mismo ancho: achicar de entrada dejaba Calor en 19 cm en el crop top
+const TOPE = 0.075;
 function printSize(d, info, aspect) {
-  let w = d.cm / 100, h = w / aspect;
-  const room = info.hem - d.top / 100 - (d.bajo ?? 3) / 100;
-  if (h > room) { w *= room / h; h = room; }
-  return { w, h };
+  let w = d.cm / 100, h = w / aspect, top = d.top / 100;
+  const fondo = info.hem - (d.bajo ?? 3) / 100;
+  if (top + h > fondo) top = Math.max(Math.min(top, TOPE), fondo - h);
+  if (top + h > fondo) { h = fondo - top; w = h * aspect; }
+  return { w, h, top };
 }
 
 // ---------- Sombreador de «Estampar» ----------

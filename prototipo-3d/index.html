@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estudio 3D | INBOUND STUDIO</title>
-<meta name="description" content="Mira en 3D cómo queda cada diseño de INBOUND en boxy fit, oversize o crop top antes de pedirlo.">
+<meta name="description" content="Mira en 3D cómo queda cada diseño de INBOUND en oversize o crop top antes de pedirlo.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080808'/%3E%3Ctext x='16' y='24' font-family='Arial' font-weight='900' font-size='22' text-anchor='middle' fill='%23FFFFFF'%3EI%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fuentes/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fuentes/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -79,10 +79,10 @@ legend{padding:0;margin-bottom:10px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 
 /* catálogo: cada diseño es un radio con su miniatura */
-.designs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
-.design{position:relative;display:grid;gap:6px;justify-items:center;padding:10px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--ink);color:var(--white);font-stretch:72%;font-weight:600;font-size:14px;text-align:center;cursor:pointer}
+.designs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}   /* 04-12: los tres del Drop en una fila */
+.design{position:relative;display:grid;gap:6px;justify-items:center;padding:6px 6px 10px;border:1.5px solid var(--line);border-radius:12px;background:#000;color:var(--white);font-stretch:72%;font-weight:600;font-size:14px;text-align:center;cursor:pointer}
 .design input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.design img{height:64px;width:100%;object-fit:contain}
+.design img{width:100%;aspect-ratio:1;object-fit:contain}   /* fondo #000 como el de los archivos: sin recuadro alrededor de la estampa */
 .design:hover{border-color:var(--gray)}
 .design:has(input:checked){box-shadow:0 0 0 2px var(--white),0 0 0 4px var(--ink)}
 .design:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:5px}
@@ -135,7 +135,7 @@ legend{padding:0;margin-bottom:10px}
   <aside class="panel" aria-label="Diseño, corte y pedido">
     <div>
       <h1>Estudio 3D</h1>
-      <p class="intro muted">Elige el diseño, el corte y el color. La estampa cae con la tela, como en la prenda que te llega.</p>
+      <p class="intro muted">Elige el diseño y el corte. La estampa cae con la tela, como en la prenda que te llega.</p>
     </div>
 
     <div class="block">
@@ -143,8 +143,6 @@ legend{padding:0;margin-bottom:10px}
         <legend><h2 style="margin:0">Diseño</h2></legend>
         <p class="label group-title" style="margin-top:0">Drop 001</p>
         <div class="designs" id="drop"></div>
-        <p class="label group-title">Colección</p>
-        <div class="designs" id="coleccion"></div>
       </fieldset>
       <p class="spec" id="spec" aria-live="polite"></p>
     </div>
@@ -192,7 +190,7 @@ const TALLAS = ['S', 'M', 'L', 'XL'];   // provisional hasta que el cliente conf
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const sel = { diseno: DISENOS[q.get('diseno')] ? q.get('diseno') : 'destello', cut: null, color: 'Negro', talla: null };
-sel.cut = CUTS[q.get('corte')] ? q.get('corte') : DISENOS[sel.diseno].corte || 'Boxy fit';
+sel.cut = CUTS[q.get('corte')] ? q.get('corte') : DISENOS[sel.diseno].corte || 'Oversize';
 
 const canvas = $('c'), loading = $('loading'), poster = $('poster');
 // hay foto de los diseños del Drop en su corte, en negro (la misma de la portada)
@@ -213,13 +211,14 @@ const radio = (name, value, checked, label, inner, cls = 'chip') =>
   `<label class="${cls}"${cls.includes('swatch') ? ` style="--c:${COLORS[value]}"` : ''}><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}${label ? ` aria-label="${label}"` : ''}>${inner}</label>`;
 
 for (const [id, d] of Object.entries(DISENOS))
-  $(d.grupo === 'drop' ? 'drop' : 'coleccion').insertAdjacentHTML('beforeend',
+  $('drop').insertAdjacentHTML('beforeend',
     radio('diseno', id, id === sel.diseno, '', `<img src="${d.thumb || d.src}" alt="" loading="lazy"><span>${d.name}</span>`, 'design'));
 $('cortes').innerHTML = Object.keys(CUTS).map(c => radio('corte', c, c === sel.cut, '', `<span>${c}</span>`)).join('');
 $('tallas').innerHTML = TALLAS.map(t => radio('talla', t, false, '', `<span>${t}</span>`)).join('');
 function renderColors() {
   const allowed = DISENOS[sel.diseno].colores;
   if (!allowed.includes(sel.color)) sel.color = allowed[0];
+  $('colors').closest('fieldset').hidden = allowed.length < 2;   // un solo color: no hay nada que elegir
   $('colors').innerHTML = allowed.map(c => radio('color', c, c === sel.color, c, '<span></span>', 'chip swatch')).join('');
 }
 renderColors();
@@ -230,12 +229,12 @@ function refreshSpec(p) {
   if (p === undefined) return;
   if (!p) { $('spec').textContent = 'No se pudo cargar el diseño. Revisa tu conexión y vuelve a elegirlo.'; return; }
   const cm = (m) => Math.round(m * 100);
-  $('spec').textContent = `Estampa en la ${lado}: ${cm(p.w)} × ${cm(p.h)} cm, a ${d.top} cm del cuello.`;
+  $('spec').textContent = `Estampa en la ${lado}: ${cm(p.w)} × ${cm(p.h)} cm, a ${cm(p.top)} cm del cuello.`;
   canvas.setAttribute('aria-label', `Camiseta ${visor.state.cut} ${visor.state.color.toLowerCase().replace(/o$/, 'a')} con el diseño ${d.name} en la ${lado}`);
 }
 // Aplica lo elegido. El aviso de carga lo pone el visor (carga.js), solo si falta descargar algo y tarda
 async function aplicar(primera) {
-  $('corte-hint').textContent = `${CUTS[sel.cut].hint} Algodón 310 GSM.`;
+  $('corte-hint').textContent = `${CUTS[sel.cut].hint} Algodón 310 GSM, en negro.`;
   let p;
   const { diseno, cut, color } = sel;
   try { p = await (primera ? visor.start : visor.set)({ diseno, cut, color }); } catch {

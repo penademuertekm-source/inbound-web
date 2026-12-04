@@ -30,7 +30,7 @@ antes de pedirlo. No edita el diseño: la estampa sale con su tamaño y su posic
 HTTP (ver abajo): con doble clic (`file://`) el navegador bloquea los módulos locales de three.js.
 
 - **Cortes:** Boxy fit, Oversize y Crop top, cada uno con su propio modelo 3D, y los colores de cada diseño.
-- **Diseños:** Drop 001 (Destello, Siluetas, Calor) y la colección DTF del cliente (`prototipo-3d/disenos/`, con miniaturas).
+- **Diseños:** Drop 001 (Destello, Siluetas, Calor) . La colección DTF del cliente está guardada fuera del sitio hasta que esté en catálogo (04-12).
   Cada uno tiene una ficha de estampa en `DISENOS`: pieza, ancho en cm y distancia al cuello (provisionales hasta tener las
   medidas reales del cliente). Si en un corte no cabe entre el cuello y el bajo, se reduce.
 - **Estampa por UV:** el diseño se pinta sobre el patrón (las UV de CLO) en una textura de cada pieza, así que cae con la

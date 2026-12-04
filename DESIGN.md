@@ -92,6 +92,7 @@ Escala modular 1.333 (expresiva), base 16px:
 | Parallax | 2 capas en el hero: el arte baja más lento que el scroll, el texto sube un poco | Hero |
 | Tinta en la nav | Al pasar el ratón (o con foco), una franja blanca cruza el enlace e invierte el texto (`mix-blend-mode: difference`); sale hacia la derecha. .22s / .18s | Nav del header, ≥768px |
 | Header | Se oculta al bajar y vuelve al subir; nunca con el menú abierto o con foco dentro | Global |
+| Pasada de carga | Franja al pie de la vista 3D: una hoja de racleta (raya vertical) avanza con el % real descargado y deja tinta detrás; si no se sabe el tamaño, repite pasadas de 1,3 s. Texto en mono: «Cargando el corte Boxy fit · 42 %». La prenda anterior queda atenuada (.45) hasta que llega la nueva. Sale solo si tarda más de 150 ms y, a la vista, dura al menos 400 ms (`prototipo-3d/carga.js`) | Estudio 3D y estudio abierto de la portada |
 
 Reglas:
 - **Parallax**: ligado al scroll (`animation-timeline`), dentro de `@supports`.

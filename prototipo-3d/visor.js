@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { crearCarga } from './carga.js';
 
 const DIR = new URL('./', import.meta.url);   // las rutas de los datos son relativas a prototipo-3d/, se cargue desde donde se cargue
 const at = (p) => new URL(p, DIR).href;
@@ -66,6 +67,8 @@ export function crearVisor(canvas, { embebido = false } = {}) {
   }
 
   const shirt = new THREE.Group(); scene.add(shirt);
+  const carga = crearCarga(stage);
+  const cortesListos = new Set(), artesListos = new Set(), avance = {};   // avance: fracción descargada de cada corte (null si no se sabe)
   const fabric = new THREE.MeshPhysicalMaterial({ color: COLORS.Negro, roughness: 0.9, sheen: 1, sheenRoughness: 0.8, sheenColor: new THREE.Color(0x262626) });
   // Interior de la prenda (cara de atrás de cada pieza): mismo tejido en sombra. Con un solo material de doble cara,
   // three.js iluminaba el interior como el exterior y, al mirar dentro de una manga o del cuello, parecía un hueco claro.
@@ -180,7 +183,7 @@ export function crearVisor(canvas, { embebido = false } = {}) {
       }
       ctx.putImageData(d, 0, 0);
       return c;
-    }, (e) => { delete artCache[id]; throw e; });
+    }).then((x) => { artesListos.add(id); return x; }, (e) => { delete artCache[id]; throw e; });
   }
 
   let panels = [];
@@ -220,24 +223,35 @@ export function crearVisor(canvas, { embebido = false } = {}) {
         o.material = isPanel ? PANEL[o.name].material : fabric;
         o.add(new THREE.Mesh(o.geometry, fabricInner));   // interior en sombra, sin estampa
       }
+      cortesListos.add(cut);
       res(g.scene);
-    }, undefined, rej)).catch((e) => { delete cutCache[cut]; throw e; });   // un fallo de red no queda guardado
+    }, (e) => {
+      // con compresión (Firebase sirve el GLB en brotli) lo recibido puede pasar del tamaño anunciado: se topa en 1
+      avance[cut] = e.lengthComputable && e.total ? Math.min(1, e.loaded / e.total) : null;
+      if (cut === state.cut) carga.progreso(avance[cut]);
+    }, rej)).catch((e) => { delete cutCache[cut]; throw e; });   // un fallo de red no queda guardado
   }
 
   // Cambia diseño, corte y/o color. Devuelve el tamaño impreso { w, h } en metros, null si falló la imagen,
   // o undefined si otra llamada la adelantó. Rechaza si no se pudo cargar el modelo.
   let req = 0;
-  async function set(next = {}) {
+  async function set(next = {}, primera = false) {
     const r = ++req;
     const nuevoDiseno = next.diseno && next.diseno !== state.diseno;
     Object.assign(state, next);
     const d = DISENOS[state.diseno];
     if (!d.colores.includes(state.color)) state.color = d.colores[0];
     if (nuevoDiseno) goView(d.pieza === 'Frente' ? 'front' : 'back');
+    // aviso de carga: solo si falta descargar algo, y a la vista solo si tarda más de 150 ms
+    const faltaCorte = !cortesListos.has(state.cut);
+    if (faltaCorte || !artesListos.has(state.diseno))
+      carga.esperar(primera ? 'Cargando la camiseta en 3D' : faltaCorte ? `Cargando el corte ${state.cut}` : `Cargando el diseño ${d.name}`,
+        { tras: primera ? 0 : 150, p: faltaCorte ? avance[state.cut] ?? null : null, atenuar: shirt.children.length > 0 });
     let model, image;
     try { [model, image] = await Promise.all([loadCut(state.cut), art(state.diseno).catch(() => null)]); }
-    catch (e) { if (r !== req) return undefined; throw e; }   // el fallo de un pedido ya adelantado no le toca a nadie
+    catch (e) { if (r !== req) return undefined; carga.fin(true); throw e; }   // el fallo de un pedido ya adelantado no le toca a nadie
     if (r !== req) return undefined;
+    carga.fin();
     fabric.color.set(COLORS[state.color]); tintInner();
     if (shirt.children[0] !== model) {
       shirt.clear(); shirt.add(model);
@@ -252,7 +266,7 @@ export function crearVisor(canvas, { embebido = false } = {}) {
     Object.assign(state, next);
     state.view = DISENOS[state.diseno].pieza === 'Frente' ? 'front' : 'back';
     camera.position.setFromSpherical(viewSph(state.view)).add(TARGET);
-    return set();
+    return set({}, true);
   }
   const spin = (on) => { controls.autoRotate = on; controls.autoRotateSpeed = 4; };
 

@@ -121,7 +121,7 @@ legend{padding:0;margin-bottom:10px}
       <button class="btn" type="button" id="spin" aria-pressed="false">Girar</button>
     </div>
     <p class="stage-hint">Arrastra para girarla. Pellizca o usa la rueda para acercarte.</p>
-    <div class="loading" id="loading"><p>Cargando la camiseta 3D…</p></div>
+    <div class="loading" id="loading" hidden></div>
   </section>
 
   <aside class="panel" aria-label="Diseño, corte y pedido">
@@ -189,6 +189,7 @@ sel.cut = CUTS[q.get('corte')] ? q.get('corte') : DISENOS[sel.diseno].corte || '
 const canvas = $('c'), loading = $('loading');
 let visor;
 try { visor = crearVisor(canvas); } catch (err) {
+  loading.hidden = false;
   loading.innerHTML = '<p>Tu navegador no tiene WebGL activado, así que no puede mostrar la camiseta en 3D. Prueba con Chrome, Edge o Safari actualizados.</p>';
   throw err;
 }
@@ -219,19 +220,16 @@ function refreshSpec(p) {
   $('spec').textContent = `Estampa en la ${lado}: ${cm(p.w)} × ${cm(p.h)} cm, a ${d.top} cm del cuello.`;
   canvas.setAttribute('aria-label', `Camiseta ${visor.state.cut} ${visor.state.color.toLowerCase().replace(/o$/, 'a')} con el diseño ${d.name} en la ${lado}`);
 }
-// Aplica lo elegido. El aviso de carga sale solo si tarda (un corte o diseño que aún no se descargó)
+// Aplica lo elegido. El aviso de carga lo pone el visor (carga.js), solo si falta descargar algo y tarda
 async function aplicar(primera) {
   $('corte-hint').textContent = `${CUTS[sel.cut].hint} Algodón 310 GSM.`;
-  const aviso = setTimeout(() => { loading.hidden = false; loading.innerHTML = '<p>Cargando la camiseta…</p>'; }, primera ? 0 : 150);
   let p;
   const { diseno, cut, color } = sel;
   try { p = await (primera ? visor.start : visor.set)({ diseno, cut, color }); } catch {
-    clearTimeout(aviso);
     loading.hidden = false;
     loading.innerHTML = '<p>No se pudo cargar el modelo 3D. Revisa tu conexión y vuelve a elegir el corte.</p>';
     return;
   }
-  clearTimeout(aviso);
   if (p === undefined) return;   // ya se eligió otra cosa mientras esto cargaba
   loading.hidden = true;
   refreshSpec(p);

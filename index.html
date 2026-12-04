@@ -399,7 +399,8 @@ a{color:inherit}
 .estudio-panel .fit{margin-top:10px}
 #estudio-spec{min-height:1.55em} /* la medida de la estampa llega con el 3D: sin salto */
 .estudio-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
-@media (min-width:860px){
+/* dos columnas solo desde 1024: entre 860 y 1023 la prenda quedaba en ~365 px de ancho, más angosta que el panel */
+@media (min-width:1024px){
   .estudio{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto 1fr;column-gap:var(--s6);align-items:start}
   .estudio-stage{grid-row:1 / span 2;margin:0;height:min(calc(100svh - 120px),820px);min-height:520px}
 }

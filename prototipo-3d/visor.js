@@ -14,11 +14,12 @@ const at = (p) => new URL(p, DIR).href;
 // ---------- Datos ----------
 export const COLORS = { Negro: '#080808', Blanco: '#FFFFFF', Gris: '#858585', Beige: '#D6D0C5' };
 // Cada corte es un modelo propio. Boxy fit es «Male oversized tshirt» de fashion3designn (CGTrader); Oversize y Crop top
-// salen de él alargando o acortando el cuerpo, con las UV del patrón ajustadas (herramientas/preparar_camisetas_cgtrader.py)
+// salen de él alargando o acortando el cuerpo, con las UV del patrón ajustadas (herramientas/preparar_camisetas_cgtrader.py).
+// bytes: tamaño del archivo sin comprimir, para el % del aviso de carga (al cambiar un GLB, actualizarlo)
 export const CUTS = {
-  'Boxy fit': { file: 'camiseta-boxy.glb',     hint: 'Ancha y corta, de caída recta y cuadrada.' },
-  'Oversize': { file: 'camiseta-oversize.glb', hint: 'Holgada y larga, con el hombro caído.' },
-  'Crop top': { file: 'camiseta-croptop.glb',  hint: 'Corta por encima de la cintura, con el ancho del boxy.' },
+  'Boxy fit': { file: 'camiseta-boxy.glb',     bytes: 1757448, hint: 'Ancha y corta, de caída recta y cuadrada.' },
+  'Oversize': { file: 'camiseta-oversize.glb', bytes: 1757244, hint: 'Holgada y larga, con el hombro caído.' },
+  'Crop top': { file: 'camiseta-croptop.glb',  bytes: 1757504, hint: 'Corta por encima de la cintura, con el ancho del boxy.' },
 };
 // Ficha de estampa: ancho real (cm), pieza, distancia del borde de arriba a la costura del cuello en el centro (cm) y
 // desplazamiento lateral (cm, + hacia la derecha de quien mira). Medidas provisionales, tomadas de los mockups y las fotos
@@ -226,8 +227,9 @@ export function crearVisor(canvas, { embebido = false } = {}) {
       cortesListos.add(cut);
       res(g.scene);
     }, (e) => {
-      // con compresión (Firebase sirve el GLB en brotli) lo recibido puede pasar del tamaño anunciado: se topa en 1
-      avance[cut] = e.lengthComputable && e.total ? Math.min(1, e.loaded / e.total) : null;
+      // Firebase sirve el GLB comprimido: el tamaño anunciado es el comprimido y lo recibido se cuenta ya descomprimido
+      // (llegaba a 100 % con un cuarto por bajar). Se divide por el tamaño real del archivo
+      avance[cut] = Math.min(1, e.loaded / CUTS[cut].bytes);
       if (cut === state.cut) carga.progreso(avance[cut]);
     }, rej)).catch((e) => { delete cutCache[cut]; throw e; });   // un fallo de red no queda guardado
   }

@@ -72,7 +72,7 @@ a{color:inherit}
 .section-head{display:grid;gap:var(--s3);margin-bottom:var(--s8);max-width:1100px}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;border:1.5px solid currentColor;font:inherit;font-stretch:72%;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;background:transparent;color:inherit;transition:opacity .2s cubic-bezier(.23,1,.32,1),background-color .2s cubic-bezier(.23,1,.32,1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;border:1.5px solid currentColor;font:inherit;font-stretch:72%;font-weight:700;font-size:16px;text-decoration:none;cursor:var(--c-toca,pointer);background:transparent;color:inherit;transition:opacity .2s cubic-bezier(.23,1,.32,1),background-color .2s cubic-bezier(.23,1,.32,1)}
 /* Guía: botones negros con texto blanco; sobre fondo negro se usa la versión invertida */
 .btn-solid{background:var(--white);color:var(--ink);border-color:var(--white)}
 .light .btn-solid{background:var(--ink);color:var(--white);border-color:var(--ink)}
@@ -116,7 +116,7 @@ a{color:inherit}
 .nav :is(.vis,.dato-m,.nav-pie,.br-m){display:none}
 .nav .txt{display:contents}
 /* Barra «ficha técnica»: carrito y menú son texto en Martian Mono, como el resto de la barra (sin píldoras) */
-.barra-txt{min-height:44px;padding:0;border:0;background:none;color:var(--white);cursor:pointer;
+.barra-txt{min-height:44px;padding:0;border:0;background:none;color:var(--white);cursor:var(--c-toca,pointer);
   text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:text-decoration-color .2s}
 .barra-txt.sella{animation:parpadeo .5s steps(2) 2}   /* la cifra del carrito parpadea dos veces al sumar */
 @keyframes parpadeo{50%{opacity:0}}
@@ -257,7 +257,7 @@ a{color:inherit}
 .field legend,.field>label:first-child{padding:0;margin-bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative}
-.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:var(--c-toca,pointer)}
 .chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);font-stretch:72%;font-weight:600}
 .chip input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--white)}
 .chip input:focus-visible+span{outline:2px solid var(--ink);outline-offset:3px}
@@ -453,7 +453,7 @@ a{color:inherit}
 @keyframes peso{from{translate:0 -20px;opacity:0}to{translate:0 0;opacity:1}}
 
 /* Ficha rápida del Drop (Fase 3b) */
-.quick{position:relative;display:block;width:100%;padding:0;border:0;background:none;color:inherit;cursor:zoom-in}
+.quick{position:relative;display:block;width:100%;padding:0;border:0;background:none;color:inherit;cursor:var(--c-foto,zoom-in)}
 .quick-view{width:min(1040px,calc(100% - 2 * var(--gutter)));max-height:calc(100svh - 2 * var(--gutter));padding:0;border:0;background:var(--ink);color:var(--white);overflow:auto}
 .quick-view::backdrop{background:rgba(8,8,8,.78)}
 .quick-body{display:grid;gap:var(--s4);padding:var(--s4)}
@@ -469,11 +469,11 @@ a{color:inherit}
 /* fotos: dos líneas bajo la foto (no la tapan); se toca una línea o la mitad izquierda/derecha de la foto */
 .quick-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .quick-tabs[hidden]{display:none}
-.quick-tabs button{display:flex;align-items:center;height:28px;padding:0;border:0;background:none;cursor:pointer}
+.quick-tabs button{display:flex;align-items:center;height:28px;padding:0;border:0;background:none;cursor:var(--c-toca,pointer)}
 .quick-tabs button::before{content:"";flex:1;height:2px;background:rgba(255,255,255,.3);transition:background-color .2s cubic-bezier(.23,1,.32,1)}
 .quick-tabs button[aria-pressed="true"]::before{background:var(--white)}
 .quick-tabs button:focus-visible{outline:2px solid var(--white);outline-offset:2px}
-.quick-media:has(.quick-tabs:not([hidden])) .quick-track{cursor:pointer}
+.quick-media:has(.quick-tabs:not([hidden])) .quick-track{cursor:var(--c-toca,pointer)}
 .quick-info{display:grid;gap:var(--s2);align-content:center}
 .quick-info p{margin:0;max-width:40ch}
 .quick-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s1)}
@@ -520,11 +520,29 @@ a{color:inherit}
   .estudio-stage{grid-row:1 / span 2;margin:0;height:min(calc(100svh - 120px),820px);min-height:520px}
 }
 
+/* cursor de escritorio: la marca de registro. Solo con ratón; en celular y tableta no cambia nada.
+   Las reglas del sitio usan var(--c-toca) y var(--c-foto); al apretar, las dos pasan a la marca sellada */
+@media (hover:hover) and (pointer:fine){
+  :root{--c-toca:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Cg stroke='%23fff' stroke-width='4.0' stroke-linecap='square'%3E%3Cpath d='M16 2v28M2 16h28'/%3E%3Ccircle cx='16' cy='16' r='7'/%3E%3C/g%3E%3Cg stroke='%23080808' stroke-width='1.5' stroke-linecap='square'%3E%3Cpath d='M16 2v28M2 16h28'/%3E%3Ccircle cx='16' cy='16' r='7'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23080808' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E") 16 16, pointer;--c-foto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Cg stroke='%23fff' stroke-width='4.0' stroke-linecap='square'%3E%3Cpath d='M16 1v30M1 16h30'/%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3C/g%3E%3Cg stroke='%23080808' stroke-width='1.5' stroke-linecap='square'%3E%3Cpath d='M16 1v30M1 16h30'/%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23080808' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E") 16 16, zoom-in;--c-clic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Cg stroke='%23fff' stroke-width='4.0' stroke-linecap='square'%3E%3Cpath d='M16 2v28M2 16h28'/%3E%3C/g%3E%3Cg stroke='%23080808' stroke-width='1.5' stroke-linecap='square'%3E%3Cpath d='M16 2v28M2 16h28'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23080808' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 16 16, pointer;
+    cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Cg stroke='%23fff' stroke-width='4.0' stroke-linecap='square'%3E%3Cpath d='M16 2v28M2 16h28'/%3E%3Ccircle cx='16' cy='16' r='7'/%3E%3C/g%3E%3Cg stroke='%23080808' stroke-width='1.5' stroke-linecap='square'%3E%3Cpath d='M16 2v28M2 16h28'/%3E%3Ccircle cx='16' cy='16' r='7'/%3E%3C/g%3E%3C/svg%3E") 16 16, crosshair}
+  :active{--c-toca:var(--c-clic);--c-foto:var(--c-clic)}
+  :where(a[href], button:not(:disabled), select, summary, label:has(input[type=checkbox])){cursor:var(--c-toca)}
+  /* donde se escribe, la racleta: el filo marca dónde va el texto */
+  :where(input:not([type=radio],[type=checkbox]), textarea){cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Crect x='10.5' y='2.5' width='11' height='9' rx='1.5' fill='%23080808' stroke='%23fff' stroke-width='2'/%3E%3Crect x='14' y='11.5' width='4' height='18' fill='%23080808' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 16 20, text}
+  :where(:disabled){cursor:not-allowed}
+}
+/* la segunda capa del círculo: va debajo del cursor del sistema y se corre al mover el ratón (la mueve el script del final) */
+.tinta{position:fixed;left:0;top:0;z-index:999;pointer-events:none;mix-blend-mode:difference;opacity:0;transition:opacity .12s}
+.tinta.ve{opacity:1}
+.tinta i{display:block;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border:2px solid #fff;border-radius:50%;opacity:.9;translate:var(--dx,0px) var(--dy,0px);transition:scale .16s cubic-bezier(.23,1,.32,1)}
+.tinta.foto i{scale:1.43}   /* sobre una foto se abre con el círculo del cursor (de 7 a 10 px de radio) */
+
 /* menos movimiento: se quita el desplazamiento; los cambios de color y opacidad se mantienen */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .site-header,.nav a::after,.barra-txt{transition:none!important}
   .barra-txt{animation:none!important}
+  .tinta{transition:none}
 }
 </style>
 </head>
@@ -1106,6 +1124,49 @@ a{color:inherit}
   });
   new ResizeObserver(medir).observe(mesa);
   medir(); pintar();
+})();
+</script>
+<script>
+/* tinta que se corre: al mover el ratón la segunda capa del círculo se queda atrás (hasta 14 px), como una pasada corrida,
+   y vuelve a calzar al frenar. Sobre lo que se toca calza al instante */
+(() => {
+  // shortcut: si se conecta un ratón con la página ya abierta, la capa aparece al recargar
+  if (!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)");
+  const TOCA = "a[href], button:not(:disabled), select, summary, label:has(input[type=checkbox]), .chip";
+  // sin capa: donde se escribe (racleta), al girar la prenda (mano) y dentro de un diálogo abierto, que queda encima de la capa
+  const FUERA = "input:not([type=radio],[type=checkbox]), textarea, .estudio-stage canvas, dialog[open]";
+  const MAX = 14, SIGUE = .2;   // tope del corrimiento en px; cuánto alcanza al ratón por cuadro a 60 Hz
+  const capa = document.createElement("div"), tinta = document.createElement("i");
+  capa.className = "tinta"; capa.setAttribute("aria-hidden", "true"); capa.append(tinta); document.body.append(capa);
+  let px = 0, py = 0, cx = 0, cy = 0, sobre = false, cuadro = 0, vuelta = 0, antes = 0, ultimo = null;
+  const correr = (dx, dy) => { tinta.style.setProperty("--dx", dx + "px"); tinta.style.setProperty("--dy", dy + "px"); };
+  const perseguir = t => {
+    vuelta = 0;
+    const dt = antes ? Math.min(t - antes, 50) : 16.7; antes = t;   // el mismo alcance por tiempo a 60 o a 120 Hz
+    const k = sobre || quieto.matches ? 1 : 1 - (1 - SIGUE) ** (dt / 16.7);
+    cx += (px - cx) * k; cy += (py - cy) * k;
+    let dx = cx - px, dy = cy - py; const d = Math.hypot(dx, dy);
+    if (d > MAX) { dx *= MAX / d; dy *= MAX / d; cx = px + dx; cy = py + dy; }
+    correr(dx, dy);
+    if (d > .3) vuelta = requestAnimationFrame(perseguir); else { correr(0, 0); antes = 0; }
+  };
+  const pintar = () => {
+    cuadro = 0;
+    const t = ultimo.target, el = t.closest ? t : t.parentElement;
+    capa.classList.toggle("ve", !!el && !el.closest(FUERA));
+    capa.classList.toggle("foto", !!el?.closest(".quick"));
+    capa.style.translate = `${px}px ${py}px`;
+    sobre = !!el?.closest(`${TOCA}, .quick`);
+    if (!vuelta) vuelta = requestAnimationFrame(perseguir);
+  };
+  addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    if (!ultimo) { cx = e.clientX; cy = e.clientY; }
+    ultimo = e; px = e.clientX; py = e.clientY;
+    if (!cuadro) cuadro = requestAnimationFrame(pintar);
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => capa.classList.remove("ve"));
 })();
 </script>
 <script src="carrito.js" defer></script>

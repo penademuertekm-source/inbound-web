@@ -6,6 +6,7 @@
   const INSTAGRAM = 'https://ig.me/m/inbound.st';
   const TALLAS = ['S', 'M', 'L', 'XL'];   // provisional hasta que el cliente confirme las tallas
   const KEY = 'inbound-carrito';
+  const KEY_DATOS = 'inbound-datos';   // nombre y ciudad, solo si la persona marca «Recordar»
   const MAX = 50;
 
   // el almacenamiento es de cada visitante y lo puede editar: se descarta lo que no tenga forma de línea de pedido
@@ -19,11 +20,18 @@
   const same = (a, b) => a.diseno === b.diseno && a.corte === b.corte && a.color === b.color && a.talla === b.talla;
   const total = () => items.reduce((n, i) => n + i.cantidad, 0);
 
-  function message() {
-    const lines = items.map(i => `• ${i.cantidad} × ${i.nombre} · ${i.corte} · ${i.color} · Talla ${i.talla}`);
-    return ['INBOUND – Pedido', ...lines, `Total: ${total()} ${total() === 1 ? 'unidad' : 'unidades'}`].join('\n');
+  // mensaje ya escrito para el DM: saludo, cada prenda con corte, color y talla, y los datos para cotizar el envío.
+  // Nombre y ciudad son opcionales; solo salen del navegador en el mensaje que la persona decide enviar
+  function message({ nombre, ciudad } = datos()) {
+    const n = total();
+    const lines = items.map(i => `- ${i.cantidad} ${i.nombre}, ${i.corte.toLowerCase()}, ${i.color.toLowerCase()}, talla ${i.talla}`);
+    const quien = nombre && ciudad ? `Me llamo ${nombre} y estoy en ${ciudad}.` : nombre ? `Me llamo ${nombre}.` : ciudad ? `Estoy en ${ciudad}.` : '';
+    return ['¡Hola, INBOUND! Quiero hacer este pedido:', '', ...lines, '', `Total: ${n} ${n === 1 ? 'prenda' : 'prendas'}`,
+      ...(quien ? [quien] : []), '¿Me confirman precio, envío y forma de pago?'].join('\n');
   }
-  console.assert((() => { const s = items; items = [{ nombre: 'A', corte: 'Boxy fit', color: 'Negro', talla: 'M', cantidad: 2 }]; const m = message(); items = s; return m.endsWith('Total: 2 unidades'); })(), 'carrito: mensaje');
+  console.assert((() => { const s = items; items = [{ nombre: 'A', corte: 'Boxy fit', color: 'Negro', talla: 'M', cantidad: 2 }];
+    const m = message({ nombre: 'Ana', ciudad: '' }), v = message({}); items = s;
+    return m.includes('- 2 A, boxy fit, negro, talla M\n\nTotal: 2 prendas\nMe llamo Ana.\n¿Me') && !v.includes('Me llamo') && !v.includes('Estoy en'); })(), 'carrito: mensaje');
 
   // ---------- Estilos (los dos sitios comparten tokens: --ink, --white, --gray-text, --font) ----------
   const css = `
@@ -38,7 +46,12 @@
   .cart-name{font-weight:700}
   .cart-meta{font-size:14px;color:var(--gray-text,#6E6E6E)}
   .cart-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-  .cart select,.cart-qty output{min-height:44px;border:1.5px solid var(--ink,#080808);border-radius:999px;padding:0 14px;font:inherit;background:var(--white,#fff);color:inherit}
+  .cart-datos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .cart-datos label{display:grid;gap:4px;font-size:14px;color:var(--gray-text,#6E6E6E)}
+  .cart-datos input{min-width:0}
+  .cart-datos .cart-recordar{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+  .cart-recordar input{width:20px;height:20px;margin:0;accent-color:var(--ink,#080808)}
+  .cart select,.cart input[type=text],.cart-qty output{min-height:44px;border:1.5px solid var(--ink,#080808);border-radius:999px;padding:0 14px;font:inherit;background:var(--white,#fff);color:inherit}
   .cart-qty{display:inline-flex;align-items:center;gap:4px}
   .cart-qty output{display:inline-flex;align-items:center;justify-content:center;min-width:52px;font-weight:700}
   .cart-b{min-height:44px;min-width:44px;padding:0 16px;border:1.5px solid var(--ink,#080808);border-radius:999px;background:var(--white,#fff);color:var(--ink,#080808);font:inherit;font-stretch:72%;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -65,12 +78,19 @@
     <ul class="cart-list" id="cart-list"></ul>
     <div class="cart-foot">
       <p class="cart-total" id="cart-total" aria-live="polite"></p>
-      <p id="cart-note">El precio y la entrega te los confirmamos por chat.</p>
+      <div class="cart-datos">
+        <label>Tu nombre (opcional)<input type="text" id="cart-nombre" autocomplete="given-name" maxlength="40"></label>
+        <label>Ciudad (opcional)<input type="text" id="cart-ciudad" autocomplete="address-level2" maxlength="40"></label>
+        <label class="cart-recordar"><input type="checkbox" id="cart-recordar">Recordar mi nombre y ciudad en este navegador</label>
+      </div>
+      <p id="cart-note">El pedido va escrito en el mensaje. El precio y el envío te los confirmamos por chat.</p>
       ${WHATSAPP ? '<a class="cart-b solid" id="cart-wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>' : ''}
       <button class="cart-b${WHATSAPP ? '' : ' solid'}" type="button" id="cart-ig">Enviar por Instagram</button>
       <p id="cart-status" role="status"></p>
     </div></div>`;
   const $ = (id) => dlg.querySelector('#' + id);
+  const limpio = (id) => $(id).value.replace(/\s+/g, ' ').trim();
+  const datos = () => ({ nombre: limpio('cart-nombre'), ciudad: limpio('cart-ciudad') });
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function render() {
@@ -93,17 +113,31 @@
       </div></li>`).join('') : '<li class="cart-empty">Aún no has añadido nada.</li>';
     const n = total(), missing = items.some(i => !i.talla);
     $('cart-total').textContent = n ? `${n} ${n === 1 ? 'prenda' : 'prendas'}` : '';
-    $('cart-note').textContent = missing ? 'Elige la talla de cada prenda para enviar el pedido.' : 'El precio y la entrega te los confirmamos por chat.';
-    const off = !n || missing;
-    $('cart-ig').disabled = off;
-    const wa = $('cart-wa');
-    if (wa) {
-      if (off) { wa.removeAttribute('href'); wa.setAttribute('aria-disabled', 'true'); }
-      else { wa.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message())}`; wa.removeAttribute('aria-disabled'); }
-    }
+    $('cart-note').textContent = missing ? 'Elige la talla de cada prenda para enviar el pedido.' : 'El pedido va escrito en el mensaje. El precio y el envío te los confirmamos por chat.';
+    $('cart-ig').disabled = !n || missing;
+    syncWa();
     document.querySelectorAll('[data-cart-count]').forEach(el => { el.textContent = n; });
     document.querySelectorAll('[data-cart-open]').forEach(el => el.setAttribute('aria-label', `Carrito, ${n} ${n === 1 ? 'prenda' : 'prendas'}`));
   }
+
+  // WhatsApp sí acepta el texto en el enlace (wa.me/?text=): se rehace con cada cambio del pedido o de los datos
+  function syncWa() {
+    const wa = $('cart-wa'); if (!wa) return;
+    if (!total() || items.some(i => !i.talla)) { wa.removeAttribute('href'); wa.setAttribute('aria-disabled', 'true'); }
+    else { wa.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message())}`; wa.removeAttribute('aria-disabled'); }
+  }
+  // «Recordar»: se guardan en este navegador solo con la casilla marcada; al desmarcarla se borran
+  const recordar = () => { try {
+    if ($('cart-recordar').checked) localStorage.setItem(KEY_DATOS, JSON.stringify(datos())); else localStorage.removeItem(KEY_DATOS);
+  } catch { /* almacenamiento bloqueado */ } };
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY_DATOS));
+    if (d && typeof d === 'object') {
+      ['nombre', 'ciudad'].forEach(k => { if (typeof d[k] === 'string') $('cart-' + k).value = d[k].slice(0, 40); });
+      $('cart-recordar').checked = true;
+    }
+  } catch { /* nada guardado o almacenamiento bloqueado */ }
+  dlg.addEventListener('input', (e) => { if (e.target.closest('.cart-datos')) { syncWa(); recordar(); } });
 
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg || e.target.closest('[data-close]')) { dlg.close(); return; }
@@ -130,7 +164,7 @@
     let copied = false;
     try { await navigator.clipboard.writeText(text); copied = true; } catch { /* sin permiso de portapapeles */ }
     window.open(INSTAGRAM, '_blank', 'noopener');
-    status.textContent = copied ? 'Pedido copiado. Pégalo en el chat de Instagram.' : 'No se pudo copiar el pedido. Cópialo de aquí y pégalo en el chat:\n' + text;
+    status.textContent = copied ? 'Mensaje copiado. En el chat de Instagram, mantén pulsado y pega.' : 'No se pudo copiar el pedido. Cópialo de aquí y pégalo en el chat:\n' + text;
     status.style.whiteSpace = 'pre-line';
   });
 

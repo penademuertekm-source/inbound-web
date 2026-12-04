@@ -111,22 +111,48 @@ a{color:inherit}
 @media (min-width:768px) and (hover:hover) and (pointer:fine){
   .nav a:hover::after{clip-path:inset(0)}
 }
-.header-cta{min-height:40px;padding:0 18px;font-size:15px}
 .menu-btn{display:none}
-.cart-btn{min-height:40px;padding:0 16px;font-size:15px;gap:6px}
-@media (max-width:479px){.header-cta{display:none}}
-/* «Estudio» repite «Pruébala en 3D»: solo se queda en el menú del celular, donde ese botón no cabe en la barra */
-@media (min-width:480px){.nav .nav-estudio{display:none}}
+/* Barra «ficha técnica»: carrito y menú son texto en Martian Mono, como el resto de la barra (sin píldoras) */
+.barra-txt{min-height:44px;padding:0;border:0;background:none;color:var(--white);cursor:pointer;
+  text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:text-decoration-color .2s}
+.barra-txt.sella{animation:parpadeo .5s steps(2) 2}   /* la cifra del carrito parpadea dos veces al sumar */
+@keyframes parpadeo{50%{opacity:0}}
+.barra-ficha .reloj,.barra-ficha .progreso,.barra-ficha .dato{display:none}
+@media (min-width:768px){
+  .barra-ficha{grid-template-columns:auto 1fr auto;column-gap:var(--s6);padding-block:4px;border-bottom-color:transparent}
+  .barra-ficha .logo svg{width:118px}
+  .barra-ficha .nav{justify-content:center;gap:var(--s4)}
+  .barra-ficha .nav a{gap:10px;font-family:var(--mono);font-stretch:75%;font-weight:500;font-size:12px;letter-spacing:.02em;text-transform:uppercase;color:rgba(255,255,255,.6);transition:color .2s}
+  .barra-ficha .nav a[aria-current],.barra-ficha .nav a:focus-visible{color:var(--white)}
+  /* sobre la foto del hero la barra es transparente: un halo negro mantiene legible el gris; sobre negro no se ve */
+  .barra-ficha :is(.nav a,.reloj,.barra-txt){text-shadow:0 0 3px rgba(8,8,8,.9),0 0 10px rgba(8,8,8,.9),0 0 22px rgba(8,8,8,.8)}
+  /* progreso: la línea del borde se llena de blanco con el scroll; cada sección tiene su marca de registro */
+  .barra-ficha .progreso{display:block;position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--line-light)}
+  .barra-ficha .barra{position:absolute;inset:0;background:var(--white);transform-origin:0 0;transform:scaleX(0)}
+  .barra-ficha .progreso i{position:absolute;bottom:0;left:var(--p,0);width:1px;height:7px;background:var(--white);transition:height .2s cubic-bezier(.23,1,.32,1),background-color .2s}
+  .barra-ficha .progreso i.mira{height:13px;background:var(--beige)}
+}
+/* el dato de cada sección y la hora solo caben desde 1024 px */
+@media (min-width:1024px){.barra-ficha .dato{display:inline;color:var(--gray)}.barra-ficha .reloj{display:block;margin:0;white-space:nowrap}}
+@supports (animation-timeline:scroll()){
+  @media (min-width:768px) and (prefers-reduced-motion:no-preference){.barra-ficha .barra{animation:progreso linear both;animation-timeline:scroll(root)}}
+}
+@keyframes progreso{to{transform:scaleX(1)}}
+@media (hover:hover) and (pointer:fine){
+  .barra-ficha .nav a:hover{color:var(--white)}
+  .barra-txt:hover{text-decoration-color:currentColor}
+}
 @media (max-width:767px){
   .logo svg{width:124px}
-  .menu-btn{display:inline-flex;min-height:40px;padding:0 16px;font-size:15px}
+  .menu-btn{display:inline-flex;align-items:center}
   /* Menú del celular: arranca bajo la barra y a la izquierda, con los enlaces apilados y juntos (como Our Legacy), no centrado en la pantalla */
   .nav{position:fixed;inset:0;z-index:-1;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:var(--s1);padding:calc(var(--cab) + var(--s4)) var(--gutter) var(--gutter);background:var(--ink);visibility:hidden;opacity:0;transition:opacity .2s}
-  .nav a{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(36px,11vw,56px);line-height:1.05;text-transform:uppercase;letter-spacing:-.02em}
+  .nav a{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:min(56px,calc((100vw - 2 * var(--gutter)) / 10.8));line-height:1.05;text-transform:uppercase;letter-spacing:-.02em}
+  /* «Mesa de corte», el enlace más largo, mide 10,6 em: el tamaño sale de ese ancho para que quepa en una línea */
   .site-header.open .nav{visibility:visible;opacity:1}
 }
-/* bajo 380 px logo, Carrito y Menú suman 354 px y no caben: se encogen huecos, logo y relleno, sin bajar la altura táctil */
-@media (max-width:379px){.site-header{gap:12px}.logo svg{width:104px}.cart-btn,.menu-btn{padding:0 12px}}
+/* bajo 380 px se encogen el hueco y el logo para que quepan Carrito (0) y Menú */
+@media (max-width:379px){.site-header{gap:12px}.logo svg{width:104px}}
 .skip{position:absolute;left:var(--gutter);top:-100px;z-index:20;background:var(--white);color:var(--ink);padding:12px 18px;border-radius:999px;font-weight:700}
 .skip:focus{top:8px}
 
@@ -223,8 +249,8 @@ a{color:inherit}
   .facts li{display:flex;gap:var(--s2);align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line-light)}
 }
 
-/* drop, fusionado con «Así se lleva» (03-12): fotos puestas a sangre, 4:5 y sin margen entre ellas (como Our Legacy o Cole Buxton).
-   Al pasar el mouse se ve la prenda sola: vistas del estudio 3D, con el mismo fondo y la misma escala en las cuatro */
+/* drop, fusionado con «Así se lleva» (03-12): fichas a sangre, 4:5 y sin margen entre ellas (como Our Legacy o Cole Buxton).
+   Primero la prenda sola (vistas del estudio 3D, mismo fondo y escala en las cuatro); al pasar el mouse, la foto puesta (03-12, invertido) */
 .drop-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--s2) var(--s4);max-width:none;margin-bottom:var(--s6)}
 .drop-head .lede{margin:var(--s3) 0 0}
 .drop-head .hero-link{font-size:17px}
@@ -233,8 +259,9 @@ a{color:inherit}
 .product p{margin:0}
 .product .quick{aspect-ratio:4/5;overflow:hidden;background:var(--tint)}
 .product .quick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.product .puesta{transition:opacity .2s cubic-bezier(.23,1,.32,1)}
-@media (hover:hover) and (pointer:fine){.product .quick:is(:hover,:focus-visible) .puesta{opacity:0}}
+.product .puesta{opacity:0;transition:opacity .2s cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.product .quick:is(:hover,:focus-visible):not(.sin-puesta) .puesta{opacity:1}}
+.product .sin-puesta .puesta{transition:none}   /* al abrir la ficha rápida vuela la prenda: la foto puesta se aparta sin fundido */
 .ficha{flex:1;display:flex;flex-direction:column;gap:6px;padding:4px 12px 0}
 .product-meta{display:flex;justify-content:space-between;gap:var(--s2);align-items:baseline;flex-wrap:wrap}
 .product .data{color:var(--gray)}
@@ -353,12 +380,11 @@ a{color:inherit}
 
 /* Entrada del header (.intro: primera carga de la sesión). Todo es clicable desde el primer instante */
 .intro .logo svg{animation:racleta-txt .6s cubic-bezier(.77,0,.175,1) both}
-.intro :is(.nav a,.header-cta,.cart-btn,.menu-btn){animation:asoma .4s cubic-bezier(.23,1,.32,1) .15s both}
+.intro :is(.nav a,.lado > *){animation:asoma .4s cubic-bezier(.23,1,.32,1) .15s both}
 .intro .nav a:nth-child(2){animation-delay:.2s}
 .intro .nav a:nth-child(3){animation-delay:.25s}
 .intro .nav a:nth-child(4){animation-delay:.3s}
 .intro .nav a:nth-child(5){animation-delay:.35s}
-.intro .header-cta{animation-delay:.4s}
 @keyframes asoma{from{opacity:0;translate:0 -6px}}
 /* 2D (Fase 2c) */
 
@@ -431,7 +457,8 @@ a{color:inherit}
 /* menos movimiento: se quita el desplazamiento; los cambios de color y opacidad se mantienen */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .site-header,.nav a::after{transition:none!important}
+  .site-header,.nav a::after,.barra-txt{transition:none!important}
+  .barra-txt{animation:none!important}
 }
 </style>
 </head>
@@ -444,18 +471,21 @@ a{color:inherit}
   <symbol id="logo-inbound" viewBox="0 0 207.3 24"><path fill="currentColor" transform="matrix(0.033708 0 0 0.033708 -2.49 23.60)" d="M74 0V-688H321V0ZM469 0V-688H684L1024 -401Q1030 -396 1041.0 -386.0Q1052 -376 1064.0 -365.0Q1076 -354 1086 -345H1096Q1096 -359 1096.0 -382.5Q1096 -406 1096 -428V-688H1328V0H1115L792 -271Q771 -288 747.5 -309.0Q724 -330 710 -343H701Q701 -329 701.0 -303.5Q701 -278 701 -252V0ZM1476 0V-688H2070Q2126.647887323944 -688.0 2173.323943661972 -666.5Q2220 -645 2247.5 -607.0Q2275 -569 2275 -519Q2275 -469 2258.0 -437.0Q2241 -405 2212.5421686746986 -386.5Q2184.0843373493976 -368.0 2150 -359V-355Q2189.1020408163267 -347.0 2221.0510204081634 -327.5Q2253 -308 2272.0 -273.0Q2291 -238 2291 -183Q2291 -128 2262.5 -87.0Q2234 -46 2185.0 -23.0Q2136 0 2076 0ZM1723 -160H1977Q2004.3617021276596 -160.0 2021.1808510638298 -176.0Q2038 -192 2038 -224Q2038 -239 2030.2799239098624 -251.5Q2022.5598478197248 -264.0 2008.5642376353526 -271.0Q1994.5686274509803 -278.0 1977 -278H1723ZM1723 -420H1961Q1980.380281690141 -420.0 1993.6901408450703 -427.5Q2007 -435 2014.5 -449.0Q2022 -463 2022 -484Q2022 -506 2004.235294117647 -521.5Q1986.4705882352941 -537.0 1961 -537H1723ZM2835.598382749326 12.0Q2695.4690026954177 12.0 2592.234501347709 -31.0Q2489 -74 2433.0 -153.5Q2377 -233 2377.0 -343.52697095435684Q2377 -455 2433.0 -535.0Q2489 -615 2592.234501347709 -657.5Q2695.4690026954177 -700.0 2835.598382749326 -700.0Q2978 -700 3080.5 -657.5Q3183 -615 3239.0 -535.0Q3295 -455 3295.0 -343.52697095435684Q3295 -233 3239.0 -153.5Q3183 -74 3080.5 -31.0Q2978 12 2835.598382749326 12.0ZM2836 -159Q2883 -159 2921.0 -171.5Q2959 -184 2986.0 -207.5Q3013 -231 3027.0 -263.08333333333337Q3041.0 -295.1666666666667 3041 -333V-357Q3041.0 -394.63013698630135 3027.0 -426.31506849315065Q3013 -458 2986.0 -481.0Q2959 -504 2921.0 -516.5Q2883 -529 2836 -529Q2789 -529 2751.0 -516.5Q2713 -504 2686.0 -481.0Q2659 -458 2645.0 -426.31506849315065Q2631.0 -394.63013698630135 2631 -357V-333Q2631.0 -295.1666666666667 2645.0 -263.08333333333337Q2659 -231 2686.0 -207.5Q2713 -184 2751.0 -171.5Q2789 -159 2836 -159ZM3834 12Q3692 12 3599.0 -27.5Q3506 -67 3460.0 -143.5Q3414 -220 3414 -331V-688H3661V-342Q3661 -256 3706.5 -208.0Q3752 -160 3834 -160Q3917 -160 3962.5 -208.0Q4008 -256 4008 -342V-688H4255V-331Q4255 -220 4209.0 -143.5Q4163 -67 4069.5 -27.5Q3976 12 3834 12ZM4403 0V-688H4618L4958 -401Q4964 -396 4975.0 -386.0Q4986 -376 4998.0 -365.0Q5010 -354 5020 -345H5030Q5030 -359 5030.0 -382.5Q5030 -406 5030 -428V-688H5262V0H5049L4726 -271Q4705 -288 4681.5 -309.0Q4658 -330 4644 -343H4635Q4635 -329 4635.0 -303.5Q4635 -278 4635 -252V0ZM5410 0V-688H5810Q5938 -688 6031.0 -648.0Q6124 -608 6174.0 -531.0Q6224 -454 6224 -344Q6224 -234 6174.0 -157.0Q6124 -80 6031.0 -40.0Q5938 0 5810 0ZM5657 -171H5795Q5836 -171 5868.0 -183.0Q5900 -195 5923.0 -216.5Q5946 -238 5958.0 -267.5Q5970 -297 5970 -333V-357Q5970 -393 5958.0 -422.0Q5946 -451 5923.0 -472.5Q5900 -494 5868.0 -505.5Q5836 -517 5795 -517H5657Z"/></symbol>
 </svg>
 
-<header class="site-header" id="site-header">
-  <nav class="nav label" id="site-nav" aria-label="Secciones">
-    <a href="#drop">Drop 001</a>
-    <a class="nav-estudio" href="#estudio">Estudio</a>
-    <a href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Instagram</a>
-  </nav>
+<!-- Barra «ficha técnica» (03-12, opción C de 4): una línea fina en Martian Mono, como la etiqueta de una prenda.
+     Cada sección con su dato, la hora de Bogotá y, en el borde, una línea que se llena con el scroll y marca dónde empieza cada sección -->
+<header class="site-header barra-ficha" id="site-header">
   <a class="logo" href="#top" aria-label="INBOUND, inicio"><svg viewBox="0 0 207.3 24" aria-hidden="true"><use href="#logo-inbound"/></svg></a>
+  <nav class="nav" id="site-nav" aria-label="Secciones">
+    <a href="#drop" data-sec="drop"><span>Drops</span><span class="dato" aria-hidden="true">4 diseños</span></a>
+    <a href="#estudio" data-sec="estudio"><span>Estudio 3D</span><span class="dato" aria-hidden="true">3 cortes</span></a>
+    <a href="#mesa-de-corte" data-sec="mesa-de-corte"><span>Mesa de corte</span><span class="dato" aria-hidden="true">en cm</span></a>
+  </nav>
   <div class="lado">
-    <a class="btn btn-solid header-cta" href="prototipo-3d/">Pruébala en 3D</a>
-    <button class="btn btn-ghost cart-btn" type="button" data-cart-open>Carrito <span data-cart-count>0</span></button>
-    <button class="btn btn-ghost menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menú</button>
+    <p class="reloj data"><span class="muted">Bogotá</span> <time id="reloj"></time></p>
+    <button class="cart-btn barra-txt data" type="button" data-cart-open>Carrito (<span data-cart-count>0</span>)</button>
+    <button class="menu-btn barra-txt data" type="button" aria-expanded="false" aria-controls="site-nav">Menú</button>
   </div>
+  <div class="progreso" aria-hidden="true"><span class="barra"></span><i data-sec="drop"></i><i data-sec="estudio"></i><i data-sec="mesa-de-corte"></i></div>
 </header>
 
 <main id="top">
@@ -597,7 +627,7 @@ a{color:inherit}
   <!-- Mesa de corte (03-12, sustituye a «Tu estilo, nuestra esencia»): los tres cortes a escala sobre una cuadrícula en cm.
        Provisional: medidas sacadas del modelo 3D (talla M) y escalado por talla inventado, hasta tener la tabla real del cliente;
        falta también la estatura y la talla de quien sale en cada foto (pie de foto: «Mide 1,62 m y lleva S») -->
-  <section class="section mesa-corte" aria-labelledby="mesa-title">
+  <section id="mesa-de-corte" class="section mesa-corte" aria-labelledby="mesa-title">
     <div class="corte-layout">
       <div class="section-head corte-head">
         <h2 id="mesa-title" class="display h2-m">Mesa de corte</h2>
@@ -724,6 +754,39 @@ a{color:inherit}
   }, { passive: true });
   header.addEventListener("focusin", () => header.classList.remove("hide"));
 
+  // Barra «ficha técnica»: hora de Bogotá, marcas de sección en la línea de progreso, sección en pantalla y aviso del carrito
+  {
+    const nav = document.getElementById("site-nav"), links = [...nav.querySelectorAll("a[data-sec]")], marcas = [...header.querySelectorAll(".progreso i")];
+    const hora = new Intl.DateTimeFormat("es-CO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Bogota" });
+    const reloj = document.getElementById("reloj");
+    const tic = () => { const d = new Date(); reloj.textContent = hora.format(d); reloj.dateTime = d.toISOString(); };
+    tic(); setInterval(tic, 15000);
+    // cada marca va donde empieza su sección, en proporción al scroll total (igual que la línea)
+    const situar = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      marcas.forEach(m => m.style.setProperty("--p", Math.min(100, (document.getElementById(m.dataset.sec).offsetTop - 63) / max * 100) + "%"));
+    };
+    new ResizeObserver(situar).observe(document.body);
+    links.forEach(l => {
+      const m = marcas.find(i => i.dataset.sec === l.dataset.sec);
+      ["pointerenter", "focus"].forEach(ev => l.addEventListener(ev, () => m.classList.add("mira")));
+      ["pointerleave", "blur"].forEach(ev => l.addEventListener(ev, () => m.classList.remove("mira")));
+    });
+    // la sección «en pantalla» es la que cruza una línea a media altura de la ventana
+    const visibles = new Set();
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => e.isIntersecting ? visibles.add(e.target.id) : visibles.delete(e.target.id));
+      const a = links.find(l => visibles.has(l.dataset.sec));
+      links.forEach(l => l === a ? l.setAttribute("aria-current", "location") : l.removeAttribute("aria-current"));
+    }, { rootMargin: "-50% 0px -49% 0px" });
+    links.forEach(l => io.observe(document.getElementById(l.dataset.sec)));
+    // la cifra del carrito parpadea al cambiar, no al cargar la página
+    const cart = header.querySelector(".cart-btn"), n = cart.querySelector("[data-cart-count]");
+    let listo = false; setTimeout(() => { listo = true; }, 600);
+    new MutationObserver(() => { if (!listo) return; cart.classList.remove("sella"); void cart.offsetWidth; cart.classList.add("sella"); })
+      .observe(n, { childList: true, characterData: true, subtree: true });
+  }
+
   // Tinta de la nav: sale hacia la derecha y, ya invisible, vuelve sin animar a la izquierda para la próxima entrada.
   // Si el cursor vuelve a mitad de la salida, :hover gana y la franja crece desde donde esté (sin saltos)
   header.querySelectorAll(".nav a").forEach(a => {
@@ -779,6 +842,7 @@ a{color:inherit}
     return t;
   };
   let qSource = null;
+  document.querySelectorAll(".quick").forEach(btn => btn.addEventListener("pointerleave", () => btn.classList.remove("sin-puesta")));
   document.querySelectorAll(".quick").forEach(btn => btn.addEventListener("click", () => {
     const card = btn.closest(".product"), img = btn.querySelector("img"), worn = btn.dataset.worn;
     document.querySelectorAll(".quick img").forEach(i => { i.style.viewTransitionName = ""; }); // por si un Esc forzado cerró sin transición
@@ -792,6 +856,7 @@ a{color:inherit}
     qWorn.hidden = qTabs.hidden = !worn;
     if (worn) { qWorn.src = worn; qWorn.alt = btn.dataset.wornAlt; }
     img.style.viewTransitionName = "quick-img";
+    btn.classList.add("sin-puesta");
     vt(() => { img.style.viewTransitionName = ""; quick.showModal(); qTrack.scrollTo({ left: 0, behavior: "instant" }); });
   }));
   const closeQuick = () => {

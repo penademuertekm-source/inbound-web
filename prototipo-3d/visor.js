@@ -110,6 +110,9 @@ export function crearVisor(canvas, { embebido = false } = {}) {
       sphere.setFromVector3(camera.position.clone().sub(TARGET)); sphere.radius = viewSph('front').radius; camera.position.setFromSpherical(sphere).add(TARGET);
       // solo gira alrededor: un dedo que baja la página no inclina la prenda antes de que el navegador tome el scroll
       controls.minPolarAngle = controls.maxPolarAngle = viewSph('front').phi;
+      // escritorio (manda el alto): el cuadro baja 3,5 cm para que la cota del ancho de la oversize XL quepa bajo el ruedo
+      // sin achicar la prenda; en el celular (manda el ancho) ya sobra alto abajo
+      if (0.45 >= halfW / camera.aspect) camera.setViewOffset(w, h, 0, h * 0.035 / (2 * 0.45 * 1.05), w, h); else camera.clearViewOffset();
     }
   }
   camera.position.set(0, -0.3, 1);

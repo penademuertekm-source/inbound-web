@@ -99,7 +99,6 @@ foco.shadow.camera.near = .5; foco.shadow.camera.far = 4;
 scene.add(foco, foco.target);
 scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });   // las sombras cambian los shaders ya compilados
 
-const CABE = -0.9;   // lo más bajo que se dibuja: bajo de la XL (−0,81 m), la cota del ancho 5 cm más abajo y su margen
 const giro = new THREE.Quaternion(), eje = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3();
 let theta = 0, modelo = null, inclinada = 0;
 // antes de su primer cuadro: sombra y la hoja de la racleta en sus materiales (si se pusiera después, recompilaría a mitad de la transición)
@@ -112,11 +111,6 @@ function antes() {
   inclinada = Math.abs(tmp.y) / dist;   // en el estudio completo se puede mirar desde arriba o abajo: ahí las cotas no miden bien
   base.position.copy(TARGET).addScaledVector(tmp.normalize(), -D_BASE);
   base.quaternion.copy(camera.quaternion); base.scale.set(k, k, 1);
-  // la talla XL con su cota del ancho debajo tiene que caber: si la vista no llega, la cámara se abre (igual para todas las tallas)
-  // (solo en la portada: en el estudio completo la distancia la elige quien mira, y abrir la cámara le pelearía el zoom)
-  // con la distancia del encuadre y no la actual: al «Acercar» la cámara no se abre para compensar
-  const z = EMBEBIDO ? Math.min(1, Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * visor.fit() / (TARGET.y - CABE)) : 1;
-  if (Math.abs(camera.zoom - z) > 1e-3) { camera.zoom = z; camera.updateProjectionMatrix(); }
   for (const [l, p] of direccionales) l.position.copy(p).applyQuaternion(giro);
   foco.position.copy(FOCO).applyQuaternion(giro).add(TARGET); foco.target.position.copy(TARGET);
   if (figura && fotoVista !== state.diseno + state.view) fotos();   // giraron la prenda o cambió el diseño

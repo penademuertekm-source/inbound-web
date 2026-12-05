@@ -337,10 +337,6 @@ a{color:inherit}
 .medidas div{display:grid;gap:6px}
 .medidas dd{margin:0;font-family:var(--display);font-stretch:125%;font-weight:850;font-size:clamp(20px,2vw,26px);line-height:1.05}
 .medidas div:last-child dd{font-family:inherit;font-stretch:normal;font-weight:400;font-size:15px;line-height:1.4}
-.corte-puesta{display:grid;grid-template-columns:120px minmax(0,1fr);gap:var(--s2);align-items:end;margin:0}
-.corte-fotos{position:relative;aspect-ratio:4/5}
-.corte-fotos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s cubic-bezier(.23,1,.32,1)}
-.corte-fotos img.activo{opacity:1}
 
 /* footer */
 .site-footer{display:grid;gap:var(--s8);padding:var(--s12) var(--gutter) var(--s4);border-top:1px solid var(--line-light)}
@@ -452,6 +448,10 @@ a{color:inherit}
 .estudio-stage{position:relative;height:min(calc(100vw * 9 / 8 + 100px),75svh);min-height:300px;margin:0 calc(-1 * var(--gutter));background:#0B0B0B;overflow:hidden;scroll-margin-top:80px}
 .estudio-poster,.estudio-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .estudio-poster{object-fit:contain}
+/* la foto fija se hizo con la cámara abierta (0,8915) y centrada: cuando manda el alto (escenario de 8:9 o más ancho),
+   el 3D va sin abrir y con el cuadro 3,5 cm más abajo (visor.js); la foto se ajusta igual para no saltar al llegar el 3D */
+.estudio-stage{container-type:size}
+@container (min-aspect-ratio:8/9){.estudio-poster{scale:1.1217;translate:0 -3.7%}}
 .estudio-poster[hidden]{display:none} /* el display:block de arriba anulaba hidden: la foto seguía detrás del 3D */
 .estudio-stage canvas{opacity:0;transition:opacity .4s cubic-bezier(.23,1,.32,1);cursor:grab}
 .estudio-stage canvas:active{cursor:grabbing}
@@ -480,12 +480,19 @@ a{color:inherit}
 .estudio-panel legend,.estudio-panel .hint{color:rgba(255,255,255,.62)}
 #estudio .lede{color:rgba(255,255,255,.72)}
 .estudio-panel .fit{margin-top:10px}
-#estudio-spec{min-height:1.55em} /* la medida de la estampa llega con el 3D: sin salto */
+/* Diseño: cada uno con su estampa sobre negro (fondo de los archivos: sin recuadro alrededor), como en el estudio que se retiró */
+.disenos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.diseno{position:relative;display:grid;gap:6px;justify-items:center;padding:6px 6px 10px;border:1.5px solid rgba(255,255,255,.24);border-radius:12px;background:#000;color:var(--white);font-stretch:72%;font-weight:600}
+.diseno input{position:absolute;inset:0;margin:0;opacity:0;cursor:inherit}
+.diseno img{width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.diseno:has(input:checked){border-color:var(--white);box-shadow:0 0 0 1px var(--white)}
+.diseno:has(input:focus-visible){outline:2px solid var(--white);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){.diseno:hover{border-color:rgba(255,255,255,.6)}}
 .estudio-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
 /* dos columnas solo desde 1024: entre 860 y 1023 la prenda quedaba en ~365 px de ancho, más angosta que el panel */
 @media (min-width:1024px){
   .estudio{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto 1fr;column-gap:var(--s6);align-items:start}
-  .estudio-stage{grid-row:1 / span 2;margin:0;height:min(calc(100svh - 120px),820px);min-height:520px;position:sticky;top:80px}   /* el panel es más alto que la prenda: la prenda acompaña */
+  .estudio-stage{grid-row:1 / span 2;margin:0 0 0 calc(-1 * var(--gutter));height:calc(100svh - 63px);min-height:520px;position:sticky;top:63px;scroll-margin-top:63px}   /* el panel es más alto que la prenda: la prenda acompaña */
 }
 
 /* cursor de escritorio: la marca de registro. Solo con ratón; en celular y tableta no cambia nada.
@@ -638,10 +645,10 @@ a{color:inherit}
       <form class="estudio-panel" id="estudio-form" aria-label="Diseño, corte y color">
         <fieldset class="field">
           <legend class="data">Diseño</legend>
-          <div class="chips oscuro">
-            <label class="chip"><input type="radio" name="diseno" value="siluetas" data-corte="Oversize"><span>Siluetas</span></label>
-            <label class="chip"><input type="radio" name="diseno" value="destello" data-corte="Crop top"><span>Destello</span></label>
-            <label class="chip"><input type="radio" name="diseno" value="calor" data-corte="Oversize" checked><span>Calor</span></label>
+          <div class="disenos">
+            <label class="diseno"><input type="radio" name="diseno" value="siluetas" data-corte="Oversize"><img src="assets/marca/miniatura-siluetas.webp" alt="" width="320" height="320" loading="lazy"><span>Siluetas</span></label>
+            <label class="diseno"><input type="radio" name="diseno" value="destello" data-corte="Crop top"><img src="assets/marca/miniatura-destello.webp" alt="" width="320" height="320" loading="lazy"><span>Destello</span></label>
+            <label class="diseno"><input type="radio" name="diseno" value="calor" data-corte="Oversize" checked><img src="assets/marca/miniatura-calor.webp" alt="" width="320" height="320" loading="lazy"><span>Calor</span></label>
           </div>
         </fieldset>
         <fieldset class="field">
@@ -668,15 +675,7 @@ a{color:inherit}
           <div><dt class="data">De manga a manga</dt><dd id="t-ancho">67 cm</dd></div>
           <div><dt class="data">Dónde cae</dt><dd id="t-cae">Pasa la cadera; la costura del hombro cae sobre el brazo.</dd></div>
         </dl>
-        <figure class="corte-puesta">
-          <div class="corte-fotos">
-            <img data-lado="front" class="activo" src="assets/drop/anonimo-modelo-frente.webp" alt="Un chico de frente con la oversize Calor: el rostro multicolor en el pecho." width="1000" height="1250" loading="lazy">
-            <img data-lado="back" alt="" width="1000" height="1250" loading="lazy">
-          </div>
-          <figcaption class="data" id="t-foto">Calor, oversize, de frente</figcaption>
-        </figure>
         <input type="hidden" name="color" value="Negro"><!-- 04-12: por ahora solo venden en negro; el selector vuelve cuando haya otro color -->
-        <p class="hint" id="estudio-spec" aria-live="polite"></p>
         <div class="estudio-acciones">
           <button class="btn btn-solid" type="button" id="estudio-add">Añadir en talla M</button>
         </div>
@@ -906,7 +905,7 @@ a{color:inherit}
 
   function escribir(p) {   // misma ficha y misma descripción del lienzo que el estudio
     const d = mod.DISENOS[visor.state.diseno], lado = d.pieza === "Frente" ? "parte delantera" : "espalda";
-    $("estudio-spec").textContent = p ? `Estampa en la ${lado}: ${Math.round(p.w * 100)} × ${Math.round(p.h * 100)} cm, a ${Math.round(p.top * 100)} cm del cuello.` : "No se pudo cargar el diseño. Vuelve a elegirlo.";
+    if (!p) estado.textContent = "No se pudo cargar el diseño. Vuelve a elegirlo.";
     canvas.setAttribute("aria-label", `Camiseta ${visor.state.cut} ${visor.state.color.toLowerCase().replace(/o$/, "a")} con el diseño ${d.name} en la ${lado}`);
     stage.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === visor.state.view)));
   }
@@ -986,7 +985,7 @@ a{color:inherit}
   $("estudio-add").addEventListener("click", () => {
     if (!window.InboundCart) return;
     const s = pick();
-    window.InboundCart.add({ diseno: s.diseno, nombre: form.querySelector("[name=diseno]:checked + span").textContent, corte: s.cut, color: s.color, talla: f.talla.value, cantidad: 1 }, $("estudio-add"));
+    window.InboundCart.add({ diseno: s.diseno, nombre: form.querySelector("[name=diseno]:checked ~ span").textContent, corte: s.cut, color: s.color, talla: f.talla.value, cantidad: 1 }, $("estudio-add"));
   });
 
   // «Ponla en la mesa» y «Mesa de corte»: bajan a la mesa con esa prenda puesta, sin recargar la portada.
@@ -1016,7 +1015,7 @@ a{color:inherit}
   // shortcut: si se conecta un ratón con la página ya abierta, la capa aparece al recargar
   if (!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
   const quieto = matchMedia("(prefers-reduced-motion: reduce)");
-  const TOCA = "a[href], button:not(:disabled), select, summary, label:has(input[type=checkbox]), .chip";
+  const TOCA = "a[href], button:not(:disabled), select, summary, label:has(input[type=checkbox]), .chip, .diseno";
   // sin capa: donde se escribe (racleta), al girar la prenda (mano) y dentro de un diálogo abierto, que queda encima de la capa
   const FUERA = "input:not([type=radio],[type=checkbox]), textarea, .estudio-stage canvas, dialog[open]";
   const MAX = 14, SIGUE = .2;   // tope del corrimiento en px; cuánto alcanza al ratón por cuadro a 60 Hz

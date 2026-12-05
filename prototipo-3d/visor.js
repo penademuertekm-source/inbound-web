@@ -379,7 +379,8 @@ export function crearVisor(canvas, { embebido = false } = {}) {
   }
   const spin = (on) => { controls.autoRotate = on; controls.autoRotateSpeed = 4; };
 
-  return { state, start, set, goView, turn, present, spin, run, loadCut, renderer, controls, PANEL, get panels() { return panels; } };
+  // scene, camera, shirt, invalidate y TARGET: para taller.js, que monta la mesa de corte, la racleta y las cotas encima
+  return { state, start, set, goView, turn, present, spin, run, loadCut, renderer, controls, PANEL, scene, camera, shirt, invalidate, TARGET, get panels() { return panels; } };
 }
 
 // ---------- Geometría del patrón ----------

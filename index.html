@@ -112,7 +112,7 @@ a{color:inherit}
   .nav a:hover::after{clip-path:inset(0)}
 }
 .menu-btn{display:none}
-/* el menú del celular lleva foto, render y molde por sección; en tableta y escritorio se ocultan y el enlace es nombre + dato */
+/* el menú del celular lleva una foto por sección; en tableta y escritorio se ocultan y el enlace es nombre + dato */
 .nav :is(.vis,.dato-m,.nav-pie,.br-m){display:none}
 .nav .txt{display:contents}
 /* Barra «ficha técnica»: carrito y menú son texto en Martian Mono, como el resto de la barra (sin píldoras) */
@@ -149,9 +149,9 @@ a{color:inherit}
   .logo svg{width:124px}
   .menu-btn{display:inline-flex;align-items:center}
   /* Menú del celular (versión 2 ajustada, 04-12-2026): tres franjas que llenan el panel, oscuro, claro y oscuro.
-     Drops con la foto de Destello y el nombre grande; Estudio 3D con el render y Mesa de corte con el molde y sus medidas.
+     Drops con la foto de Destello y el nombre grande; Estudio 3D con la foto fija de la prenda sobre la mesa (04-12: la Mesa de corte se unió al estudio).
      La sección en la que estás se subraya (aria-current, lo pone el mismo observador de la barra de escritorio) */
-  .nav{position:fixed;inset:var(--cab) 0 0;z-index:-1;display:grid;grid-template-rows:1.3fr 1fr 1fr auto;place-items:stretch;gap:0;background:var(--ink);visibility:hidden;transition:visibility 0s .2s}
+  .nav{position:fixed;inset:var(--cab) 0 0;z-index:-1;display:grid;grid-template-rows:1.3fr 1fr auto;place-items:stretch;gap:0;background:var(--ink);visibility:hidden;transition:visibility 0s .2s}
   .site-header.open .nav{visibility:visible;transition-delay:0s}
   .nav a{white-space:normal}
   .nav .f{position:relative;overflow:hidden;isolation:isolate;color:var(--white)}
@@ -166,20 +166,8 @@ a{color:inherit}
   .f-drop .n{font-size:min(64px,16vw)}
   .nav .f-fila{display:grid;grid-template-columns:1fr 46%;align-items:center;gap:12px;padding:0 var(--gutter)}
   .f-fila .n{font-size:min(26px,6.8vw)}
-  .nav .f-estudio{background:#EEEAE7;color:var(--ink)}   /* el mismo fondo del render, para que no se vea el recuadro */
+  .nav .f-estudio{background:#0B0B0B;border-top:1px solid var(--line-light)}   /* el mismo fondo de la foto fija, para que no se vea el recuadro */
   .f-estudio > img{justify-self:center;height:86%;width:auto;max-width:100%;min-height:0}
-  .f-mesa{border-top:1px solid var(--line-light)}
-  .molde{position:relative;justify-self:center;width:min(124px,30vw);aspect-ratio:792/878;margin:0 0 14px 14px}
-  .molde i{position:absolute;inset:0;background:currentColor;mask:url(assets/mesa/silueta-oversize.png) center/contain no-repeat}
-  .molde .cv{position:absolute;left:-14px;top:2%;bottom:2%;border-left:1px solid currentColor}
-  .molde .ch{position:absolute;left:4%;right:4%;bottom:-14px;border-top:1px solid currentColor}
-  .molde .cv::before,.molde .cv::after{content:"";position:absolute;left:-4px;width:7px;border-top:1px solid currentColor}
-  .molde .cv::before{top:0}.molde .cv::after{bottom:0}
-  .molde .ch::before,.molde .ch::after{content:"";position:absolute;top:-4px;height:7px;border-left:1px solid currentColor}
-  .molde .ch::before{left:0}.molde .ch::after{right:0}
-  .molde b{position:absolute;font:500 12px/1 var(--mono);font-stretch:75%;letter-spacing:.02em;white-space:nowrap}
-  .molde .cv b{left:-6px;top:50%;translate:-100% -50%}
-  .molde .ch b{left:50%;top:6px;translate:-50% 0}
   .nav .nav-pie{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px var(--gutter) 6px;color:var(--white)}
   .nav-pie a{display:inline-flex;align-items:center;min-height:44px}
   /* subrayado de la sección actual */
@@ -268,7 +256,8 @@ a{color:inherit}
 .status{min-height:1.55em;margin:0;font-weight:600}
 
 /* manifiesto: lista tipográfica + foto (composición partida) */
-/* Manifiesto (opción E): tríada a todo el ancho, díptico de espaldas a sangre, párrafo y tres cifras */
+/* Manifiesto (opción E; fotos de la opción B, 04-12): tríada a todo el ancho, ella de frente con Destello y él de espaldas con Siluetas a sangre,
+   quietas (después del hero que se mueve con el scroll, esta sección descansa), párrafo y una línea de datos */
 .manifesto{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s8);container-type:inline-size}
 /* Tríada: diagonal inclinada 12° como el logo. ENTRA ligera (300, 0,76), IMPACTA estrecha (650 a 100 %, 0,88) y TRASCIENDE en contorno
    (900, 1) con un halo tenue pegado al trazo, como el difuminado de las estampas. Interlineado 1 (el de la marquilla): con la diagonal
@@ -279,31 +268,28 @@ a{color:inherit}
 .triad span{display:block;transform:skewX(-12deg);transform-origin:0 100%}
 .triad span:nth-child(1){font-size:.76em;font-weight:300;margin-left:-.09em}
 .triad span:nth-child(2){font-size:.88em;font-weight:650;font-stretch:100%;margin-left:9cqi}
-.triad span:nth-child(3){margin-left:17cqi;letter-spacing:.012em;filter:drop-shadow(0 0 .03em rgba(255,255,255,.55)) drop-shadow(0 0 .16em rgba(170,195,255,.22))}
+.triad span:nth-child(3){margin-left:17cqi;letter-spacing:.012em}   /* sin halo: DESIGN.md pide plano y sin sombras */
 /* contorno: trazo proporcional al cuerpo con un mínimo legible; sin soporte de trazo queda rellena */
 @supports (-webkit-text-stroke:1px #fff){.triad span:nth-child(3){color:transparent;-webkit-text-stroke:max(1.6px,.03em) var(--white)}}
 .manifesto-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin:0 calc(-1*var(--gutter));background:var(--ink)}
 .manifesto-duo figure{margin:0;position:relative;aspect-ratio:4/5;overflow:hidden}
 .manifesto-duo img{width:100%;height:100%;object-fit:cover}
-.manifesto-duo figcaption{position:absolute;left:var(--s2);bottom:14px;color:var(--white)}
-.manifesto-copy{display:grid;gap:var(--s4)}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none;border-top:1.5px solid currentColor}
-.facts li{padding:14px var(--s2) 0 0}
-.facts b{display:block;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(22px,2.4vw,36px);line-height:1;text-transform:uppercase}
-.facts span{font-size:14px;color:var(--gray)}
-@media (min-width:960px){.manifesto-copy{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s6);align-items:end}}
+.manifesto-duo figcaption{position:absolute;left:var(--s2);bottom:var(--s2);display:grid;gap:4px;color:var(--white);font-size:clamp(18px,1.6vw,24px);font-weight:600}
+.manifesto-copy{display:grid;gap:var(--s3)}
+.manifesto-copy p{margin:0}
+.manifesto-linea{color:var(--white)}
+@media (min-width:960px){.manifesto-copy{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s6);align-items:end}}
 /* móvil: a 125 % la tríada queda pequeña; a 100 % TRASCIENDE mide 7,32 em (85 %) y empieza en el 9 %, con sitio para la inclinación */
 @media (max-width:759px){
   .manifesto{gap:var(--s4)}
   .triad{font-stretch:100%;font-size:calc(100cqi/8.6)}
   .triad span:nth-child(2){font-stretch:80%;margin-left:6cqi}
   .triad span:nth-child(3){margin-left:9cqi}
-  .facts{grid-template-columns:minmax(0,1fr)}
-  .facts li{display:flex;gap:var(--s2);align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line-light)}
+  .manifesto-duo{grid-template-columns:minmax(0,1fr)}   /* una foto debajo de la otra: a dos columnas eran de 185 px */
 }
 
 /* drop, fusionado con «Así se lleva» (03-12): fichas a sangre, 4:5 y sin margen entre ellas (como Our Legacy o Cole Buxton); tres columnas desde 768 px (04-12).
-   Primero la prenda sola (vistas del estudio 3D, mismo fondo y escala en las tres); al pasar el mouse, la foto puesta (03-12, invertido) */
+   Primero la prenda sola (fotos del cliente con el fondo llevado al --tint y la prenda a la misma escala); al pasar el mouse, la modelo con esa prenda (04-12) */
 .drop-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--s2) var(--s4);max-width:none;margin-bottom:var(--s6)}
 .drop-head .lede{margin:var(--s3) 0 0}
 .drop-head .hero-link{font-size:17px}
@@ -331,38 +317,7 @@ a{color:inherit}
 /* celular: las tres pasan de lado, con la siguiente asomando (04-12: con tres, en dos columnas una quedaba sola) */
 @media (max-width:767px){.tienda{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}.product{scroll-snap-align:start}.ficha{padding:2px 10px 0}.ficha .fit{display:none}}
 
-/* Mesa de corte. Escala: las siluetas salen del estudio 3D a 11,1 px por cm en una caja de 792 × 878 */
-.mesa-corte{overflow:hidden}
-.corte-layout{display:grid;gap:var(--s6)}
-.corte-head{margin:0}
-.mesa{position:relative;margin:0 calc(-1 * var(--gutter));padding:6% 8% 9%;
-  background-color:var(--ink);
-  background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px),
-    linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
-  background-size:calc(var(--cm,10px) * 10) calc(var(--cm,10px) * 10),calc(var(--cm,10px) * 10) calc(var(--cm,10px) * 10),var(--cm,10px) var(--cm,10px),var(--cm,10px) var(--cm,10px);
-  background-position:var(--x0,0) var(--y0,0);
-  border-block:1px solid var(--line-light)}
-.patron{position:relative;aspect-ratio:792/878;width:min(80%,560px);margin:0 auto} /* deja sitio a la cota del largo en el celular */
-.contorno{position:absolute;inset:0;width:100%;height:100%;opacity:.28;transition:opacity .25s cubic-bezier(.23,1,.32,1)}
-.contorno.activo{opacity:0}
-.pieza{position:absolute;inset:0;background:var(--beige);-webkit-mask:var(--m) top center/100% 100% no-repeat;mask:var(--m) top center/100% 100% no-repeat;
-  transform-origin:50% 0;transform:scale(var(--sx,1),var(--sy,1));transition:transform .3s cubic-bezier(.23,1,.32,1)}
-.cota{position:absolute;pointer-events:none}
-.cota-largo{top:.7%;bottom:0;right:-7%;width:1px}
-.cota-largo .cota-linea{position:absolute;inset:0 0 auto 0;height:100%;background:var(--white);transform-origin:top;transform:scaleY(var(--f,.8));transition:transform .3s cubic-bezier(.23,1,.32,1)}
-.cota-largo .cota-txt{position:absolute;left:8px;top:0;white-space:nowrap;transform:translateY(calc(var(--f,.8) * var(--h,100px) - 100%));transition:transform .3s cubic-bezier(.23,1,.32,1)}
-.cota-ancho{left:0;right:0;bottom:-6%;height:1px}
-.cota-ancho .cota-linea{position:absolute;inset:0;background:var(--white);transform:scaleX(var(--f,.9));transition:transform .3s cubic-bezier(.23,1,.32,1)}
-.cota-ancho .cota-txt{position:absolute;left:50%;top:8px;transform:translateX(-50%)}
-.cota-linea::before,.cota-linea::after{content:"";position:absolute;background:var(--white)}
-.cota-largo .cota-linea::before,.cota-largo .cota-linea::after{left:-5px;width:11px;height:1px}
-.cota-largo .cota-linea::before{top:0}.cota-largo .cota-linea::after{bottom:0}
-.cota-ancho .cota-linea::before,.cota-ancho .cota-linea::after{top:-5px;height:11px;width:1px}
-.cota-ancho .cota-linea::before{left:0}.cota-ancho .cota-linea::after{right:0}
-.corte-panel{display:grid;gap:var(--s4);align-content:start}
-.corte-form{display:grid;gap:var(--s3)}
-.corte-form fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
-.corte-form legend{padding:0;margin-bottom:10px}
+/* Talla, medidas y foto con modelo del Estudio 3D (vienen de la Mesa de corte, que se unió al estudio el 04-12) */
 .chips.oscuro .chip span{border-color:var(--white)}
 .chips.oscuro .chip input:checked+span{background:var(--white);border-color:var(--white);color:var(--ink)}
 .chips.oscuro .chip input:focus-visible+span{outline-color:var(--white)}
@@ -375,16 +330,6 @@ a{color:inherit}
 .corte-fotos{position:relative;aspect-ratio:4/5}
 .corte-fotos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s cubic-bezier(.23,1,.32,1)}
 .corte-fotos img.activo{opacity:1}
-.corte-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
-.mesa-corte .hint{margin:0;font-size:14px}
-@media (max-width:1023.98px){.cota-largo .cota-txt{left:auto;right:8px}} /* en el celular la cifra va por dentro de la línea: por fuera no cabe */
-@media (min-width:1024px){
-  .corte-layout{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"mesa head" "mesa panel";grid-template-rows:auto 1fr;gap:var(--s4) var(--s8)}
-  .corte-head{grid-area:head;align-self:end}.mesa{grid-area:mesa;align-self:center}.corte-panel{grid-area:panel}
-  .mesa{margin:0;padding:5% 9% 8%;border:1px solid var(--line-light)}
-  .patron{width:min(100%,560px)}
-}
-@media (prefers-reduced-motion:reduce){.mesa-corte *{transition:none!important}}
 
 /* footer */
 .site-footer{display:grid;gap:var(--s8);padding:var(--s12) var(--gutter) var(--s4);border-top:1px solid var(--line-light)}
@@ -458,17 +403,18 @@ a{color:inherit}
 .quick-view{width:min(1040px,calc(100% - 2 * var(--gutter)));max-height:calc(100svh - 2 * var(--gutter));padding:0;border:0;background:var(--ink);color:var(--white);overflow:auto}
 .quick-view::backdrop{background:rgba(8,8,8,.78)}
 .quick-body{display:grid;gap:var(--s4);padding:var(--s4)}
-/* Galería: una foto a la vez, del tamaño de la ficha (4:5). Se desliza en táctil (scroll-snap) o con «Prenda» y «Puesta», como Frente y Espalda en el estudio */
+/* Galería: una foto a la vez, del tamaño de la ficha (4:5): prenda sola del lado del diseño, modelo de ese lado y modelo del otro (04-12: sin el detalle,
+   que irá en otra sección, ni la prenda del otro lado, que repetía lo que ya enseña la modelo).
+   Se desliza en táctil (scroll-snap), con las líneas de abajo o tocando la mitad izquierda o derecha de la foto */
 .quick-media{position:relative}
 .quick-track{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .quick-track::-webkit-scrollbar{display:none}
 /* gap: con densidad fraccionaria (2,625 en muchos Android) el borde de la foto vecina se cuela un píxel; así lo que asoma es el hueco negro */
 @media (prefers-reduced-motion:no-preference){.quick-track{scroll-behavior:smooth}}
 .quick-track img{flex:0 0 100%;width:100%;max-height:72svh;aspect-ratio:4/5;object-fit:contain;background:var(--tint);scroll-snap-align:start}
-#quick-worn{object-fit:cover}
 .quick-track img[hidden]{display:none}   /* el img{display:block} global le gana al [hidden] del navegador */
 /* fotos: dos líneas bajo la foto (no la tapan); se toca una línea o la mitad izquierda/derecha de la foto */
-.quick-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.quick-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:8px}
 .quick-tabs[hidden]{display:none}
 .quick-tabs button{display:flex;align-items:center;height:28px;padding:0;border:0;background:none;cursor:var(--c-toca,pointer)}
 .quick-tabs button::before{content:"";flex:1;height:2px;background:rgba(255,255,255,.3);transition:background-color .2s cubic-bezier(.23,1,.32,1)}
@@ -485,14 +431,13 @@ a{color:inherit}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
 /* Portada → estudio: la vista 3D de la portada se convierte en la del estudio (Chrome, Edge, Safari; Firefox cambia de página sin más) */
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
-::view-transition-group(estudio){animation-duration:.45s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
 
 /* Estudio 3D abierto en la portada. Foto fija del mismo encuadre debajo del lienzo hasta que el 3D está listo.
    La foto es 8:9 y va en «contain»: el 3D encuadra siempre una caja de 0,8 × 0,9 m, así que prenda y foto miden lo mismo.
    En el celular el escenario es esa caja más 100 px para los botones y la pista: la prenda ocupa todo el ancho sin tocarlos */
 .estudio{display:grid;gap:var(--s3)}
 .estudio .section-head{margin:0}
-.estudio-stage{position:relative;height:min(calc(100vw * 9 / 8 + 100px),75svh);min-height:300px;margin:0 calc(-1 * var(--gutter));background:var(--tint);overflow:hidden;scroll-margin-top:80px}
+.estudio-stage{position:relative;height:min(calc(100vw * 9 / 8 + 100px),75svh);min-height:300px;margin:0 calc(-1 * var(--gutter));background:#0B0B0B;overflow:hidden;scroll-margin-top:80px}
 .estudio-poster,.estudio-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .estudio-poster{object-fit:contain}
 .estudio-poster[hidden]{display:none} /* el display:block de arriba anulaba hidden: la foto seguía detrás del 3D */
@@ -503,22 +448,37 @@ a{color:inherit}
 .estudio-bar{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:6px}
 .estudio-bar[hidden]{display:none}
 .estudio-bar .group{display:flex;gap:6px}
-.estudio-bar .btn{min-height:44px;padding:0 16px;font-size:15px;background:var(--white)}
+.estudio-bar .btn{min-height:44px;padding:0 16px;font-size:15px;background:var(--white);color:var(--ink)}
 .estudio-bar .btn[aria-pressed="true"]{background:var(--ink);color:var(--white)}
-.estudio-hint,.estudio-estado{position:absolute;left:12px;right:12px;bottom:12px;margin:0;text-align:center;color:var(--gray-text);pointer-events:none}
+.estudio-hint,.estudio-estado{position:absolute;left:12px;right:12px;bottom:12px;margin:0;text-align:center;color:rgba(255,255,255,.72);pointer-events:none}
 .estudio-stage:not(.listo) .estudio-hint{visibility:hidden}
+/* con ratón no se ve (los botones y el cursor de agarrar ya lo dicen), pero el lector de pantalla lee lo de las flechas;
+   en el celular se queda abajo hasta el primer deslizamiento y se va */
+.estudio-hint .fino{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .estudio-hint .tactil{display:none}
-@media (pointer:coarse){.estudio-hint .fino{display:none}.estudio-hint .tactil{display:inline}}
+@media (pointer:coarse){.estudio-hint .tactil{display:inline}}
+.estudio-hint{transition:opacity .3s cubic-bezier(.23,1,.32,1)}
+.estudio-hint.visto{opacity:0}
+.taller-cotas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}   /* las cotas y la hoja de la racleta, encima del 3D */
+#estudio .carga{background:#0B0B0B;color:var(--white)}
+#estudio .carga-pista{background:rgba(255,255,255,.14)}
+#estudio .carga-tinta,#estudio .carga-carro::before{background:var(--white)}
 .estudio-panel{display:grid;gap:var(--s3);align-content:start}
 .estudio-panel .field{gap:0}
-.estudio-panel legend{color:var(--gray-text)}
+.estudio-panel legend,.estudio-panel .hint{color:rgba(255,255,255,.62)}
+#estudio .lede{color:rgba(255,255,255,.72)}
+/* Paso al estudio completo (idea de VPLOSS, en clave de racleta): una línea clara cruza la prenda, se ensancha en franja y se
+   oscurece hasta el negro del estudio al tapar la pantalla; el estudio la recoge en línea y la saca (prototipo-3d/index.html) */
+.hoja{position:fixed;inset:0;z-index:100;background:var(--tint);pointer-events:none;clip-path:inset(50% 100% 50% 0);display:grid;place-items:center}
+.hoja span{font:600 12px/1 var(--mono);letter-spacing:.02em;color:var(--ink);opacity:0;transition:opacity .2s}
+.hoja.tarda span{opacity:1;color:var(--white)}
 .estudio-panel .fit{margin-top:10px}
 #estudio-spec{min-height:1.55em} /* la medida de la estampa llega con el 3D: sin salto */
 .estudio-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
 /* dos columnas solo desde 1024: entre 860 y 1023 la prenda quedaba en ~365 px de ancho, más angosta que el panel */
 @media (min-width:1024px){
   .estudio{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto 1fr;column-gap:var(--s6);align-items:start}
-  .estudio-stage{grid-row:1 / span 2;margin:0;height:min(calc(100svh - 120px),820px);min-height:520px}
+  .estudio-stage{grid-row:1 / span 2;margin:0;height:min(calc(100svh - 120px),820px);min-height:520px;position:sticky;top:80px}   /* el panel es más alto que la prenda: la prenda acompaña */
 }
 
 /* cursor de escritorio: la marca de registro. Solo con ratón; en celular y tableta no cambia nada.
@@ -562,8 +522,7 @@ a{color:inherit}
   <a class="logo" href="#top" aria-label="INBOUND, inicio"><svg viewBox="0 0 207.3 24" aria-hidden="true"><use href="#logo-inbound"/></svg></a>
   <nav class="nav" id="site-nav" aria-label="Secciones">
     <a class="f f-drop" href="#drop" data-sec="drop" style="--i:0"><img class="vis" src="assets/ig/calle-destello.webp" alt="" loading="lazy" width="864" height="1080"><span class="txt"><span class="n">Drops</span><span class="dato" aria-hidden="true">3 diseños</span><span class="dato-m" aria-hidden="true">Drop 001, 3 diseños</span></span></a>
-    <a class="f f-fila f-estudio" href="#estudio" data-sec="estudio" style="--i:1"><span class="txt"><span class="n">Estudio<br class="br-m"> 3D</span><span class="dato" aria-hidden="true">2 cortes</span><span class="dato-m" aria-hidden="true">Oversize y crop top</span></span><img class="vis" src="assets/estudio-poster-siluetas.webp" alt="" loading="lazy"></a>
-    <a class="f f-fila f-mesa" href="#mesa-de-corte" data-sec="mesa-de-corte" style="--i:2"><span class="txt"><span class="n">Mesa de<br class="br-m"> corte</span><span class="dato" aria-hidden="true">en cm</span><span class="dato-m" aria-hidden="true">Oversize, talla M</span></span><span class="vis molde" aria-hidden="true"><i></i><span class="cv"><b>78</b></span><span class="ch"><b>70 cm</b></span></span></a>
+    <a class="f f-fila f-estudio" href="#estudio" data-sec="estudio" style="--i:1"><span class="txt"><span class="n">Estudio<br class="br-m"> 3D</span><span class="dato" aria-hidden="true">2 cortes</span><span class="dato-m" aria-hidden="true">Oversize y crop top, en cm</span></span><img class="vis" src="assets/estudio-poster-siluetas.webp" alt="" loading="lazy"></a>
     <div class="nav-pie data"><a href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">@inbound.st</a><a href="https://ig.me/m/inbound.st" target="_blank" rel="noopener">Escríbenos por DM</a></div>
   </nav>
   <div class="lado">
@@ -571,7 +530,7 @@ a{color:inherit}
     <button class="cart-btn barra-txt data" type="button" data-cart-open>Carrito (<span data-cart-count>0</span>)</button>
     <button class="menu-btn barra-txt data" type="button" aria-expanded="false" aria-controls="site-nav">Menú</button>
   </div>
-  <div class="progreso" aria-hidden="true"><span class="barra"></span><i data-sec="drop"></i><i data-sec="estudio"></i><i data-sec="mesa-de-corte"></i></div>
+  <div class="progreso" aria-hidden="true"><span class="barra"></span><i data-sec="drop"></i><i data-sec="estudio"></i></div>
 </header>
 
 <main id="top">
@@ -596,12 +555,12 @@ a{color:inherit}
     <div class="manifesto">
       <h2 id="manifiesto-title" class="triad"><span>Entra</span> <span>Impacta</span> <span>Trasciende</span></h2>
       <div class="manifesto-duo">
-        <figure><img src="assets/ig/manifiesto-ascensor.webp" alt="De espaldas en un ascensor de acero, con una oversize negra de estampado grande en blanco y azul." loading="lazy" width="1125" height="1406"><figcaption class="data">Oversize · espalda</figcaption></figure>
-        <figure><img src="assets/ig/manifiesto-calle.webp" alt="De espaldas en la calle, de noche, con la misma oversize y pantalón ancho." loading="lazy" width="1125" height="1406"><figcaption class="data">Oversize · de noche</figcaption></figure>
+        <figure><img src="assets/ig/calle-destello.webp" alt="En un billar, una chica con el crop top Destello, la estrella al frente." loading="lazy" width="864" height="1080"><figcaption><span class="data">De frente</span>Destello, crop top</figcaption></figure>
+        <figure><img src="assets/ig/calle-siluetas.webp" alt="En un arcade con luz roja y verde, un chico de espaldas con la Siluetas." loading="lazy" width="864" height="1080"><figcaption><span class="data">De espaldas</span>Siluetas, oversize</figcaption></figure>
       </div>
       <div class="manifesto-copy">
-        <p class="lede muted">INBOUND es ropa pesada hecha en Colombia para quien no pide permiso. Algodón de 310 gramos, cortes amplios y gráficos de gran formato.</p>
-        <ul class="facts"><li><b>310 g</b><span>algodón por m²</span></li><li><b>2</b><span>cortes: oversize y crop top</span></li><li><b>CO</b><span>hecho en Colombia</span></li></ul>
+        <p class="lede muted">Cada diseño elige su lado: Destello va al frente y Siluetas en la espalda. INBOUND es ropa pesada hecha en Colombia, de algodón de 310 gramos y cortes amplios.</p>
+        <p class="data manifesto-linea">Oversize y crop top, hecho en Colombia</p>
       </div>
     </div>
   </section>
@@ -616,7 +575,7 @@ a{color:inherit}
     </div>
     <ul class="tienda">
       <li class="product">
-        <button class="quick" type="button" aria-label="Ver Siluetas de cerca" data-worn="assets/ig/calle-siluetas.webp" data-worn-alt="En un arcade con luz roja y verde, un chico de espaldas con la Siluetas junto a dos amigas."><img src="assets/ficha-siluetas.webp" alt="Espalda de la Siluetas, oversize negra, con dos siluetas difuminadas en azul y blanco bajo una etiqueta de INBOUND." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/ig/calle-siluetas.webp" alt="" loading="lazy" width="864" height="1080"></button>
+        <button class="quick" type="button" aria-label="Ver Siluetas de cerca"><img src="assets/drop/siluetas-sola-espalda.webp" alt="Espalda de la Siluetas, oversize negra, con dos siluetas difuminadas en azul y blanco bajo una etiqueta de INBOUND." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/drop/siluetas-modelo-espalda.webp" alt="" loading="lazy" width="1000" height="1250"></button><template class="galeria"><img src="assets/drop/siluetas-modelo-espalda.webp" alt="Un chico de espaldas con la Siluetas, con una mano en la nuca." width="1000" height="1250"><img src="assets/drop/siluetas-modelo-frente.webp" alt="El mismo chico de frente: adelante solo va INBOUND en pequeño, en el pecho." width="1000" height="1250"></template>
         <div class="ficha">
           <div class="product-meta"><h3 class="h3">Siluetas</h3><span class="data">IB-001</span></div>
           <p class="data">Oversize, algodón 310 GSM</p>
@@ -625,7 +584,7 @@ a{color:inherit}
         </div>
       </li>
       <li class="product">
-        <button class="quick" type="button" aria-label="Ver Destello de cerca" data-worn="assets/ig/calle-destello.webp" data-worn-alt="En un billar, una chica con el crop top Destello apoyada en la mesa."><img src="assets/ficha-destello.webp" alt="Crop top Destello negro con una estrella blanca que gotea y el texto INBOUND." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/ig/calle-destello.webp" alt="" loading="lazy" width="864" height="1080"></button>
+        <button class="quick" type="button" aria-label="Ver Destello de cerca"><img src="assets/drop/destello-sola-frente.webp" alt="Crop top Destello negro con una estrella blanca que gotea y el texto INBOUND." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/drop/destello-modelo-frente.webp" alt="" loading="lazy" width="1000" height="1250"></button><template class="galeria"><img src="assets/drop/destello-modelo-frente.webp" alt="Una chica con el crop top Destello, con las manos atrás." width="1000" height="1250"><img src="assets/drop/destello-modelo-espalda.webp" alt="La misma chica de espaldas: el crop top es liso atrás y queda por encima de la cintura." width="1000" height="1250"></template>
         <div class="ficha">
           <div class="product-meta"><h3 class="h3">Destello</h3><span class="data">IB-002</span></div>
           <p class="data">Crop top, algodón 310 GSM</p>
@@ -634,7 +593,7 @@ a{color:inherit}
         </div>
       </li>
       <li class="product" id="drop-002">
-        <button class="quick" type="button" aria-label="Ver Calor de cerca" data-worn="assets/ig/drop-002.webp" data-worn-alt="De noche, un chico con la oversize Calor."><img src="assets/ficha-calor.webp" alt="Oversize Calor negra con un rostro que mira hacia arriba, en naranja y azul, entre las palabras INBOUND y STUDIOS." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/ig/drop-002.webp" alt="" loading="lazy" width="900" height="1125"></button>
+        <button class="quick" type="button" aria-label="Ver Calor de cerca"><img src="assets/drop/anonimo-sola-frente.webp" alt="Oversize Calor negra con un rostro que mira hacia arriba, en naranja y azul, entre las palabras INBOUND y STUDIOS." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/drop/anonimo-modelo-frente.webp" alt="" loading="lazy" width="1000" height="1250"></button><template class="galeria"><img src="assets/drop/anonimo-modelo-frente.webp" alt="Un chico con la oversize Calor, con las manos en los bolsillos." width="1000" height="1250"><img src="assets/drop/anonimo-modelo-espalda.webp" alt="El mismo chico de espaldas: la espalda es lisa." width="1000" height="1250"></template>
         <div class="ficha">
           <div class="product-meta"><h3 class="h3">Calor</h3><span class="data">Drop 002</span></div>
           <p class="data">Oversize, algodón 310 GSM</p>
@@ -646,11 +605,11 @@ a{color:inherit}
   </section>
 
 
-  <section id="estudio" class="section light" aria-labelledby="estudio-title">
+  <section id="estudio" class="section" aria-labelledby="estudio-title">
     <div class="estudio">
       <div class="section-head estudio-head">
         <h2 id="estudio-title" class="display h2-m" tabindex="-1">Estudio 3D</h2>
-        <p class="lede muted">Elige el diseño y el corte. Gírala y mira dónde cae la estampa antes de pedirla.</p>
+        <p class="lede">Gírala, cámbiale el corte y la talla, y mídela: cada cuadro de la base es un centímetro de la prenda.</p>
       </div>
       <div class="estudio-stage" id="estudio-stage">
         <img class="estudio-poster" id="estudio-poster" src="assets/estudio-poster-calor.webp" width="1280" height="1440" alt="Camiseta oversize negra Calor, de frente, con el rostro estampado del pecho al bajo, entre INBOUND y STUDIOS." loading="lazy">
@@ -668,7 +627,7 @@ a{color:inherit}
       <form class="estudio-panel" id="estudio-form" aria-label="Diseño, corte y color">
         <fieldset class="field">
           <legend class="data">Diseño</legend>
-          <div class="chips">
+          <div class="chips oscuro">
             <label class="chip"><input type="radio" name="diseno" value="siluetas" data-corte="Oversize"><span>Siluetas</span></label>
             <label class="chip"><input type="radio" name="diseno" value="destello" data-corte="Crop top"><span>Destello</span></label>
             <label class="chip"><input type="radio" name="diseno" value="calor" data-corte="Oversize" checked><span>Calor</span></label>
@@ -676,78 +635,47 @@ a{color:inherit}
         </fieldset>
         <fieldset class="field">
           <legend class="data">Corte</legend>
-          <div class="chips">
+          <div class="chips oscuro">
             <label class="chip"><input type="radio" name="corte" value="Oversize" data-hint="Holgada y larga, con el hombro caído." checked><span>Oversize</span></label>
             <label class="chip"><input type="radio" name="corte" value="Crop top" data-hint="Corta por encima de la cintura, ancha y de caída recta."><span>Crop top</span></label>
           </div>
           <p class="fit muted" id="estudio-corte">Holgada y larga, con el hombro caído. Algodón 310 GSM, en negro.</p>
         </fieldset>
+        <!-- Talla y medidas: provisional, salen del modelo 3D (talla M) con un escalado por talla inventado (±2 cm de ancho y ±1,5 cm de largo)
+             hasta tener la tabla real del cliente; falta también la estatura y la talla de quien sale en cada foto -->
+        <fieldset class="field">
+          <legend class="data">Talla</legend>
+          <div class="chips oscuro">
+            <label class="chip"><input type="radio" name="talla" value="S"><span>S</span></label>
+            <label class="chip"><input type="radio" name="talla" value="M" checked><span>M</span></label>
+            <label class="chip"><input type="radio" name="talla" value="L"><span>L</span></label>
+            <label class="chip"><input type="radio" name="talla" value="XL"><span>XL</span></label>
+          </div>
+        </fieldset>
+        <dl class="medidas" aria-live="polite">
+          <div><dt class="data">Largo</dt><dd id="t-largo">78 cm</dd></div>
+          <div><dt class="data">De manga a manga</dt><dd id="t-ancho">67 cm</dd></div>
+          <div><dt class="data">Dónde cae</dt><dd id="t-cae">Pasa la cadera; la costura del hombro cae sobre el brazo.</dd></div>
+        </dl>
+        <figure class="corte-puesta">
+          <div class="corte-fotos">
+            <img data-lado="front" class="activo" src="assets/drop/anonimo-modelo-frente.webp" alt="Un chico de frente con la oversize Calor: el rostro multicolor en el pecho." width="1000" height="1250" loading="lazy">
+            <img data-lado="back" alt="" width="1000" height="1250" loading="lazy">
+          </div>
+          <figcaption class="data" id="t-foto">Calor, oversize, de frente</figcaption>
+        </figure>
         <input type="hidden" name="color" value="Negro"><!-- 04-12: por ahora solo venden en negro; el selector vuelve cuando haya otro color -->
         <p class="hint" id="estudio-spec" aria-live="polite"></p>
         <div class="estudio-acciones">
-          <button class="btn btn-solid" type="button" id="estudio-add">Añadir al carrito</button>
+          <button class="btn btn-solid" type="button" id="estudio-add">Añadir en talla M</button>
           <a class="hero-link" id="estudio-full" href="prototipo-3d/?diseno=calor&amp;corte=Oversize">Abrir el estudio completo</a>
         </div>
-        <p class="hint">La talla la eliges en el carrito. En el estudio completo puedes acercarte a la estampa.</p>
+        <p class="hint">Medidas del modelo 3D, por confirmar con la tabla de tallas. En el estudio completo puedes acercarte a la estampa.</p>
       </form>
     </div>
   </section>
 
-  <!-- Mesa de corte (03-12, sustituye a «Tu estilo, nuestra esencia»): los cortes a escala sobre una cuadrícula en cm (04-12: boxy fit oculto, aún no lo venden; sus siluetas siguen en assets/mesa).
-       Provisional: medidas sacadas del modelo 3D (talla M) y escalado por talla inventado, hasta tener la tabla real del cliente;
-       falta también la estatura y la talla de quien sale en cada foto (pie de foto: «Mide 1,62 m y lleva S») -->
-  <section id="mesa-de-corte" class="section mesa-corte" aria-labelledby="mesa-title">
-    <div class="corte-layout">
-      <div class="section-head corte-head">
-        <h2 id="mesa-title" class="display h2-m">Mesa de corte</h2>
-        <p class="lede muted">Mídela antes de pedirla. Cada cuadro es un centímetro de la prenda: elige corte y talla, y compáralo con una camiseta tuya medida en plano.</p>
-      </div>
-      <div class="mesa" id="mesa" aria-hidden="true">
-        <div class="patron" id="patron">
-          <img class="contorno" data-corte="oversize" src="assets/mesa/contorno-oversize.png" alt="">
-          <img class="contorno" data-corte="crop" src="assets/mesa/contorno-crop.png" alt="">
-          <div class="pieza" id="pieza"></div>
-          <div class="cota cota-largo" id="cota-largo"><span class="cota-linea"></span><span class="cota-txt data" id="txt-largo"></span></div>
-          <div class="cota cota-ancho" id="cota-ancho"><span class="cota-linea"></span><span class="cota-txt data" id="txt-ancho"></span></div>
-        </div>
-      </div>
-      <div class="corte-panel">
-        <form class="corte-form" id="corte-form" aria-label="Corte y talla">
-          <fieldset><legend class="data muted">Corte</legend>
-            <div class="chips oscuro">
-              <label class="chip"><input type="radio" name="c" value="oversize" checked><span>Oversize</span></label>
-              <label class="chip"><input type="radio" name="c" value="crop"><span>Crop top</span></label>
-            </div>
-          </fieldset>
-          <fieldset><legend class="data muted">Talla</legend>
-            <div class="chips oscuro">
-              <label class="chip"><input type="radio" name="t" value="S"><span>S</span></label>
-              <label class="chip"><input type="radio" name="t" value="M" checked><span>M</span></label>
-              <label class="chip"><input type="radio" name="t" value="L"><span>L</span></label>
-              <label class="chip"><input type="radio" name="t" value="XL"><span>XL</span></label>
-            </div>
-          </fieldset>
-        </form>
-        <dl class="medidas" aria-live="polite">
-          <div><dt class="data muted">Largo</dt><dd id="dd-largo"></dd></div>
-          <div><dt class="data muted">De manga a manga</dt><dd id="dd-ancho"></dd></div>
-          <div><dt class="data muted">Dónde cae</dt><dd id="dd-cae"></dd></div>
-        </dl>
-        <figure class="corte-puesta">
-          <div class="corte-fotos">
-            <img data-corte="oversize" src="assets/ig/drop-002.webp" alt="Chico de noche con la oversize Calor" width="900" height="1125" loading="lazy">
-            <img data-corte="crop" src="assets/ig/calle-destello.webp" alt="Chica con el crop top Destello junto a una mesa de billar" width="864" height="1080" loading="lazy">
-          </div>
-          <figcaption class="data muted" id="corte-foto-txt"></figcaption>
-        </figure>
-        <div class="corte-acciones">
-          <button class="btn btn-solid" type="button" id="corte-add">Añadir en talla M</button>
-          <a class="hero-link" id="corte-3d" href="#estudio">Verla en 3D</a>
-        </div>
-        <p class="hint muted">Medidas del modelo 3D, por confirmar con la tabla de tallas.</p>
-      </div>
-    </div>
-  </section>
+  <div class="hoja" aria-hidden="true"><span>Abriendo el estudio</span></div>
 
   <!-- Ficha rápida del Drop (Fase 3b): se rellena desde la ficha pulsada -->
   <dialog class="quick-view" id="quick" aria-labelledby="quick-title">
@@ -755,9 +683,8 @@ a{color:inherit}
       <div class="quick-media">
         <div class="quick-track" id="quick-track">
           <img id="quick-flat" alt="" width="1000" height="1250">
-          <img id="quick-worn" alt="" width="864" height="1080" hidden>
         </div>
-        <div class="quick-tabs" role="group" aria-label="Fotos" hidden><button type="button" aria-label="Prenda" aria-pressed="true"></button><button type="button" aria-label="Puesta" aria-pressed="false"></button></div>
+        <div class="quick-tabs" role="group" aria-label="Fotos" hidden></div>
       </div>
       <div class="quick-info">
         <p class="data muted" id="quick-code"></p>
@@ -891,16 +818,18 @@ a{color:inherit}
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Drop: ficha rápida. La foto viaja desde la ficha con View Transitions; sin soporte o con menos movimiento abre sin animar
-  const quick = document.getElementById("quick"), qFlat = document.getElementById("quick-flat"), qWorn = document.getElementById("quick-worn");
-  const qTrack = document.getElementById("quick-track"), qTabs = quick.querySelector(".quick-tabs"), qTabBtns = [...qTabs.children];
-  // galería: los botones llevan a cada foto y se marcan según la foto que se ve (también al deslizar)
-  qTabBtns.forEach((b, i) => b.addEventListener("click", () => qTrack.scrollTo({ left: i * qTrack.scrollWidth })));
-  qTrack.addEventListener("click", e => {   // mitad izquierda: prenda; mitad derecha: puesta
+  const quick = document.getElementById("quick"), qFlat = document.getElementById("quick-flat");
+  const qTrack = document.getElementById("quick-track"), qTabs = quick.querySelector(".quick-tabs");
+  // galería: una línea por foto; se marca la que se ve (también al deslizar). El paso es el ancho de la foto más el hueco de 2 px
+  const qPaso = () => qTrack.clientWidth + 2, qActual = () => Math.round(qTrack.scrollLeft / qPaso());
+  const qIr = i => qTrack.scrollTo({ left: Math.max(0, Math.min(qTabs.children.length - 1, i)) * qPaso() });
+  qTabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) qIr([...qTabs.children].indexOf(b)); });
+  qTrack.addEventListener("click", e => {   // mitad izquierda: foto anterior; mitad derecha: la siguiente
     if (qTabs.hidden) return;
     const r = qTrack.getBoundingClientRect();
-    qTabBtns[e.clientX < r.left + r.width / 2 ? 0 : 1].click();
+    qIr(qActual() + (e.clientX < r.left + r.width / 2 ? -1 : 1));
   });
-  qTrack.addEventListener("scroll", () => { const i = Math.round(qTrack.scrollLeft / qTrack.clientWidth); qTabBtns.forEach((b, j) => b.setAttribute("aria-pressed", i === j)); }, { passive: true });
+  qTrack.addEventListener("scroll", () => { const i = qActual(); [...qTabs.children].forEach((b, j) => b.setAttribute("aria-pressed", i === j)); }, { passive: true });
   const vt = fn => {
     if (!document.startViewTransition || reduceMotion) { fn(); return null; }
     const t = document.startViewTransition(fn);
@@ -910,7 +839,7 @@ a{color:inherit}
   let qSource = null;
   document.querySelectorAll(".quick").forEach(btn => btn.addEventListener("pointerleave", () => btn.classList.remove("sin-puesta")));
   document.querySelectorAll(".quick").forEach(btn => btn.addEventListener("click", () => {
-    const card = btn.closest(".product"), img = btn.querySelector("img"), worn = btn.dataset.worn;
+    const card = btn.closest(".product"), img = btn.querySelector("img"), mas = card.querySelector("template.galeria")?.content.children ?? [];
     document.querySelectorAll(".quick img").forEach(i => { i.style.viewTransitionName = ""; }); // por si un Esc forzado cerró sin transición
     qSource = img;
     qFlat.src = img.currentSrc || img.src; qFlat.alt = img.alt;
@@ -919,8 +848,10 @@ a{color:inherit}
     document.getElementById("quick-spec").textContent = card.querySelector("p.data").textContent;
     document.getElementById("quick-fit").textContent = card.querySelector(".fit").textContent;
     Object.assign(document.getElementById("quick-add").dataset, card.querySelector("[data-add]").dataset);
-    qWorn.hidden = qTabs.hidden = !worn;
-    if (worn) { qWorn.src = worn; qWorn.alt = btn.dataset.wornAlt; }
+    qTrack.replaceChildren(qFlat, ...[...mas].map(n => n.cloneNode()));
+    const total = qTrack.children.length;
+    qTabs.replaceChildren(...[...qTrack.children].map((_, i) => Object.assign(document.createElement("button"), { type: "button", ariaLabel: `Foto ${i + 1} de ${total}`, ariaPressed: String(i === 0) })));
+    qTabs.hidden = total < 2;
     img.style.viewTransitionName = "quick-img";
     btn.classList.add("sin-puesta");
     vt(() => { img.style.viewTransitionName = ""; quick.showModal(); qTrack.scrollTo({ left: 0, behavior: "instant" }); });
@@ -956,10 +887,31 @@ a{color:inherit}
   const $ = id => document.getElementById(id);
   const sec = $("estudio"), stage = $("estudio-stage"), canvas = $("estudio-c"), poster = $("estudio-poster"), estado = $("estudio-estado"), form = $("estudio-form");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // la vista viaja al estudio solo si está en pantalla: si no, cruzaría la página desde fuera
-  addEventListener("pageswap", e => {
-    const r = stage.getBoundingClientRect();
-    stage.style.viewTransitionName = e.viewTransition && e.activation?.entry.url.includes("/prototipo-3d/") && r.bottom > 0 && r.top < innerHeight ? "estudio" : "";
+  // «Abrir el estudio completo» con la hoja: una línea cruza la prenda (0,2 s), se ensancha en franja (0,18 s) y tapa la pantalla
+  // (0,28 s), ya en el negro del estudio; se navega y el estudio la recoge al llegar (prototipo-3d/index.html).
+  // Ctrl/Cmd + clic sigue abriendo otra pestaña; con menos movimiento se navega directo
+  const hoja = document.querySelector(".hoja"), EASE = "cubic-bezier(.77,0,.175,1)";
+  const ins = (t, r, b, l) => `inset(${t}px ${r}px ${b}px ${l}px)`;   // clip-path: inset(arriba derecha abajo izquierda)
+  let porHoja = false, tarda;
+  $("estudio-full").addEventListener("click", async e => {
+    if (reduce || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const href = e.currentTarget.href, c = stage.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+    const cy = Math.min(H * .8, Math.max(H * .2, c.top + c.height * .55)), l = Math.max(0, c.left), r = Math.max(0, W - c.right), banda = Math.min(90, c.height * .14);
+    await hoja.animate([   // `easing` en cada fotograma: cada tramo arranca y frena por su cuenta
+      { clipPath: ins(cy - 1, W - l, H - cy - 1, l), easing: EASE },
+      { clipPath: ins(cy - 1, r, H - cy - 1, l), offset: .3, easing: EASE },
+      { clipPath: ins(cy - banda / 2, r, H - cy - banda / 2, l), offset: .57, easing: EASE, backgroundColor: "#EEEBE6" },
+      { clipPath: ins(0, 0, 0, 0), backgroundColor: "#080808" },
+    ], { duration: 660, fill: "forwards" }).finished;
+    porHoja = true; sessionStorage.setItem("hoja", "1");
+    tarda = setTimeout(() => hoja.classList.add("tarda"), 400);   // si el estudio tarda, se dice qué pasa
+    location.href = href;
+  });
+  addEventListener("pageswap", e => { if (porHoja) e.viewTransition?.skipTransition(); });   // el fundido de página iría encima de la hoja
+  addEventListener("pageshow", e => {   // al volver con «atrás» la página sale de la caché tal como quedó: tapada
+    if (!e.persisted) return;
+    clearTimeout(tarda); porHoja = false; hoja.classList.remove("tarda"); hoja.getAnimations().forEach(a => a.cancel());
   });
   const f = form.elements;
   const pick = () => ({ diseno: f.diseno.value, cut: f.corte.value, color: f.color.value });
@@ -998,7 +950,8 @@ a{color:inherit}
         actualizar(); return;
       }
       visor.run(cerca);
-      window.__estudio = visor;   // para pruebas
+      window.__estudio = visor;   // el taller (mesa, racleta, talla y cotas) lo toma de aquí
+      import("./prototipo-3d/taller.js").catch(() => {});   // sin el taller el 3D sigue sirviendo, sobre el fondo liso
     }
     let p;
     estado.textContent = "";   // desde aquí el aviso de carga es el del visor (carga.js)
@@ -1022,6 +975,7 @@ a{color:inherit}
   }, { rootMargin: "100% 0px" }).observe(stage);
 
   form.addEventListener("change", e => {
+    if (e.target.name === "talla") return;   // la talla la escala el taller; no cambia el modelo
     if (e.target.name === "diseno") f.corte.value = e.target.dataset.corte;   // cada diseño abre en el corte en que se vende
     actualizar();
   });
@@ -1042,7 +996,7 @@ a{color:inherit}
   $("estudio-add").addEventListener("click", () => {
     if (!window.InboundCart) return;
     const s = pick();
-    window.InboundCart.add({ diseno: s.diseno, nombre: form.querySelector("[name=diseno]:checked + span").textContent, corte: s.cut, color: s.color, cantidad: 1 }, $("estudio-add"));
+    window.InboundCart.add({ diseno: s.diseno, nombre: form.querySelector("[name=diseno]:checked + span").textContent, corte: s.cut, color: s.color, talla: f.talla.value, cantidad: 1 }, $("estudio-add"));
   });
 
   // «Pruébala en 3D», «Verla en 3D» y «Estudio»: en vez de salir de la portada, llevan al estudio abierto con esa prenda.
@@ -1060,50 +1014,6 @@ a{color:inherit}
     stage.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     $("estudio-title").focus({ preventScroll: true });
   });
-})();
-</script>
-<script>
-/* Mesa de corte. Provisional: medidas del modelo 3D en talla M y escalado por talla inventado (±2 cm de ancho y ±1,5 cm de largo por talla) */
-(() => {
-  const $ = id => document.getElementById(id);
-  const PX_CM = 866 / 78, CAJA = { w: 792, h: 878 };
-  const CORTES = {
-    oversize: { nombre: 'Oversize', diseno: 'calor', prenda: 'Calor', largo: 78, ancho: 70, cae: 'Pasa la cadera; la costura del hombro cae sobre el brazo.', top: 6, alto: 866, w: 780 },
-    crop:     { nombre: 'Crop top', diseno: 'destello', prenda: 'Destello', largo: 55, ancho: 67, cae: 'Termina arriba del ombligo, a la altura de un tiro alto.', top: 6, alto: 611, w: 748 },
-  };
-  const PASO = { S: -1, M: 0, L: 1, XL: 2 };
-  const cm = n => `${n.toLocaleString('es-CO')} cm`;   // 79,5 cm, con coma
-  const form = $('corte-form'), patron = $('patron'), mesa = $('mesa'), pieza = $('pieza');
-  function medir() {   // la cuadrícula se alinea con el patrón: 1 cm de la mesa = 1 cm de la prenda
-    const px = patron.clientWidth / CAJA.w * PX_CM, r = patron.getBoundingClientRect(), m = mesa.getBoundingClientRect();
-    mesa.style.setProperty('--cm', px + 'px');
-    mesa.style.setProperty('--x0', (r.left - m.left + r.width / 2) + 'px');
-    mesa.style.setProperty('--y0', (r.top - m.top) + 'px');
-    patron.style.setProperty('--h', patron.clientHeight + 'px');
-  }
-  function pintar() {
-    const c = form.c.value, t = form.t.value, d = CORTES[c], k = PASO[t];
-    const largo = d.largo + 1.5 * k, ancho = d.ancho + 2 * k, sx = ancho / d.ancho, sy = largo / d.largo;
-    pieza.style.setProperty('--m', `url(assets/mesa/silueta-${c}.png)`);
-    pieza.style.setProperty('--sx', sx); pieza.style.setProperty('--sy', sy);
-    document.querySelectorAll('.contorno').forEach(i => i.classList.toggle('activo', i.dataset.corte === c));
-    const fl = (d.top + d.alto * sy) / CAJA.h;
-    $('cota-largo').style.setProperty('--f', fl);
-    $('cota-ancho').style.setProperty('--f', d.w * sx / CAJA.w);
-    $('txt-largo').textContent = cm(largo); $('txt-ancho').textContent = cm(ancho);
-    $('dd-largo').textContent = cm(largo); $('dd-ancho').textContent = cm(ancho); $('dd-cae').textContent = d.cae;
-    document.querySelectorAll('.corte-fotos img').forEach(i => i.classList.toggle('activo', i.dataset.corte === c));
-    $('corte-foto-txt').textContent = `${d.prenda}, ${d.nombre.toLowerCase()}`;
-    $('corte-add').textContent = `Añadir en talla ${t}`;
-    $('corte-3d').href = `prototipo-3d/?diseno=${d.diseno}&corte=${encodeURIComponent(d.nombre)}`;
-  }
-  form.addEventListener('change', pintar);
-  $('corte-add').addEventListener('click', e => {
-    const d = CORTES[form.c.value];
-    window.InboundCart?.add({ diseno: d.diseno, nombre: d.prenda, corte: d.nombre, color: 'Negro', talla: form.t.value, cantidad: 1 }, e.currentTarget);
-  });
-  new ResizeObserver(medir).observe(mesa);
-  medir(); pintar();
 })();
 </script>
 <script>

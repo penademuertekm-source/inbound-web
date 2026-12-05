@@ -101,16 +101,62 @@ legend{padding:0;margin-bottom:10px}
   .panel{overflow-y:auto;border-left:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-/* Portada → estudio: la vista 3D de la portada se convierte en la del estudio (Chrome, Edge, Safari; Firefox cambia de página sin más) */
+/* fundido corto entre páginas (el paso desde «Abrir el estudio completo» lo hace la hoja, abajo) */
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
-::view-transition-group(estudio){animation-duration:.45s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
-.stage{view-transition-name:estudio;container-type:size}
-/* Foto fija del diseño mientras llega el 3D. Mismo encuadre que el 3D: caja de 1 × 0,9 m en «contain»; la foto es de 0,8 m de ancho */
-.stage-poster{position:absolute;inset:0;margin:auto;width:calc(min(100cqw, 100cqh * 10 / 9) * .8);height:auto;aspect-ratio:8/9;pointer-events:none;transition:opacity .25s cubic-bezier(.23,1,.32,1)}
+.stage{container-type:size}
+/* Foto fija del diseño mientras llega el 3D. Mismo encuadre que el 3D: caja de 1 × 0,9 m en «contain»; la foto es de 0,8 m de ancho.
+   La foto sale de la portada, donde el taller abre la cámara a zoom 0,8915 para que quepa la XL: aquí se agranda en esa proporción
+   para que la prenda mida lo mismo que el 3D (si cambia CABE en taller.js, cambia este número) */
+.stage-poster{position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(min(100cqw, 100cqh * 10 / 9) * .8 / .8915);height:auto;aspect-ratio:8/9;pointer-events:none;transition:opacity .25s cubic-bezier(.23,1,.32,1)}
 .stage-poster.fuera{opacity:0}
+
+/* Tema oscuro (04-12-2026): el estudio va en el negro de la sección de la portada, con la misma mesa de noche (taller.js).
+   Las tarjetas del Drop son camisetas negras sobre negro: todas llevan un borde tenue y la elegida, el contorno blanco */
+body{background:var(--ink);color:var(--white)}
+:focus-visible{outline-color:var(--white)}
+a{color:var(--white)}
+.muted,.hint{color:rgba(255,255,255,.62)}
+.stage{background:#0B0B0B;box-shadow:0 1px 0 rgba(255,255,255,.12)}
+.stage .btn{background:var(--white);color:var(--ink);border-color:var(--white)}
+.stage .btn[aria-pressed="true"]{background:var(--ink);color:var(--white)}
+.loading{background:#0B0B0B}
+.stage .carga{background:#0B0B0B;color:var(--white)}
+.stage .carga-pista{background:rgba(255,255,255,.14)}
+.stage .carga-tinta,.stage .carga-carro::before{background:var(--white)}
+.taller-cotas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}   /* las cotas y la hoja de la racleta, encima del 3D */
+.block{border-top-color:rgba(255,255,255,.85)}
+@media (min-width:960px){.panel{border-left-color:rgba(255,255,255,.12)}}
+.btn{background:transparent;color:var(--white);border-color:var(--white)}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn-solid,.btn-solid:hover{background:var(--white);color:var(--ink)}
+.chip span{background:transparent;border-color:var(--white)}
+.chip input:checked+span{background:var(--white);color:var(--ink)}
+.chip input:focus-visible+span{outline-color:var(--white)}
+.qty input{background:transparent;color:var(--white);border-color:var(--white)}
+.design{border-color:rgba(255,255,255,.22)}
+.design:hover{border-color:rgba(255,255,255,.55)}
+.design:has(input:checked){border-color:var(--white);box-shadow:0 0 0 1px var(--white)}
+.design:has(input:focus-visible){outline-color:var(--white)}
+/* la nota de giro: con ratón solo para el lector de pantalla; en el celular la escena es baja y tapaba la cota del ancho,
+   así que va en el panel, bajo la entrada */
+.stage-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hint-tactil{display:none;margin:10px 0 0}
+@media (pointer:coarse){.stage-hint{display:none}.hint-tactil{display:block}}
+/* llegada desde la portada: la hoja tapa la página hasta que la mesa está puesta, y se recoge en una línea */
+.hoja{display:none}
+.llega-hoja .hoja{display:block;position:fixed;inset:0;z-index:100;background:var(--ink);pointer-events:none}
 </style>
+<script>
+// antes del primer cuadro: si se llegó con la hoja, la página arranca tapada y sin el fundido de página
+if (sessionStorage.getItem("hoja") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.documentElement.classList.add("llega-hoja");
+  addEventListener("pagereveal", e => e.viewTransition?.skipTransition());
+}
+sessionStorage.removeItem("hoja");
+</script>
 </head>
 <body>
+<div class="hoja" aria-hidden="true"></div>
 <header class="top">
   <a class="logo" href="../index.html" aria-label="INBOUND, volver al inicio"><svg viewBox="0 0 207.3 24" width="124" height="14.4" aria-hidden="true"><use href="../assets/logo-inbound.svg#logo"/></svg></a>
   <a class="back label" href="../index.html#estudio">Volver a la web</a>
@@ -136,6 +182,7 @@ legend{padding:0;margin-bottom:10px}
     <div>
       <h1>Estudio 3D</h1>
       <p class="intro muted">Elige el diseño y el corte. La estampa cae con la tela, como en la prenda que te llega.</p>
+      <p class="hint-tactil muted">Arrastra para girarla y pellizca para acercarte.</p>
     </div>
 
     <div class="block">
@@ -283,6 +330,24 @@ $('spin').addEventListener('click', (e) => {
 });
 
 aplicar(true);
+</script>
+<script type="module" src="taller.js"></script>
+<script>
+// la hoja de la portada se recoge en una línea al centro y sale hacia la derecha cuando la mesa ya está puesta (o a los 2,5 s)
+if (document.documentElement.classList.contains("llega-hoja")) {
+  const hoja = document.querySelector(".hoja"), EASE = "cubic-bezier(.77,0,.175,1)", t0 = performance.now();
+  const ins = (t, r, b, l) => `inset(${t}px ${r}px ${b}px ${l}px)`;
+  const salir = () => {
+    const W = innerWidth, H = innerHeight, cy = H / 2;
+    hoja.animate([
+      { clipPath: ins(0, 0, 0, 0), easing: EASE, backgroundColor: "#080808" },
+      { clipPath: ins(cy - 1, 0, H - cy - 1, 0), offset: .6, easing: EASE, backgroundColor: "#EEEBE6" },   // vuelve a ser la línea clara
+      { clipPath: ins(cy - 1, 0, H - cy - 1, W), backgroundColor: "#EEEBE6" },
+    ], { duration: 520 }).finished.then(() => document.documentElement.classList.remove("llega-hoja"));
+  };
+  const listo = () => window.__taller || performance.now() - t0 > 2500 ? salir() : requestAnimationFrame(listo);
+  listo();
+}
 </script>
 </body>
 </html>

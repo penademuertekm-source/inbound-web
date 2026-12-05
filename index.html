@@ -374,6 +374,7 @@ a{color:inherit}
     /* header transparente sobre la foto mientras dura el zoom; se vuelve negro en cuanto la escena empieza a irse */
     body{timeline-scope:--zoom}
     .site-header{animation:cabecera linear both;animation-timeline:--zoom;animation-range:exit 0% exit 10%}
+    .site-header.open{animation:none}   /* con el menú abierto la cabecera es negra: si no, el hero se ve detrás del logo */
   }
 }
 /* la escala baja en curva (cada tramo aleja lo mismo a la vista), no en línea recta */

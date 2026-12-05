@@ -78,7 +78,20 @@
   .c-reg *{stroke-dasharray:1;stroke-dashoffset:1}
   .c-ok .c-reg *{stroke-dashoffset:0;transition:stroke-dashoffset .3s cubic-bezier(.23,1,.32,1) .08s}
   .c-ok .c-reg circle{transition-delay:.18s}
-  @media (prefers-reduced-motion:reduce){.c-in>span,.c-reg *{transform:none!important;transition:opacity .2s!important;stroke-dashoffset:0}}`;
+  @media (prefers-reduced-motion:reduce){.c-in>span,.c-reg *{transform:none!important;transition:opacity .2s!important;stroke-dashoffset:0}}
+  .cart-paso{display:none;gap:12px}
+  .cart.en-paso .cart-foot>:not(.cart-paso):not(.cart-total):not(.cart-legal){display:none}
+  .cart.en-paso .cart-paso{display:grid}
+  .cart-paso-t{display:flex;align-items:center;gap:10px;margin:0;font-family:var(--display,Archivo,sans-serif);font-stretch:125%;font-weight:900;font-size:18px;text-transform:uppercase;color:var(--ink,#080808)!important;outline:0}
+  .cart-paso-t .c-reg{width:22px;height:22px;flex:none}
+  .cart:not(.c-ok) .cart-paso-t .c-reg{display:none}
+  .cart-paso ol{margin:0;padding-left:22px;display:grid;gap:6px;font-size:15px;color:var(--ink,#080808)}
+  .cart-paso textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--ink,#080808);border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;line-height:1.4;resize:none;background:rgba(133,133,133,.08);color:inherit}
+  .cart-paso-b{display:flex;flex-wrap:wrap;gap:8px}
+  .cart-paso-b .solid{flex:1 1 100%}
+  /* aparece como respuesta al toque: corto, sin hacer esperar. La marca de registro se dibuja como en «Añadido» */
+  @media (prefers-reduced-motion:no-preference){.cart.en-paso .cart-paso{animation:paso-in .2s cubic-bezier(.23,1,.32,1)}}
+  @keyframes paso-in{from{opacity:0;transform:translateY(6px)}}`;
   const style = document.createElement('style'); style.textContent = css; document.head.append(style);
 
   // ---------- Panel ----------
@@ -98,7 +111,23 @@
       ${WHATSAPP ? '<a class="cart-b solid" id="cart-wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>' : ''}
       <button class="cart-b${WHATSAPP ? '' : ' solid'}" type="button" id="cart-ig">Enviar por Instagram</button>
       <p id="cart-status" role="status"></p>
-      <p>Al enviarlo aceptas los <a href="${LEGAL}terminos.html">términos</a> y la <a href="${LEGAL}privacidad.html">política de datos personales</a>.</p>
+      <div class="cart-paso" id="cart-paso">
+        <p class="cart-paso-t" id="cart-paso-t" tabindex="-1"><svg class="c-reg" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1v16M1 9h16" pathLength="1"/><circle cx="9" cy="9" r="5" pathLength="1"/></svg><span id="cart-paso-txt"></span></p>
+        <ol>
+          <li id="cart-paso-1"></li>
+          <li>En nuestro perfil toca <strong>Mensaje</strong>.</li>
+          <li id="cart-paso-3"></li>
+        </ol>
+        <label class="sr-only" for="cart-texto">Tu pedido</label>
+        <textarea id="cart-texto" rows="5" readonly></textarea>
+        <div class="cart-paso-b">
+          <a class="cart-b solid" id="cart-ig-ir" href="${INSTAGRAM}" target="_blank" rel="noopener">Abrir Instagram</a>
+          <button class="cart-b" type="button" id="cart-copiar">Copiar de nuevo</button>
+          <button class="cart-b link" type="button" id="cart-volver">Volver al pedido</button>
+        </div>
+        <p id="cart-paso-status" role="status"></p>
+      </div>
+      <p class="cart-legal">Al enviarlo aceptas los <a href="${LEGAL}terminos.html">términos</a> y la <a href="${LEGAL}privacidad.html">política de datos personales</a>.</p>
     </div></div>`;
   const $ = (id) => dlg.querySelector('#' + id);
   const limpio = (id) => $(id).value.replace(/\s+/g, ' ').trim();
@@ -127,6 +156,7 @@
     $('cart-total').textContent = n ? `${n} ${n === 1 ? 'prenda' : 'prendas'}` : '';
     $('cart-note').textContent = missing ? 'Elige la talla de cada prenda para enviar el pedido.' : 'El pedido va escrito en el mensaje. El precio y el envío te los confirmamos por chat.';
     $('cart-ig').disabled = !n || missing;
+    paso(false);
     syncWa();
     document.querySelectorAll('[data-cart-count]').forEach(el => { el.textContent = n; });
     document.querySelectorAll('[data-cart-open]').forEach(el => el.setAttribute('aria-label', `Carrito, ${n} ${n === 1 ? 'prenda' : 'prendas'}`));
@@ -171,14 +201,34 @@
     save(); render();
   });
 
-  $('cart-ig').addEventListener('click', async () => {
-    const text = message(), status = $('cart-status');
-    let copied = false;
-    try { await navigator.clipboard.writeText(text); copied = true; } catch { /* sin permiso de portapapeles */ }
-    window.open(INSTAGRAM, '_blank', 'noopener');
-    status.textContent = copied ? 'Mensaje copiado. En el perfil de Instagram toca «Mensaje», mantén pulsado y pega.' : 'No se pudo copiar el pedido. Cópialo de aquí y pégalo en el chat:\n' + text;
-    status.style.whiteSpace = 'pre-line';
+  // Instagram no acepta el texto en el enlace: el pedido se copia y la persona lo pega en el DM. Antes de llevarla
+  // a Instagram se le explica cómo, y ella abre Instagram con su propio toque (un enlace, no window.open tras una
+  // espera: los navegadores del celular bloquean abrir otra app si no viene directo de un toque)
+  const copiar = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
+  function paso(on, copied) {
+    if (!on) { dlg.classList.remove('en-paso', 'c-ok'); return; }
+    $('cart-texto').value = message();
+    $('cart-paso-txt').textContent = copied ? 'Tu pedido está copiado' : 'Copia tu pedido';
+    // en el celular se mantiene pulsado; en el computador, teclado
+    const tactil = matchMedia('(pointer: coarse)').matches;
+    $('cart-paso-1').innerHTML = copied ? 'Toca <strong>Abrir Instagram</strong>.'
+      : tactil ? 'Mantén pulsado el texto de abajo, elige <strong>Copiar</strong> y toca <strong>Abrir Instagram</strong>.'
+      : 'Copia el texto de abajo (ya está seleccionado) con <strong>Ctrl+C</strong> o <strong>⌘C</strong> y abre Instagram.';
+    $('cart-paso-3').innerHTML = tactil ? 'Mantén pulsado el campo de texto, elige <strong>Pegar</strong> y envíalo.'
+      : 'Pega el pedido con <strong>Ctrl+V</strong> o <strong>⌘V</strong> y envíalo.';
+    $('cart-paso-status').textContent = '';
+    dlg.classList.remove('c-ok'); dlg.classList.add('en-paso');
+    void dlg.offsetWidth; if (copied) dlg.classList.add('c-ok');   // la marca se dibuja solo si de verdad se copió
+    $('cart-paso-t').focus();
+    if (!copied) $('cart-texto').select();
+  }
+  $('cart-ig').addEventListener('click', async () => { paso(true, await copiar(message())); });
+  $('cart-copiar').addEventListener('click', async () => {
+    const ok = await copiar($('cart-texto').value);
+    if (!ok) $('cart-texto').select();
+    $('cart-paso-status').textContent = ok ? 'Copiado otra vez.' : (matchMedia('(pointer: coarse)').matches ? 'No se pudo copiar. Mantén pulsado el texto y elige Copiar.' : 'No se pudo copiar. El texto ya está seleccionado: cópialo con Ctrl+C o ⌘C.');
   });
+  $('cart-volver').addEventListener('click', () => { paso(false); $('cart-ig').focus(); });
 
   function open() { $('cart-status').textContent = ''; render(); if (!dlg.open) dlg.showModal(); }
   // El botón que añadió dice «Añadido» y dibuja una marca de registro; el carrito se abre después, para que se vea

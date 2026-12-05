@@ -2,8 +2,9 @@
 // por WhatsApp o Instagram y el precio y la entrega se confirman por chat. Se guarda en localStorage (si el navegador lo
 // bloquea, el carrito funciona igual mientras la página esté abierta).
 (() => {
-  const WHATSAPP = '';   // número con prefijo de país, solo dígitos (p. ej. 57300…). Vacío: el botón de WhatsApp no se muestra
-  const INSTAGRAM = 'https://ig.me/m/inbound.st';
+  const WHATSAPP = '573176898786';   // número con prefijo de país, solo dígitos (p. ej. 57300…). Vacío: el botón de WhatsApp no se muestra
+  const INSTAGRAM = 'https://www.instagram.com/inbound.st/';   // el perfil, no ig.me: Meta no admite ig.me en Instagram Web y responde con error
+  const LEGAL = new URL('legal/', document.currentScript.src).href;   // la portada y el estudio lo cargan desde carpetas distintas
   const TALLAS = ['S', 'M', 'L', 'XL'];   // provisional hasta que el cliente confirme las tallas
   const KEY = 'inbound-carrito';
   const KEY_DATOS = 'inbound-datos';   // nombre y ciudad, solo si la persona marca «Recordar»
@@ -97,6 +98,7 @@
       ${WHATSAPP ? '<a class="cart-b solid" id="cart-wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>' : ''}
       <button class="cart-b${WHATSAPP ? '' : ' solid'}" type="button" id="cart-ig">Enviar por Instagram</button>
       <p id="cart-status" role="status"></p>
+      <p>Al enviarlo aceptas los <a href="${LEGAL}terminos.html">términos</a> y la <a href="${LEGAL}privacidad.html">política de datos personales</a>.</p>
     </div></div>`;
   const $ = (id) => dlg.querySelector('#' + id);
   const limpio = (id) => $(id).value.replace(/\s+/g, ' ').trim();
@@ -174,7 +176,7 @@
     let copied = false;
     try { await navigator.clipboard.writeText(text); copied = true; } catch { /* sin permiso de portapapeles */ }
     window.open(INSTAGRAM, '_blank', 'noopener');
-    status.textContent = copied ? 'Mensaje copiado. En el chat de Instagram, mantén pulsado y pega.' : 'No se pudo copiar el pedido. Cópialo de aquí y pégalo en el chat:\n' + text;
+    status.textContent = copied ? 'Mensaje copiado. En el perfil de Instagram toca «Mensaje», mantén pulsado y pega.' : 'No se pudo copiar el pedido. Cópialo de aquí y pégalo en el chat:\n' + text;
     status.style.whiteSpace = 'pre-line';
   });
 

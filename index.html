@@ -149,7 +149,7 @@ a{color:inherit}
   .logo svg{width:124px}
   .menu-btn{display:inline-flex;align-items:center}
   /* Menú del celular (versión 2 ajustada, 04-12-2026): tres franjas que llenan el panel, oscuro, claro y oscuro.
-     Drops con la foto de Destello y el nombre grande; Mesa de corte con la foto fija de la prenda sobre la mesa (05-12: la sección de la portada vuelve a llamarse así; el estudio completo sigue siendo «Estudio 3D»).
+     Drops con la foto de Destello y el nombre grande; Mesa de corte sobre la base cuadriculada del estudio, con la camiseta recortada del 3D (05-12: la sección de la portada vuelve a llamarse así; el estudio completo sigue siendo «Estudio 3D»).
      La sección en la que estás se subraya (aria-current, lo pone el mismo observador de la barra de escritorio) */
   .nav{position:fixed;inset:var(--cab) 0 0;z-index:-1;display:grid;grid-template-rows:1.3fr 1fr auto;place-items:stretch;gap:0;background:var(--ink);visibility:hidden;transition:visibility 0s .2s}
   .site-header.open .nav{visibility:visible;transition-delay:0s}
@@ -166,8 +166,18 @@ a{color:inherit}
   .f-drop .n{font-size:min(64px,16vw)}
   .nav .f-fila{display:grid;grid-template-columns:1fr 46%;align-items:center;gap:12px;padding:0 var(--gutter)}
   .f-fila .n{font-size:min(26px,6.8vw)}
-  .nav .f-estudio{background:#0B0B0B;border-top:1px solid var(--line-light)}   /* el mismo fondo de la foto fija, para que no se vea el recuadro */
-  .f-estudio > img{justify-self:center;height:86%;width:auto;max-width:100%;min-height:0}
+  /* Mesa de corte: el fondo es la base del estudio (gris #2E2D2B, cuadrícula de 1 cm, más marcada cada 5 y cada 10),
+     cuadrada desde la esquina de la franja, con la regla arriba y el foco sobre la camiseta recortada del 3D */
+  .nav .f-estudio{--cm:8px;--l:235,228,214;border-top:1px solid var(--line-light);background-color:#2E2D2B;
+    background-image:radial-gradient(ellipse 62% 95% at 77% 55%,rgba(0,0,0,0) 30%,rgba(0,0,0,.6) 100%),
+      linear-gradient(rgba(var(--l),.3) 1px,transparent 0),linear-gradient(90deg,rgba(var(--l),.3) 1px,transparent 0),
+      linear-gradient(rgba(var(--l),.15) 1px,transparent 0),linear-gradient(90deg,rgba(var(--l),.15) 1px,transparent 0),
+      linear-gradient(rgba(var(--l),.07) 1px,transparent 0),linear-gradient(90deg,rgba(var(--l),.07) 1px,transparent 0);
+    background-size:100% 100%,calc(var(--cm) * 10) calc(var(--cm) * 10),calc(var(--cm) * 10) calc(var(--cm) * 10),
+      calc(var(--cm) * 5) calc(var(--cm) * 5),calc(var(--cm) * 5) calc(var(--cm) * 5),var(--cm) var(--cm),var(--cm) var(--cm)}
+  .f-estudio .regla{position:absolute;top:0;left:0;z-index:-1;display:flex;font-family:var(--mono);font-stretch:75%;font-size:9px;line-height:1;color:rgba(235,228,214,.7);pointer-events:none}
+  .f-estudio .regla span{width:calc(var(--cm) * 10);padding:5px 0 0 3px}
+  .f-estudio > img{justify-self:center;height:80%;width:auto;max-width:100%;min-height:0;filter:drop-shadow(0 10px 12px rgba(0,0,0,.55))}
   .nav .nav-pie{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px var(--gutter) 6px;color:var(--white)}
   .nav-pie a{display:inline-flex;align-items:center;min-height:44px}
   /* subrayado de la sección actual */
@@ -522,7 +532,7 @@ a{color:inherit}
   <a class="logo" href="#top" aria-label="INBOUND, inicio"><svg viewBox="0 0 207.3 24" aria-hidden="true"><use href="#logo-inbound"/></svg></a>
   <nav class="nav" id="site-nav" aria-label="Secciones">
     <a class="f f-drop" href="#drop" data-sec="drop" style="--i:0"><img class="vis" src="assets/ig/calle-destello.webp" alt="" loading="lazy" width="864" height="1080"><span class="txt"><span class="n">Drops</span><span class="dato" aria-hidden="true">3 diseños</span><span class="dato-m" aria-hidden="true">Drop 001, 3 diseños</span></span></a>
-    <a class="f f-fila f-estudio" href="#estudio" data-sec="estudio" style="--i:1"><span class="txt"><span class="n">Mesa de<br class="br-m"> corte</span><span class="dato" aria-hidden="true">en cm</span><span class="dato-m" aria-hidden="true">Oversize y crop top, en cm</span></span><img class="vis" src="assets/estudio-poster-siluetas.webp" alt="" loading="lazy"></a>
+    <a class="f f-fila f-estudio" href="#estudio" data-sec="estudio" style="--i:1"><span class="txt"><span class="n">Mesa de<br class="br-m"> corte</span><span class="dato" aria-hidden="true">en cm</span><span class="dato-m" aria-hidden="true">Oversize y crop top, en cm</span></span><span class="vis regla" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span></span><img class="vis" src="assets/menu-mesa-calor.webp" alt="" loading="lazy" width="540" height="599"></a>
     <div class="nav-pie data"><a href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">@inbound.st</a><a href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Escríbenos por DM</a></div>
   </nav>
   <div class="lado">

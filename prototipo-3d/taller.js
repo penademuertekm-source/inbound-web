@@ -114,7 +114,8 @@ function antes() {
   base.quaternion.copy(camera.quaternion); base.scale.set(k, k, 1);
   // la talla XL con su cota del ancho debajo tiene que caber: si la vista no llega, la cámara se abre (igual para todas las tallas)
   // (solo en la portada: en el estudio completo la distancia la elige quien mira, y abrir la cámara le pelearía el zoom)
-  const z = EMBEBIDO ? Math.min(1, Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist / (TARGET.y - CABE)) : 1;
+  // con la distancia del encuadre y no la actual: al «Acercar» la cámara no se abre para compensar
+  const z = EMBEBIDO ? Math.min(1, Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * visor.fit() / (TARGET.y - CABE)) : 1;
   if (Math.abs(camera.zoom - z) > 1e-3) { camera.zoom = z; camera.updateProjectionMatrix(); }
   for (const [l, p] of direccionales) l.position.copy(p).applyQuaternion(giro);
   foco.position.copy(FOCO).applyQuaternion(giro).add(TARGET); foco.target.position.copy(TARGET);
@@ -148,7 +149,9 @@ function cotas() {
     ctx.strokeStyle = E.cota; ctx.lineWidth = 2 * dpr; ctx.stroke(); ctx.restore();
   }
   const frente = Math.abs(Math.cos(theta));   // solo de frente o de espaldas: a mitad de giro la silueta no mide eso
-  const a = Math.min(1, Math.max(0, (frente - .985) / .015)) * Math.min(1, Math.max(0, (.12 - inclinada) / .04)) * (1 - oculto);
+  // con «Acercar» la prenda no cabe y las cotas se salen del lienzo: se apagan al empezar a acercarse
+  const lejos = EMBEBIDO ? Math.min(1, Math.max(0, (camera.position.distanceTo(TARGET) / visor.fit() - .85) / .1)) : 1;
+  const a = Math.min(1, Math.max(0, (frente - .985) / .015)) * Math.min(1, Math.max(0, (.12 - inclinada) / .04)) * (1 - oculto) * lejos;
   if (!a || !modelo) return;
   ctx.globalAlpha = a; ctx.lineWidth = 1.5 * dpr; ctx.lineJoin = 'round';
   ctx.font = `600 ${12 * dpr}px "Martian Mono", monospace`; ctx.textBaseline = 'middle';

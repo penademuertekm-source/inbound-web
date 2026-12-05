@@ -98,7 +98,8 @@ export function crearVisor(canvas, { embebido = false } = {}) {
     return Math.max(0.45 / t, halfW / (t * camera.aspect)) * 1.05;
   }
   const sphere = new THREE.Spherical();
-  const viewSph = (view) => new THREE.Spherical().setFromVector3(new THREE.Vector3(0, -0.3, (view === 'front' ? 1 : -1) * fitDistance()).sub(TARGET));
+  const CERCA = 0.55;   // «Acercar» de la portada: la cámara a 55 % del encuadre, la estampa llena el lienzo
+  const viewSph = (view) => new THREE.Spherical().setFromVector3(new THREE.Vector3(0, -0.3, (view === 'front' ? 1 : -1) * fitDistance() * (state.cerca ? CERCA : 1)).sub(TARGET));
   function resize() {
     const { clientWidth: w, clientHeight: h } = stage;
     if (!w || !h) return;
@@ -106,7 +107,7 @@ export function crearVisor(canvas, { embebido = false } = {}) {
     camera.aspect = w / h; camera.updateProjectionMatrix(); invalidate();
     controls.minDistance = fitDistance() * 0.45; controls.maxDistance = fitDistance() * 1.6;
     if (embebido) {
-      sphere.setFromVector3(camera.position.clone().sub(TARGET)); sphere.radius = fitDistance(); camera.position.setFromSpherical(sphere).add(TARGET);
+      sphere.setFromVector3(camera.position.clone().sub(TARGET)); sphere.radius = viewSph('front').radius; camera.position.setFromSpherical(sphere).add(TARGET);
       // solo gira alrededor: un dedo que baja la página no inclina la prenda antes de que el navegador tome el scroll
       controls.minPolarAngle = controls.maxPolarAngle = viewSph('front').phi;
     }
@@ -131,6 +132,8 @@ export function crearVisor(canvas, { embebido = false } = {}) {
     tween = { from, d, to, t0: performance.now(), dur: dur || Math.max(250, 800 * Math.abs(d) / Math.PI) };
   }
   function goView(view) { state.view = view; tweenTo(viewSph(view)); }
+  // acerca o aleja sin girar: solo cambia la distancia (sin rueda ni pellizco, que en la portada le quitarían el scroll a la página)
+  function acercar(on) { state.cerca = on; const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(TARGET)); s.radius = viewSph('front').radius; tweenTo(s, 450); }
   function turn(rad) { const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(TARGET)); s.theta += rad; tweenTo(s); }
   // Presentación: un vaivén de 40° que vuelve al mismo encuadre (el de la foto fija); dice «esto gira» sin girar sin fin
   function present() {
@@ -380,7 +383,7 @@ export function crearVisor(canvas, { embebido = false } = {}) {
   const spin = (on) => { controls.autoRotate = on; controls.autoRotateSpeed = 4; };
 
   // scene, camera, shirt, invalidate y TARGET: para taller.js, que monta la mesa de corte, la racleta y las cotas encima
-  return { state, start, set, goView, turn, present, spin, run, loadCut, renderer, controls, PANEL, scene, camera, shirt, invalidate, TARGET, get panels() { return panels; } };
+  return { state, start, set, goView, turn, acercar, fit: fitDistance, present, spin, run, loadCut, renderer, controls, PANEL, scene, camera, shirt, invalidate, TARGET, get panels() { return panels; } };
 }
 
 // ---------- Geometría del patrón ----------

@@ -46,8 +46,8 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
-section[id],#drop-002{scroll-margin-top:63px}
-@media (max-width:599px){section[id],#drop-002{scroll-margin-top:110px}}
+section[id]{scroll-margin-top:63px}
+@media (max-width:599px){section[id]{scroll-margin-top:110px}}
 body{margin:0;background:var(--ink);color:var(--white);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%;height:auto}
 a{color:inherit}
@@ -149,7 +149,7 @@ a{color:inherit}
   .logo svg{width:124px}
   .menu-btn{display:inline-flex;align-items:center}
   /* Menú del celular (versión 2 ajustada, 04-12-2026): tres franjas que llenan el panel, oscuro, claro y oscuro.
-     Drops con la foto de Destello y el nombre grande; Mesa de corte sobre la base cuadriculada del estudio, con la camiseta recortada del 3D (05-12: la sección de la portada vuelve a llamarse así; el estudio completo sigue siendo «Estudio 3D»).
+     Drops con la foto de Destello y el nombre grande; Mesa de corte sobre la base cuadriculada del estudio, con la camiseta recortada del 3D (05-12: la sección de la portada vuelve a llamarse así; el 05-12 el Estudio 3D aparte se retiró y la Mesa de corte quedó como el único 3D).
      La sección en la que estás se subraya (aria-current, lo pone el mismo observador de la barra de escritorio) */
   .nav{position:fixed;inset:var(--cab) 0 0;z-index:-1;display:grid;grid-template-rows:1.3fr 1fr auto;place-items:stretch;gap:0;background:var(--ink);visibility:hidden;transition:visibility 0s .2s}
   .site-header.open .nav{visibility:visible;transition-delay:0s}
@@ -302,7 +302,8 @@ a{color:inherit}
    Primero la prenda sola (fotos del cliente con el fondo llevado al --tint y la prenda a la misma escala); al pasar el mouse, la modelo con esa prenda (04-12) */
 .drop-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--s2) var(--s4);max-width:none;margin-bottom:var(--s6)}
 .drop-head .lede{margin:var(--s3) 0 0}
-.drop-head .hero-link{font-size:17px}
+.drop-ig{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3) var(--s4);margin-top:var(--s8);padding-top:var(--s6);border-top:1px solid var(--line-light)}
+.drop-ig .lede{margin:0;max-width:34ch}
 .tienda{list-style:none;margin:0 calc(var(--gutter) * -1);padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s6) 4px}
 .product{display:flex;flex-direction:column;gap:10px}
 .product p{margin:0}
@@ -478,11 +479,6 @@ a{color:inherit}
 .estudio-panel .field{gap:0}
 .estudio-panel legend,.estudio-panel .hint{color:rgba(255,255,255,.62)}
 #estudio .lede{color:rgba(255,255,255,.72)}
-/* Paso al estudio completo (idea de VPLOSS, en clave de racleta): una línea clara cruza la prenda, se ensancha en franja y se
-   oscurece hasta el negro del estudio al tapar la pantalla; el estudio la recoge en línea y la saca (prototipo-3d/index.html) */
-.hoja{position:fixed;inset:0;z-index:100;background:var(--tint);pointer-events:none;clip-path:inset(50% 100% 50% 0);display:grid;place-items:center}
-.hoja span{font:600 12px/1 var(--mono);letter-spacing:.02em;color:var(--ink);opacity:0;transition:opacity .2s}
-.hoja.tarda span{opacity:1;color:var(--white)}
 .estudio-panel .fit{margin-top:10px}
 #estudio-spec{min-height:1.55em} /* la medida de la estampa llega con el 3D: sin salto */
 .estudio-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
@@ -555,8 +551,8 @@ a{color:inherit}
       <div class="hero-copy">
         <h1 id="hero-title" class="display" lang="en" style="--n:5">Stare back.</h1>
         <div class="hero-pie">
-          <p class="hero-detalle">Calor, oversize de 310 GSM<span class="data">Drop 002</span></p>
-          <div class="hero-actions"><a class="btn btn-solid" href="#drop-002">Ver el Drop 002</a><a class="hero-link" href="prototipo-3d/?diseno=calor&amp;corte=Oversize">Pruébala en 3D</a></div>
+          <p class="hero-detalle">Calor, oversize de 310 GSM<span class="data">Drop 001</span></p>
+          <div class="hero-actions"><a class="btn btn-solid" href="#drop">Ver el Drop 001</a><a class="hero-link" href="?diseno=calor&amp;corte=Oversize#estudio">Ponla en la mesa</a></div>
         </div>
       </div>
     </div>
@@ -582,7 +578,6 @@ a{color:inherit}
         <h2 id="drop-title" class="display h2" lang="en">Drop 001</h2>
         <p class="lede muted">Primera tirada. Pocas unidades por diseño. Añádela al carrito y envíanos el pedido por chat.</p>
       </div>
-      <a class="hero-link" href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Más fotos en @inbound.st</a>
     </div>
     <ul class="tienda">
       <li class="product">
@@ -591,7 +586,7 @@ a{color:inherit}
           <div class="product-meta"><h3 class="h3">Siluetas</h3><span class="data">IB-001</span></div>
           <p class="data">Oversize, algodón 310 GSM</p>
           <p class="muted fit">Holgada y larga, con el hombro caído.</p>
-          <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="siluetas" data-nombre="Siluetas" data-corte="Oversize">Añadir al carrito</button><a href="prototipo-3d/?diseno=siluetas&amp;corte=Oversize">Verla en 3D</a></div>
+          <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="siluetas" data-nombre="Siluetas" data-corte="Oversize">Añadir al carrito</button><a href="?diseno=siluetas&amp;corte=Oversize#estudio">Ponla en la mesa</a></div>
         </div>
       </li>
       <li class="product">
@@ -600,19 +595,23 @@ a{color:inherit}
           <div class="product-meta"><h3 class="h3">Destello</h3><span class="data">IB-002</span></div>
           <p class="data">Crop top, algodón 310 GSM</p>
           <p class="muted fit">Corta por encima de la cintura, ancha y de caída recta.</p>
-          <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="destello" data-nombre="Destello" data-corte="Crop top">Añadir al carrito</button><a href="prototipo-3d/?diseno=destello&amp;corte=Crop%20top">Verla en 3D</a></div>
+          <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="destello" data-nombre="Destello" data-corte="Crop top">Añadir al carrito</button><a href="?diseno=destello&amp;corte=Crop%20top#estudio">Ponla en la mesa</a></div>
         </div>
       </li>
-      <li class="product" id="drop-002">
+      <li class="product">
         <button class="quick" type="button" aria-label="Ver Calor de cerca"><img src="assets/drop/anonimo-sola-frente.webp" alt="Oversize Calor negra con un rostro que mira hacia arriba, en naranja y azul, entre las palabras INBOUND y STUDIOS." loading="lazy" width="1000" height="1250"><img class="puesta" src="assets/drop/anonimo-modelo-frente.webp" alt="" loading="lazy" width="1000" height="1250"></button><template class="galeria"><img src="assets/drop/anonimo-modelo-frente.webp" alt="Un chico con la oversize Calor, con las manos en los bolsillos." width="1000" height="1250"><img src="assets/drop/anonimo-modelo-espalda.webp" alt="El mismo chico de espaldas: la espalda es lisa." width="1000" height="1250"></template>
         <div class="ficha">
-          <div class="product-meta"><h3 class="h3">Calor</h3><span class="data">Drop 002</span></div>
+          <div class="product-meta"><h3 class="h3">Calor</h3><span class="data">IB-003</span></div>
           <p class="data">Oversize, algodón 310 GSM</p>
           <p class="muted fit">Holgada y larga, con el hombro caído.</p>
-          <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="calor" data-nombre="Calor" data-corte="Oversize">Añadir al carrito</button><a href="prototipo-3d/?diseno=calor&amp;corte=Oversize">Verla en 3D</a></div>
+          <div class="product-actions"><button class="btn btn-solid" type="button" data-add data-diseno="calor" data-nombre="Calor" data-corte="Oversize">Añadir al carrito</button><a href="?diseno=calor&amp;corte=Oversize#estudio">Ponla en la mesa</a></div>
         </div>
       </li>
     </ul>
+    <div class="drop-ig">
+      <p class="lede">Más fotos puestas y de cerca de cada estampa, en Instagram.</p>
+      <a class="btn btn-solid" href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Ver más en @inbound.st</a>
+    </div>
   </section>
 
 
@@ -631,6 +630,7 @@ a{color:inherit}
             <button class="btn" type="button" data-view="back" aria-pressed="false">Espalda</button>
           </div>
           <button class="btn" type="button" id="estudio-spin" aria-pressed="false">Girar</button>
+          <button class="btn" type="button" id="estudio-acercar" aria-pressed="false">Acercar</button>
         </div>
         <p class="estudio-hint data" id="estudio-hint"><span class="fino">Arrastra o usa las flechas para girarla</span><span class="tactil">Desliza de lado para girarla</span></p>
         <p class="estudio-estado data" id="estudio-estado" role="status"></p>
@@ -679,14 +679,11 @@ a{color:inherit}
         <p class="hint" id="estudio-spec" aria-live="polite"></p>
         <div class="estudio-acciones">
           <button class="btn btn-solid" type="button" id="estudio-add">Añadir en talla M</button>
-          <a class="hero-link" id="estudio-full" href="prototipo-3d/?diseno=calor&amp;corte=Oversize">Abrir el estudio completo</a>
         </div>
-        <p class="hint">Medidas del modelo 3D, por confirmar con la tabla de tallas. En el estudio completo puedes acercarte a la estampa.</p>
+        <p class="hint">Medidas del modelo 3D, por confirmar con la tabla de tallas. Con «Acercar» ves la estampa de cerca.</p>
       </form>
     </div>
   </section>
-
-  <div class="hoja" aria-hidden="true"><span>Abriendo el estudio</span></div>
 
   <!-- Ficha rápida del Drop (Fase 3b): se rellena desde la ficha pulsada -->
   <dialog class="quick-view" id="quick" aria-labelledby="quick-title">
@@ -716,7 +713,7 @@ a{color:inherit}
       <h2 class="data">Explora</h2>
       <ul>
         <li><a href="#drop">Drop 001</a></li>
-        <li><a href="prototipo-3d/">Estudio 3D</a></li>
+        <li><a href="#estudio">Mesa de corte</a></li>
       </ul>
     </div>
     <div>
@@ -903,32 +900,6 @@ a{color:inherit}
   const $ = id => document.getElementById(id);
   const sec = $("estudio"), stage = $("estudio-stage"), canvas = $("estudio-c"), poster = $("estudio-poster"), estado = $("estudio-estado"), form = $("estudio-form");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // «Abrir el estudio completo» con la hoja: una línea cruza la prenda (0,2 s), se ensancha en franja (0,18 s) y tapa la pantalla
-  // (0,28 s), ya en el negro del estudio; se navega y el estudio la recoge al llegar (prototipo-3d/index.html).
-  // Ctrl/Cmd + clic sigue abriendo otra pestaña; con menos movimiento se navega directo
-  const hoja = document.querySelector(".hoja"), EASE = "cubic-bezier(.77,0,.175,1)";
-  const ins = (t, r, b, l) => `inset(${t}px ${r}px ${b}px ${l}px)`;   // clip-path: inset(arriba derecha abajo izquierda)
-  let porHoja = false, tarda;
-  $("estudio-full").addEventListener("click", async e => {
-    if (reduce || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    const href = e.currentTarget.href, c = stage.getBoundingClientRect(), W = innerWidth, H = innerHeight;
-    const cy = Math.min(H * .8, Math.max(H * .2, c.top + c.height * .55)), l = Math.max(0, c.left), r = Math.max(0, W - c.right), banda = Math.min(90, c.height * .14);
-    await hoja.animate([   // `easing` en cada fotograma: cada tramo arranca y frena por su cuenta
-      { clipPath: ins(cy - 1, W - l, H - cy - 1, l), easing: EASE },
-      { clipPath: ins(cy - 1, r, H - cy - 1, l), offset: .3, easing: EASE },
-      { clipPath: ins(cy - banda / 2, r, H - cy - banda / 2, l), offset: .57, easing: EASE, backgroundColor: "#EEEBE6" },
-      { clipPath: ins(0, 0, 0, 0), backgroundColor: "#080808" },
-    ], { duration: 660, fill: "forwards" }).finished;
-    porHoja = true; sessionStorage.setItem("hoja", "1");
-    tarda = setTimeout(() => hoja.classList.add("tarda"), 400);   // si el estudio tarda, se dice qué pasa
-    location.href = href;
-  });
-  addEventListener("pageswap", e => { if (porHoja) e.viewTransition?.skipTransition(); });   // el fundido de página iría encima de la hoja
-  addEventListener("pageshow", e => {   // al volver con «atrás» la página sale de la caché tal como quedó: tapada
-    if (!e.persisted) return;
-    clearTimeout(tarda); porHoja = false; hoja.classList.remove("tarda"); hoja.getAnimations().forEach(a => a.cancel());
-  });
   const f = form.elements;
   const pick = () => ({ diseno: f.diseno.value, cut: f.corte.value, color: f.color.value });
   let mod = null, visor = null, sin3d = false, cerca = false, cargando = null;
@@ -941,7 +912,6 @@ a{color:inherit}
   }
   async function actualizar() {
     const s = pick();
-    $("estudio-full").href = `prototipo-3d/?diseno=${s.diseno}&corte=${encodeURIComponent(s.cut)}`;
     $("estudio-corte").textContent = form.querySelector("[name=corte]:checked").dataset.hint + " Algodón 310 GSM, en negro.";
     if (sin3d) { poster.src = `assets/estudio-poster-${s.diseno}.webp`; poster.alt = ""; return; }
     if (!stage.classList.contains("listo")) {   // al terminar de cargar se lee lo elegido; si la carga falló, se reintenta
@@ -1004,6 +974,10 @@ a{color:inherit}
     const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
     visor.spin(on); e.currentTarget.setAttribute("aria-pressed", String(on));
   });
+  $("estudio-acercar").addEventListener("click", e => {
+    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+    visor.acercar(on); e.currentTarget.setAttribute("aria-pressed", String(on));
+  });
   canvas.addEventListener("vista", () => escribir(visor.state.printed));
   canvas.addEventListener("keydown", e => {
     if (!visor || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
@@ -1015,18 +989,21 @@ a{color:inherit}
     window.InboundCart.add({ diseno: s.diseno, nombre: form.querySelector("[name=diseno]:checked + span").textContent, corte: s.cut, color: s.color, talla: f.talla.value, cantidad: 1 }, $("estudio-add"));
   });
 
-  // «Pruébala en 3D», «Verla en 3D» y «Estudio»: en vez de salir de la portada, llevan al estudio abierto con esa prenda.
-  // Sin JS siguen abriendo el estudio completo
+  // «Ponla en la mesa» y «Mesa de corte»: bajan a la mesa con esa prenda puesta, sin recargar la portada.
+  // ?diseno=…&corte=… en la dirección (enlace compartido, el estudio viejo que redirige aquí, o sin JS) la deja elegida al abrir
+  function elegir(q) {
+    if (!q.get("diseno")) return false;
+    f.diseno.value = q.get("diseno");   // un valor que no existe no marca nada
+    f.corte.value = q.get("corte") || form.querySelector("[name=diseno]:checked")?.dataset.corte || "Oversize";
+    return true;
+  }
+  elegir(new URLSearchParams(location.search));
   document.addEventListener("click", e => {
-    const a = e.target.closest('a[href^="prototipo-3d/"], a[href="#estudio"]');
+    const a = e.target.closest('a[href*="#estudio"]');
     if (!a || sec.contains(a) || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    const q = new URL(a.href).searchParams;
-    if (q.get("diseno")) {
-      f.diseno.value = q.get("diseno");   // un valor que no existe no marca nada
-      f.corte.value = q.get("corte") || form.querySelector("[name=diseno]:checked").dataset.corte;
-      actualizar();
-    }
+    const h = a.getAttribute("href");   // la del enlace, no la de la página: «#estudio» solo no cambia lo elegido
+    if (elegir(new URLSearchParams(h.slice(0, h.indexOf("#"))))) actualizar();
     stage.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     $("estudio-title").focus({ preventScroll: true });
   });

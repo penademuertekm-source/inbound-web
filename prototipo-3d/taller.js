@@ -1,5 +1,5 @@
 // El taller del Estudio 3D: monta sobre el visor una mesa de corte oscura con cuadrícula en cm, un foco sobre la prenda,
-// el cambio de corte con la racleta (sale una prenda, entra la otra), la talla y las cotas de largo y de manga a manga.
+// el cambio de corte con la racleta (sale una prenda, entra la otra), la talla y la cota del largo.
 // Lo cargan la portada (visor en window.__estudio, modo embebido) y el estudio completo (window.__inbound).
 // Lo que es solo de la portada (medidas, foto con modelo, botón «Añadir») se salta si no está.
 import * as THREE from 'three';
@@ -17,9 +17,13 @@ const $ = id => document.getElementById(id);
 const E = { fondo: '#2E2D2B', linea: '235,228,214', lineaA: 1, num: 'rgba(235,228,214,.7)', vineta: .85,
   foco: ['#FFE6C9', 12], dir: .14, bg: '#0B0B0B', cota: '#fff', halo: 'rgba(0,0,0,.55)' };
 
-// ---------- Medidas: del modelo 3D en talla M; las demás tallas con el escalado provisional de la Mesa (±2 cm de ancho, ±1,5 de largo) ----------
+// ---------- Medidas: la tabla del cliente (09-12) donde la hay; si no, el modelo 3D con el escalado provisional (±2 cm de ancho, ±1,5 de largo) ----------
+// Con tabla, la prenda se escala igual en todo (la estampa no se deforma) hasta medir el largo de la tabla. El ancho de la tabla es
+// con la camiseta en plano: el 3D tiene volumen y de frente mide ~42 cm donde la tabla dice 57; por eso no se dibuja, va en el panel
+const TABLA = { 'Oversize': {
+  S: { ancho: 55, largo: 72, mancho: 19, mlargo: 20 }, M: { ancho: 57, largo: 74, mancho: 20, mlargo: 21 },
+  L: { ancho: 59, largo: 76, mancho: 21, mlargo: 22 }, XL: { ancho: 62, largo: 79, mancho: 23, mlargo: 24 } } };
 const PASO = { S: -1, M: 0, L: 1, XL: 2 };
-const CAE = { 'Oversize': 'Pasa la cadera; la costura del hombro cae sobre el brazo.', 'Crop top': 'Termina arriba del ombligo, a la altura de un tiro alto.' };
 function medir(model) {   // bajo del cuerpo y ancho de manga a manga, en metros (el GLB viene en metros, sin transformaciones)
   let bajo = 0, x0 = 0, x1 = 0;
   model.traverse(o => {
@@ -33,7 +37,11 @@ function medir(model) {   // bajo del cuerpo y ancho de manga a manga, en metros
 const medidas = {};
 let talla = 'M';
 const vis = { bajo: -0.777, ancho: 0.674, sx: 1, sy: 1 };   // lo que se dibuja ahora mismo (cambia durante la transición)
-const escala = t => ({ sx: 1 + 0.02 * PASO[t] / vis.anchoM, sy: 1 + 0.015 * PASO[t] / -vis.bajoM });
+const escala = t => {
+  const T = TABLA[state.cut]?.[t];
+  if (T) { const s = T.largo / 100 / -vis.bajoM; return { sx: s, sy: s }; }
+  return { sx: 1 + 0.02 * PASO[t] / vis.anchoM, sy: 1 + 0.015 * PASO[t] / -vis.bajoM };
+};
 
 // ---------- La base ----------
 const D_BASE = 0.4;   // detrás del centro de la prenda: al girarla, ni la manga la toca
@@ -149,7 +157,7 @@ function cotas() {
   if (!a || !modelo) return;
   ctx.globalAlpha = a; ctx.lineWidth = 1.5 * dpr; ctx.lineJoin = 'round';
   ctx.font = `600 ${12 * dpr}px "Martian Mono", monospace`; ctx.textBaseline = 'middle';
-  const largo = -vis.bajo * vis.sy, ancho = vis.ancho * vis.sx, xL = ancho / 2 + 0.03, yA = -largo - 0.05;
+  const largo = -vis.bajo * vis.sy, xL = vis.ancho * vis.sx / 2 + 0.03;
   const tic = 6 * dpr, seg = (p, q, vert) => {
     ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q);
     for (const [x, y] of [p, q]) vert ? (ctx.moveTo(x - tic, y), ctx.lineTo(x + tic, y)) : (ctx.moveTo(x, y - tic), ctx.lineTo(x, y + tic));
@@ -160,9 +168,6 @@ function cotas() {
   const [lx0, ly0] = pantalla(xL, 0), [lx1, ly1] = pantalla(xL, -largo);
   seg([lx0, ly0], [lx1, ly1], true);
   ctx.textAlign = 'right'; texto(cm(largo), lx1 - 10 * dpr, ly1 - 12 * dpr);
-  const [ax0, ay0] = pantalla(-ancho / 2, yA), [ax1, ay1] = pantalla(ancho / 2, yA);
-  seg([ax0, ay0], [ax1, ay1], false);
-  ctx.textAlign = 'center'; texto(cm(ancho), (ax0 + ax1) / 2, ay0 - 12 * dpr);   // encima de la línea: debajo va la ayuda de giro y a los lados no cabe en el celular
   ctx.globalAlpha = 1;
 }
 const render0 = renderer.render.bind(renderer);
@@ -232,9 +237,13 @@ visor.set = async (next = {}, primera) => {
 function panel() {
   const m = medidas[state.cut]; if (!m) return;
   const k = PASO[talla], poner = (id, t) => { const e = $(id); if (e) e.textContent = t; };
-  poner('t-largo', cm(-m.bajo + 0.015 * k));
-  poner('t-ancho', cm(m.ancho + 0.02 * k));
-  poner('t-cae', CAE[state.cut]);
+  const T = TABLA[state.cut]?.[talla];   // el crop top aún no tiene tabla: su largo sale del modelo y el ancho queda por confirmar
+  const dl = $('t-largo');   // «aprox.» en letra de texto, al lado de la cifra (solo números de cm(): sin riesgo en innerHTML)
+  if (dl) dl.innerHTML = T ? `${T.largo} cm` : `${cm(-m.bajo + 0.015 * k)} <small>aprox.</small>`;
+  for (const k of ['ancho', 'mlargo', 'mancho']) {
+    poner('t-' + k, T ? `${T[k]} cm` : 'Por confirmar');
+    $('t-' + k)?.classList.toggle('pendiente', !T);   // en letra de texto: «Por confirmar» no cabe en la de las cifras
+  }
   fotos();
   poner('estudio-add', `Añadir en talla ${talla}`);
 }

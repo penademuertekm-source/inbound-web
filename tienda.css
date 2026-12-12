@@ -66,8 +66,7 @@ html:has(.menu[open]){overflow:hidden}
 .card-pie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px var(--s2);padding:0 12px}   /* flex: si el nombre no cabe junto al precio, el precio baja */
 .card-n{font-family:var(--display);font-stretch:125%;font-weight:850;font-size:clamp(20px,1.8vw,26px);text-transform:uppercase;line-height:1}
 .card-p{font-weight:700;font-variant-numeric:tabular-nums}
-.card-pie .data,.card-lema{flex-basis:100%}
-.card-lema{font-size:15px;line-height:1.35}
+.card-pie .data{flex-basis:100%}
 .info-cab .lema{margin:var(--s2) 0 0;font-size:clamp(18px,1.6vw,21px);max-width:32ch}
 .card-pie .pend-nota{flex-basis:100%;font-size:12px;padding:2px 8px}
 /* Hombre y Mujer (12-12): como la colección de Undergold, solo prendas. 4 columnas con 8 px entre fotos, la prenda sola
@@ -89,10 +88,9 @@ html:has(.menu[open]){overflow:hidden}
 .card-drop{color:rgba(255,255,255,.6)}
 .coleccion{list-style:none;margin:0;padding:0 var(--gutter) var(--s12);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 8px}
 .coleccion .card a{gap:10px}
-.coleccion .card-pie{flex-direction:column;align-items:start;gap:2px;padding:0}
+.coleccion .card-pie{flex-direction:column;flex-wrap:nowrap;align-items:start;gap:2px;padding:0}   /* nowrap: en columna, el drop (flex-basis 100 %) saltaba a otra columna junto al nombre */
 .coleccion .card-n{font-family:inherit;font-stretch:100%;font-weight:600;font-size:15px;text-transform:none;line-height:1.3}
 .coleccion .card-p{font-weight:400;font-size:13px}
-.coleccion :is(.card-lema,.card-pie .data:not(.card-drop)){display:none}
 @media (max-width:1023px){.coleccion{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:767px){.coleccion{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}}
 @media (min-width:768px){#nuevas-lista{grid-template-columns:repeat(4,minmax(0,1fr))}}   /* Impact (7 camisetas): de 4 en 4 para que no quede una sola en la última fila; en el celular sigue pasando de lado */

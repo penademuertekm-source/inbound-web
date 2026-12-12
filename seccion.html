@@ -19,7 +19,7 @@
     <div class="sec-hero-txt">
       <h1 class="sec-hero-t" id="sec-t"></h1>
       <p class="data" id="sec-l"></p>
-      <a class="btn" id="sec-n" href="#sec-lista"></a>
+      <a class="btn btn-rellena" id="sec-n" href="#sec-lista">Ver colección</a>
     </div>
   </header>
   <ul class="coleccion" id="sec-lista" aria-labelledby="sec-t"></ul>
@@ -41,7 +41,6 @@ document.body.dataset.pagina = G;
   Object.assign(document.getElementById('sec-foto'), { src: H[1], alt: H[2] });
   document.title = `${G === 'mujer' ? 'Mujer' : 'Hombre'} | INBOUND STUDIO`;
   document.getElementById('sec-t').textContent = G === 'mujer' ? 'Mujer' : 'Hombre';
-  document.getElementById('sec-n').textContent = `Ver ${ids.length === 1 ? 'el diseño' : `los ${ids.length} diseños`}`;
   document.getElementById('sec-lista').innerHTML = ids.map(id => tarjeta(id, `<span class="card-drop data" lang="en">${PRODUCTOS[id].drop}</span>`)).join('');
 })();
 </script>

@@ -46,7 +46,7 @@ window.tarjeta = (id, extra = '') => {
   const p = PRODUCTOS[id];
   return `<li class="card"><a href="producto.html?d=${id}">
     <span class="card-foto"><img src="${principal(p)}" alt="${p.nombre}, ${p.corte.toLowerCase()} ${p.color || 'negra'}, vista de ${p.lado}." loading="lazy" width="1000" height="1250"><img class="puesta" src="${foto(p, p.nueva ? 'sola-' + (p.lado === 'frente' ? 'espalda' : 'frente') : 'modelo-' + p.lado)}" alt="" loading="lazy" width="1000" height="1250"></span>
-    <span class="card-pie"><span class="card-n">${p.nombre}</span><span class="card-p">${precio(p)}</span>${p.lema ? `<span class="card-lema">${p.lema}</span>` : ''}<span class="data muted">${p.corte}, 310 GSM</span>${extra}</span>
+    <span class="card-pie"><span class="card-n">${p.nombre}</span><span class="card-p">${precio(p)}</span>${extra}</span>
   </a></li>`;
 };
 
@@ -96,6 +96,17 @@ document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style=
   btn.addEventListener('click', () => { menu.showModal(); btn.setAttribute('aria-expanded', 'true'); });
   menu.querySelector('.menu-cerrar').addEventListener('click', () => menu.close());
   menu.addEventListener('click', e => { if (e.target === menu) menu.close(); });   // clic en el fondo oscuro
+  // enlace a una sección de la misma página (Impact y Enter en el inicio): el dialog no se cierra solo y tapaba el salto,
+  // y si el ancla ya estaba en la URL el navegador no volvía a bajar. Se cierra el menú y se baja a mano
+  menu.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="#"]'); if (!a) return;
+    const u = new URL(a.href), ruta = p => p.replace(/index\.html$/, '');
+    const destino = u.origin === location.origin && ruta(u.pathname) === ruta(location.pathname) && document.getElementById(u.hash.slice(1));
+    if (!destino) return;
+    e.preventDefault(); menu.close();
+    history.replaceState(null, '', u.hash);
+    destino.scrollIntoView();
+  });
   menu.addEventListener('close', () => btn.setAttribute('aria-expanded', 'false'));
   // tinta de los enlaces (la misma de la nav de escritorio de la landing): sale hacia la derecha y vuelve sin animar
   menu.querySelectorAll('.menu-a').forEach(a => {

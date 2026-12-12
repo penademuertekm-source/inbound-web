@@ -44,9 +44,12 @@ a{color:inherit}
 /* Guía: botones negros con texto blanco; sobre fondo negro se usa la versión invertida */
 .btn-solid{background:var(--white);color:var(--ink);border-color:var(--white)}
 .light .btn-solid{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.btn-rellena{transition:background-color .2s cubic-bezier(.23,1,.32,1),color .2s cubic-bezier(.23,1,.32,1),border-color .2s cubic-bezier(.23,1,.32,1)}
+.btn-rellena:focus-visible{background:var(--white);color:var(--ink);border-color:var(--white)}
 /* hover solo con ratón: en táctil el hover se queda pegado tras tocar */
 @media (hover:hover) and (pointer:fine){
   .btn-solid:hover{opacity:.8}
+  .btn-rellena:hover{background:var(--white);color:var(--ink);border-color:var(--white)}
   .btn-ghost:hover{background:rgba(133,133,133,.2)}
   .chip:not(.swatch):hover span{background:rgba(0,0,0,.06)}
   .chip input:checked:hover+span{background:var(--ink)}

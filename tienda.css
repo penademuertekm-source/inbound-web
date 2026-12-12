@@ -52,9 +52,6 @@ html:has(.menu[open]){overflow:hidden}
 
 /* ---------- Hero A: la foto a pantalla completa ---------- */
 .hero-c{--hc-alto:calc(100svh - 53px)}   /* hero C: estilos en assets/hero/hero-c.css; aquí el header va encima, no tapa la foto */
-.hero-c .hc-nota{top:var(--s2);left:auto;right:var(--gutter);z-index:8}
-.hc-texto .pend-nota{font-size:12px;padding:0 6px}
-@media (max-width:767px){.hero-c .hc-nota{top:auto;bottom:100px}}   /* en el celular el título va arriba: el aviso baja sobre la foto */
 
 /* ---------- Secciones y tarjetas ---------- */
 .bloque{padding:var(--s12) var(--gutter)}
@@ -98,6 +95,7 @@ html:has(.menu[open]){overflow:hidden}
 .coleccion :is(.card-lema,.card-pie .data:not(.card-drop)){display:none}
 @media (max-width:1023px){.coleccion{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:767px){.coleccion{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}}
+@media (min-width:768px){#nuevas-lista{grid-template-columns:repeat(4,minmax(0,1fr))}}   /* Impact (7 camisetas): de 4 en 4 para que no quede una sola en la última fila; en el celular sigue pasando de lado */
 /* celular: las tarjetas pasan de lado con la siguiente asomando (como se aprobó el 04-12) */
 @media (max-width:767px){
   .desliza{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}

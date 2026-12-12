@@ -21,41 +21,34 @@
 <body data-pagina="inicio">
 <div data-cab></div>
 <main id="contenido">
-  <!-- Hero C (12-12): la foto de la pareja en tres capas con la textura; estilos en assets/hero/hero-c.css -->
-  <section class="hero-c" aria-labelledby="hc-t">
+  <!-- Hero C «Impact» (12-12): la foto de la pareja en capas con la textura detrás de ellos; estilos en assets/hero/hero-c.css -->
+  <section class="hero-c" aria-labelledby="hc-h">
     <div class="hc-tex" aria-hidden="true"></div>
     <div class="hc-escena">
       <img class="hc-fondo" data-capa style="--v:30" src="assets/hero/fondo.webp" width="1536" height="1024" alt="">
+      <p class="hc-impact" lang="en" aria-hidden="true" data-capa style="--v:12">Impact</p>
+      <div class="hc-grano" aria-hidden="true"></div>
       <div class="hc-pareja" data-capa style="--v:-8">
         <img src="assets/hero/pareja.webp" width="1656" height="1784" fetchpriority="high" alt="De noche bajo un puente de concreto, un chico con la oversize Aurora y una chica con el crop top Muse miran a la cámara.">
         <img class="hc-estampa hc-aurora" src="assets/hero/estampa-aurora.webp" width="260" height="66" alt="">
         <img class="hc-estampa hc-muse" src="assets/hero/estampa-muse.webp" width="258" height="180" alt="">
       </div>
-      <img class="hc-pilar" data-capa style="--v:-70" src="assets/hero/pilar.webp" width="190" height="1024" alt="">
     </div>
     <div class="hc-vertical">
       <picture><source media="(min-width:768px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img class="hc-vfondo" data-capa style="--v:30" src="assets/hero/vertical-fondo.webp" width="1200" height="1800" alt=""></picture>
+      <div class="hc-grano" aria-hidden="true"></div>
       <div class="hc-vpareja" data-capa style="--v:-8">
-        <picture><source media="(min-width:768px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="assets/hero/vertical-pareja.webp" width="1200" height="1800" alt="De noche bajo un puente de concreto, un chico con la oversize Aurora y una chica con el crop top Muse miran a la cámara."></picture>
+        <picture><source media="(min-width:768px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="assets/hero/vertical-pareja-hd.webp" width="2048" height="3072" alt="De noche bajo un puente de concreto, un chico con la oversize Aurora y una chica con el crop top Muse miran a la cámara."></picture>
         <img class="hc-estampa hc-aurora" src="assets/hero/estampa-aurora.webp" width="260" height="66" alt="">
         <img class="hc-estampa hc-muse" src="assets/hero/estampa-muse.webp" width="258" height="180" alt="">
       </div>
     </div>
-    <p class="hc-titulo" id="hc-t" data-capa style="--v:-16"><span lang="en">Impact</span></p>
-    <div class="hc-grano" aria-hidden="true"></div>
-    <div class="hc-texto" data-capa style="--v:-10">
-      <h1>Oversize y crop top de algodón de 310 GSM.</h1>
-      <p class="data">A la venta: fecha por confirmar</p>
+    <div class="hc-sombra" aria-hidden="true"></div>
+    <div class="hc-abajo" data-capa style="--v:-10">
+      <p class="hc-impact hc-impact-abajo" lang="en" aria-hidden="true">Impact</p>
+      <h1 id="hc-h">Para que te miren dos veces.</h1>
+      <a class="btn" href="#nuevas">Ver colección</a>
     </div>
-  </section>
-  <section class="bloque" id="nuevas" aria-labelledby="nuevas-t">
-    <div class="bloque-head">
-      <div>
-        <h2 id="nuevas-t" class="display h2" lang="en">Impact</h2>
-        <p class="lede">El segundo drop: siete diseños en oversize y crop top.</p>
-      </div>
-    </div>
-    <ul class="rejilla desliza" id="nuevas-lista"></ul>
   </section>
   <section class="bloque" id="drop" aria-labelledby="drop-t">
     <div class="bloque-head">
@@ -76,6 +69,16 @@
       <img src="assets/ia/seccion-mujer.webp" alt="De noche, una chica apoyada en una columna de concreto con el crop top Muse: la estrella blanca que gotea y el texto INBOUND." width="1200" height="1500" loading="lazy">
       <span class="genero-n">Mujer</span>
     </a>
+  </section>
+
+  <section class="bloque" id="nuevas" aria-labelledby="nuevas-t">
+    <div class="bloque-head">
+      <div>
+        <h2 id="nuevas-t" class="display h2" lang="en">Impact</h2>
+        <p class="lede">El segundo drop: siete diseños en oversize y crop top.</p>
+      </div>
+    </div>
+    <ul class="rejilla desliza" id="nuevas-lista"></ul>
   </section>
 
   <!-- Galería (09-12): fotos del drop a todo el ancho, como el carrusel de Undergold; sin textos, solo el contador y las flechas -->

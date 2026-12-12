@@ -34,17 +34,17 @@ export const CUTS = {
 // en negativo y su lado en sombra desaparece en la tela)
 // (propuesta para el cliente: ver PENDIENTES-CLIENTE.md)
 export const DISENOS = {
-  destello: { name: 'Destello', grupo: 'drop', src: '../assets/marca/destello.jpg', sobreNegro: true, enClara: 'negro', pieza: 'Frente', cm: 37, top: 10, corte: 'Crop top', colores: ['Negro'] },
-  // Siluetas: espalda con las dos figuras y la etiqueta encima; INBOUND con brillo en el pecho, a la izquierda de quien la lleva
-  siluetas: { name: 'Siluetas', grupo: 'drop', src: '../assets/marca/siluetas.jpg', sobreNegro: true, pieza: 'Espalda', cm: 54, top: 7.5, bajo: 1, corte: 'Oversize', colores: ['Negro'],
+  destello: { name: 'Muse', grupo: 'drop', src: '../assets/marca/destello.jpg', sobreNegro: true, enClara: 'negro', pieza: 'Frente', cm: 37, top: 10, corte: 'Crop top', colores: ['Negro'] },
+  // Aurora: espalda con las dos figuras y la etiqueta encima; INBOUND con brillo en el pecho, a la izquierda de quien la lleva
+  siluetas: { name: 'Aurora', grupo: 'drop', src: '../assets/marca/siluetas.jpg', sobreNegro: true, pieza: 'Espalda', cm: 54, top: 7.5, bajo: 1, corte: 'Oversize', colores: ['Negro'],
     extras: [
       { src: '../assets/marca/siluetas-etiqueta.png', pieza: 'Espalda', cm: 6.5, top: 6.5 },
       { src: '../assets/marca/siluetas-frente.jpg', sobreNegro: true, pieza: 'Frente', cm: 9, top: 11, x: 7.5 },
     ] },
-  // Calor: la figura del mockup del cliente (5.jpg) con la composición de la foto del producto (9.jpg, 04-12),
+  // Visage: la figura del mockup del cliente (5.jpg) con la composición de la foto del producto (9.jpg, 04-12),
   // armada con calor.jpg; textos y ® redibujados en Poppins como en la foto del producto (INBOUND y STUDIOS a los lados, a la
   // altura del cuello). Tamaño y altura de las fotos de la marca (hero-noche, retrato-color): grande, con la ® cerca del cuello
-  calor:    { name: 'Calor', grupo: 'drop', src: '../assets/marca/calor-estampa.jpg', sobreNegro: true, pieza: 'Frente', cm: 46, top: 16.7, corte: 'Oversize', colores: ['Negro'] },
+  calor:    { name: 'Visage', grupo: 'drop', src: '../assets/marca/calor-estampa.jpg', sobreNegro: true, pieza: 'Frente', cm: 46, top: 16.7, corte: 'Oversize', colores: ['Negro'] },
   // Colección DTF quitada el 04-12 hasta que esté en catálogo: ver _respaldos/coleccion/LEEME.md
 };
 
@@ -436,7 +436,7 @@ function solve3(M, v) {   // Cramer 3×3
 }
 // Tamaño y altura impresos: los de la ficha. Si en ese corte no cabe entre el cuello y el bajo (3 cm de margen, o bajo: cm),
 // primero sube, como haría el taller con la misma pantalla, hasta TOPE, la altura normal de una estampa de pecho; solo si
-// aun así no cabe, se achica. Los tres cortes tienen el mismo ancho: achicar de entrada dejaba Calor en 19 cm en el crop top
+// aun así no cabe, se achica. Los tres cortes tienen el mismo ancho: achicar de entrada dejaba Visage en 19 cm en el crop top
 const TOPE = 0.075;
 function printSize(d, info, aspect) {
   let w = d.cm / 100, h = w / aspect, top = d.top / 100;

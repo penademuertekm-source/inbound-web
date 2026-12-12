@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de corte | INBOUND STUDIO</title>
+<meta name="description" content="Camisetas oversize y crop top de algodón de 310 GSM, hechas en Colombia. Pídelas por WhatsApp o Instagram.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080808'/%3E%3Ctext x='16' y='24' font-family='Arial' font-weight='900' font-size='22' text-anchor='middle' fill='%23FFFFFF'%3EI%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="tienda.css">
+<script type="importmap">
+{"imports":{"three":"prototipo-3d/vendor/three/build/three.module.min.js","three/addons/":"prototipo-3d/vendor/three/examples/jsm/"}}
+</script>
+</head>
+<body data-pagina="mesa">
+<div data-cab></div>
+<main id="contenido">
+  <!-- Mesa de corte (09-12): página propia, en el menú; la mesa en su versión blanca (data-mesa="blanca", ver taller.js) -->
+  <div class="mesa-pag" id="estudio">
+    <div class="estudio-stage" id="estudio-stage" data-mesa="blanca">
+      <canvas id="estudio-c" role="img" aria-label="Camiseta en 3D" aria-describedby="estudio-hint"></canvas>
+      <div class="estudio-bar" id="estudio-bar" hidden>
+        <div class="group" role="group" aria-label="Vista">
+          <button class="btn" type="button" data-view="front" aria-pressed="true">Frente</button>
+          <button class="btn" type="button" data-view="back" aria-pressed="false">Espalda</button>
+        </div>
+        <button class="btn" type="button" id="estudio-spin" aria-pressed="false">Girar</button>
+        <button class="btn" type="button" id="estudio-acercar" aria-pressed="false">Acercar</button>
+      </div>
+      <p class="estudio-hint data" id="estudio-hint"><span class="fino">Arrastra o usa las flechas para girarla</span><span class="tactil">Desliza de lado para girarla</span></p>
+      <p class="estudio-estado data" id="estudio-estado" role="status"></p>
+    </div>
+
+    <form class="estudio-panel" id="estudio-form" aria-labelledby="mesa-t">
+      <div>
+        <h1 class="display h2-m" id="mesa-t">Mesa de corte</h1>
+        <p class="mesa-lede">Elige el diseño y la talla. La prenda toma el largo de esa talla y la línea lo marca en centímetros.</p>
+      </div>
+      <fieldset class="field">
+        <legend class="data">Diseño</legend>
+        <div class="disenos">
+          <label class="diseno"><input type="radio" name="diseno" value="siluetas"><img src="assets/marca/miniatura-siluetas.webp" alt="" width="320" height="320"><span>Aurora</span></label>
+          <label class="diseno"><input type="radio" name="diseno" value="destello"><img src="assets/marca/miniatura-destello.webp" alt="" width="320" height="320"><span>Muse</span></label>
+          <label class="diseno"><input type="radio" name="diseno" value="calor" checked><img src="assets/marca/miniatura-calor.webp" alt="" width="320" height="320"><span>Visage</span></label>
+        </div>
+        <p class="fit muted" id="mesa-corte"></p>
+      </fieldset>
+      <fieldset class="field">
+        <legend class="data">Talla</legend>
+        <div class="chips oscuro">
+          <label class="chip"><input type="radio" name="talla" value="S"><span>S</span></label>
+          <label class="chip"><input type="radio" name="talla" value="M" checked><span>M</span></label>
+          <label class="chip"><input type="radio" name="talla" value="L"><span>L</span></label>
+          <label class="chip"><input type="radio" name="talla" value="XL"><span>XL</span></label>
+        </div>
+      </fieldset>
+      <dl class="medidas" id="tallas" aria-live="polite">
+        <div><dt class="data">Largo</dt><dd id="t-largo"></dd></div>
+        <div><dt class="data">Ancho de pecho</dt><dd id="t-ancho"></dd></div>
+        <div><dt class="data">Largo de manga</dt><dd id="t-mlargo"></dd></div>
+        <div><dt class="data">Ancho de manga</dt><dd id="t-mancho"></dd></div>
+      </dl>
+      <div class="estudio-acciones">
+        <button class="btn btn-solid" type="button" id="estudio-add">Añadir en talla M</button>
+        <a class="mesa-ficha" id="mesa-ficha" href="producto.html?d=calor">Ver la ficha</a>
+      </div>
+      <p class="hint">Medidas con la camiseta en plano. Con «Acercar» ves la estampa de cerca.</p>
+    </form>
+  </div>
+</main>
+<div data-pie></div>
+<script src="comun.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
+  const stage = $('estudio-stage'), canvas = $('estudio-c'), estado = $('estudio-estado'), form = $('estudio-form'), f = form.elements;
+  if (PRODUCTOS[q.get('d')]) f.diseno.value = q.get('d');   // llega desde la ficha con el diseño y la talla
+  if (['S', 'M', 'L', 'XL'].includes(q.get('talla'))) f.talla.value = q.get('talla');
+  const P = () => PRODUCTOS[f.diseno.value];
+  const pick = () => ({ diseno: f.diseno.value, cut: P().corte, color: 'Negro' });   // cada diseño tiene un solo corte
+
+  const panel = () => {
+    $('mesa-corte').textContent = `${P().corte}. ${P().fit}`;
+    pintarMedidas(f.talla.value);
+    $('mesa-ficha').href = `producto.html?d=${f.diseno.value}&talla=${f.talla.value}`; $('mesa-ficha').textContent = `Ver la ficha de ${P().nombre}`;
+  };
+  panel();
+
+  let visor = null, cargando = null, cerca = false;
+  const vista = () => stage.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === visor.state.view)));   // abre del lado de la estampa
+  async function iniciar() {
+    estado.textContent = 'Cargando la camiseta 3D…';
+    try {
+      if (!document.createElement('canvas').getContext('webgl2')) throw 0;
+      const mod = await import('prototipo-3d/visor.js');
+      visor = mod.crearVisor(canvas, { embebido: true });
+    } catch { estado.textContent = 'Tu navegador no muestra 3D. Las medidas de la talla están en el panel.'; return; }
+    visor.run(cerca); window.__estudio = visor;   // el taller (mesa blanca, talla y cota) lo toma de aquí
+    import('prototipo-3d/taller.js').catch(() => {});
+    estado.textContent = '';
+    try { await visor.start(pick()); } catch { cargando = null; estado.textContent = 'No se pudo cargar el modelo 3D. Revisa tu conexión y vuelve a elegirlo.'; return; }
+    stage.classList.add('listo'); canvas.tabIndex = 0; $('estudio-bar').hidden = false; vista();
+    if (pick().diseno !== visor.state.diseno) actualizar();   // eligió otro mientras cargaba
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); visor.present(); } }, { threshold: .6 }).observe(stage);
+  }
+  async function actualizar() {
+    if (!visor || !stage.classList.contains('listo')) return;
+    try { await visor.set(pick()); estado.textContent = ''; vista(); } catch { estado.textContent = 'No se pudo cargar el modelo 3D. Revisa tu conexión y vuelve a elegirlo.'; }
+  }
+  new IntersectionObserver(([e]) => {
+    cerca = e.isIntersecting;
+    if (cerca && !cargando) cargando = iniciar();
+    if (visor) visor.run(cerca);
+  }, { rootMargin: '100% 0px' }).observe(stage);
+
+  form.addEventListener('change', e => { panel(); if (e.target.name === 'diseno') actualizar(); });   // la talla la escala el taller
+  stage.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+    visor.goView(b.dataset.view); vista();
+  }));
+  canvas.addEventListener('vista', () => vista());   // al girarla con el dedo o el ratón
+  for (const [id, fn] of [['estudio-spin', 'spin'], ['estudio-acercar', 'acercar']]) $(id).addEventListener('click', e => {
+    const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; visor[fn](on); e.currentTarget.setAttribute('aria-pressed', String(on));
+  });
+  canvas.addEventListener('keydown', e => {
+    if (!visor || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault(); visor.turn((e.key === 'ArrowLeft' ? -1 : 1) * Math.PI / 6);
+  });
+  $('estudio-add').addEventListener('click', () => window.InboundCart?.add({ diseno: f.diseno.value, nombre: P().nombre, corte: P().corte, color: 'Negro', talla: f.talla.value, cantidad: 1 }, $('estudio-add')));
+})();
+</script>
+<script src="carrito.js" defer></script>
+</body>
+</html>

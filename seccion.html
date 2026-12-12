@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sección | INBOUND STUDIO</title>
+<meta name="description" content="Camisetas oversize y crop top de algodón de 310 GSM, hechas en Colombia. Pídelas por WhatsApp o Instagram.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080808'/%3E%3Ctext x='16' y='24' font-family='Arial' font-weight='900' font-size='22' text-anchor='middle' fill='%23FFFFFF'%3EI%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="tienda.css">
+</head>
+<body>
+<div data-cab></div>
+<main id="contenido">
+  <div class="sec-cab">
+    <div>
+      <h1 class="display h2" id="sec-t"></h1>
+      <p id="sec-n"></p>
+    </div>
+  </div>
+  <section class="bloque" style="padding-top:0" aria-labelledby="sec-t">
+    <ul class="rejilla" id="sec-lista"></ul>
+  </section>
+</main>
+<div data-pie></div>
+<script>
+// la sección se elige antes de pintar la cabecera, para marcarla en el menú
+const G = new URLSearchParams(location.search).get('g') === 'mujer' ? 'mujer' : 'hombre';
+document.body.dataset.pagina = G;
+</script>
+<script src="comun.js"></script>
+<script>
+(() => {
+  // fotos de calle entre las prendas: la primera junto a las prendas; las de la segunda fila (par) van de dos en dos en el celular
+  const ED = {
+    hombre: [
+      { pos: 2, src: 'assets/ia/hombre-moto.webp', alt: 'De noche en un parqueadero, un chico con una oversize negra sentado en una moto vieja.', w: 1024, h: 1536 },   // foto de IA (12-12); sustituye a calle-siluetas, que tenía a una chica movida en el borde
+      { pos: 3, src: 'assets/ig/drop-002.webp', alt: 'De noche, un chico con la oversize Visage apoyado en el baúl abierto de un carro.', w: 900, h: 1125 },
+      { pos: 4, cls: 'par', src: 'assets/drop/anonimo-detalle.webp', alt: 'De cerca: la etiqueta del cuello, el rostro estampado de la Visage y la marquilla de la manga.', w: 1000, h: 1250 },
+      { pos: 5, cls: 'par', src: 'assets/drop/siluetas-detalle.webp', alt: 'De cerca: la etiqueta del cuello, las dos siluetas de la Aurora y la marquilla de la manga.', w: 1000, h: 1250 },
+      { pos: 6, cls: 'ancha', src: 'assets/ia/asfalto.webp', alt: 'Visto desde arriba, un chico con una oversize negra tendido sobre la línea blanca de una calle mojada.', w: 1536, h: 1024 },   // foto de IA (12-12)
+    ],
+    mujer: [
+      { pos: 1, cls: 'doble', src: 'assets/ig/calle-destello.webp', alt: 'Una chica con el crop top Muse en un billar, con el taco en la mano.', w: 864, h: 1080 },   // una sola prenda: la foto ocupa las otras dos columnas
+      { pos: 2, src: 'assets/ia/mujer-columna.webp', alt: 'De noche bajo un puente, una chica con un crop top negro apoyada en una columna de concreto.', w: 1024, h: 1536 },   // foto de IA (12-12); sustituye a linea-croptop, casi igual a calle-destello
+      { pos: 3, cls: 'par', src: 'assets/drop/destello-modelo-espalda.webp', alt: 'De espaldas: el crop top Muse es liso atrás y queda por encima de la cintura.', w: 1000, h: 1250 },
+      { pos: 4, cls: 'par', src: 'assets/drop/destello-detalle.webp', alt: 'De cerca: la estrella blanca que gotea y el texto INBOUND del Muse.', w: 819, h: 1024 },
+    ],
+  }[G];
+  const ids = Object.keys(PRODUCTOS).filter(id => PRODUCTOS[id].generos.includes(G));
+  document.title = `${G === 'mujer' ? 'Mujer' : 'Hombre'} | INBOUND STUDIO`;
+  document.getElementById('sec-t').textContent = G === 'mujer' ? 'Mujer' : 'Hombre';
+  document.getElementById('sec-n').textContent = `${ids.length} ${ids.length === 1 ? 'diseño' : 'diseños'}`;
+  const items = ids.map(id => tarjeta(id));
+  ED.forEach(e => items.splice(e.pos, 0, `<li class="editorial${e.cls ? ' ' + e.cls : ''}"><img src="${e.src}" alt="${e.alt}" width="${e.w}" height="${e.h}" loading="lazy"></li>`));
+  const lista = document.getElementById('sec-lista');
+  lista.innerHTML = items.join('');
+})();
+</script>
+<script src="carrito.js" defer></script>
+</body>
+</html>

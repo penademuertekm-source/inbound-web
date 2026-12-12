@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prenda | INBOUND STUDIO</title>
+<meta name="description" content="Camisetas oversize y crop top de algodón de 310 GSM, hechas en Colombia. Pídelas por WhatsApp o Instagram.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080808'/%3E%3Ctext x='16' y='24' font-family='Arial' font-weight='900' font-size='22' text-anchor='middle' fill='%23FFFFFF'%3EI%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="tienda.css">
+</head>
+<body data-pagina="producto">
+<div data-cab></div>
+<main id="contenido">
+  <p class="ruta data"><a id="r-sec" href="seccion.html?g=hombre">Hombre</a> / <span id="r-n"></span></p>
+  <div class="pdp">
+    <div class="galeria">
+      <nav class="minis" id="minis" aria-label="Fotos de la prenda"></nav>
+      <div class="fotos" id="fotos"></div>
+      <div class="marcas" id="marcas" aria-hidden="true"></div>
+    </div>
+
+    <form class="info" id="estudio-form" aria-labelledby="p-n">
+      <div class="info-cab">
+        <p class="data muted" id="p-cod"></p>
+        <h1 class="display" id="p-n"></h1>
+        <p class="lema" id="p-lema"></p>
+        <p class="info-precio"><span id="p-precio"></span><span class="data muted" id="p-tela">Algodón 310 GSM, negro</span></p>
+        <p id="p-fit" class="muted"></p>
+      </div>
+      <fieldset class="field">
+        <legend class="data">Talla</legend>
+        <div class="chips oscuro">
+          <label class="chip"><input type="radio" name="talla" value="S"><span>S</span></label>
+          <label class="chip"><input type="radio" name="talla" value="M" checked><span>M</span></label>
+          <label class="chip"><input type="radio" name="talla" value="L"><span>L</span></label>
+          <label class="chip"><input type="radio" name="talla" value="XL"><span>XL</span></label>
+        </div>
+      </fieldset>
+      <dl class="medidas" id="tallas" aria-live="polite">
+        <div><dt class="data">Largo</dt><dd id="t-largo"></dd></div>
+        <div><dt class="data">Ancho de pecho</dt><dd id="t-ancho"></dd></div>
+        <div><dt class="data">Largo de manga</dt><dd id="t-mlargo"></dd></div>
+        <div><dt class="data">Ancho de manga</dt><dd id="t-mancho"></dd></div>
+      </dl>
+      <!-- Recuadro «Ver en 3D»: lleva a la Mesa de corte con este diseño y la talla elegida -->
+      <a class="ver-3d" id="ver-3d" href="mesa.html">
+        <span class="ver-3d-mesa"><img id="ver-3d-img" alt="" width="1000" height="1250"></span>
+        <span class="ver-3d-txt"><span class="h3">Ver en 3D</span><span>Gírala en la Mesa de corte, con el largo de tu talla en centímetros.</span><span class="data" id="ver-3d-talla">Talla M</span></span>
+      </a>
+      <button class="btn btn-solid estudio-add" type="button" id="estudio-add">Añadir en talla M</button>
+      <p class="como-pedir">El pedido se envía por WhatsApp o Instagram y se paga por transferencia o llave.</p>
+      <div>
+        <details class="acordeon"><summary class="data">Detalles</summary><div class="acordeon-in"><p id="p-estampa"></p><p>Algodón de 310 g, estampado DTF. Medidas con la camiseta en plano.</p></div></details>
+        <details class="acordeon"><summary class="data">Cuidado</summary><div class="acordeon-in"><ul>
+          <li>Lávala del revés, en agua fría (máximo 30 °C) y con detergente suave.</li>
+          <li>Sin cloro ni blanqueadores, y sin dejarla en remojo.</li>
+          <li>Sécala a la sombra; plánchala del revés, nunca sobre el estampado.</li></ul></div></details>
+        <details class="acordeon"><summary class="data">Envío</summary><div class="acordeon-in"><p>Enviamos por Inter Rapidísimo. El costo y el plazo a tu ciudad te los confirmamos por chat antes de pagar.</p><p><a href="legal/terminos.html">Términos y envíos</a></p></div></details>
+        <details class="acordeon"><summary class="data">Cambios y garantía</summary><div class="acordeon-in"><p>Si la talla no te queda o la prenda llega con un defecto, escríbenos.</p><p><a href="legal/cambios-y-garantia.html">Cambios y garantía</a></p></div></details>
+      </div>
+    </form>
+  </div>
+
+  <section class="mismo-drop" aria-labelledby="otros-t">
+    <h2 class="display h2-m" id="otros-t">Del mismo drop</h2>
+    <ul class="rejilla desliza" id="otros"></ul>
+  </section>
+</main>
+<div data-pie></div>
+<script src="comun.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search), ID = PRODUCTOS[q.get('d')] ? q.get('d') : 'calor', P = PRODUCTOS[ID];
+  const form = $('estudio-form'), f = form.elements;
+
+  // ---------- Ficha ----------
+  document.title = `${P.nombre} | INBOUND STUDIO`;
+  const sec = P.generos.includes('hombre') ? 'hombre' : 'mujer';
+  $('r-sec').href = 'seccion.html?g=' + sec; $('r-sec').textContent = sec === 'hombre' ? 'Hombre' : 'Mujer';
+  $('r-n').textContent = P.nombre; $('p-n').textContent = P.nombre; $('p-cod').innerHTML = P.nueva ? `<span lang="en">${P.coleccion}</span>` : `<span lang="en">${P.coleccion}</span>, ${P.codigo}, Drop 001`; $('p-lema').textContent = P.lema;
+  $('p-precio').textContent = precio(P); $('p-fit').textContent = `${P.corte}. ${P.fit}`; $('p-estampa').textContent = P.estampa;
+  if (P.color === 'blanca') $('p-tela').textContent = 'Algodón 310 GSM, blanco';
+  if (['S', 'M', 'L', 'XL'].includes(q.get('talla'))) f.talla.value = q.get('talla');   // vuelve de la Mesa de corte con la talla elegida allá
+
+  // ---------- Galería: las 3 fotos de la ficha rápida de la landing: la prenda sola del lado del diseño y puesta de los dos lados ----------
+  const otro = P.lado === 'frente' ? 'espalda' : 'frente';
+  // las camisetas nuevas aún no tienen fotos puestas: la prenda sola de los dos lados
+  const fotos = P.nueva ? [['sola-' + P.lado, `${P.nombre}, la prenda sola, de ${P.lado}.`], ['sola-' + otro, `${P.nombre}, la prenda sola, de ${otro}.`]]
+    : [['sola-' + P.lado, `${P.nombre}, la prenda sola, de ${P.lado}.`],
+    ['modelo-' + P.lado, `${P.nombre} puesta, de ${P.lado}.`], ['modelo-' + otro, `${P.nombre} puesta, de ${otro}.`]];
+  $('fotos').innerHTML = fotos.map(([t, alt], i) => `<figure id="f-${i}"><img src="${foto(P, t)}" alt="${alt}" width="1000" height="1250"${i ? ' loading="lazy"' : ''}></figure>`).join('');
+  $('minis').innerHTML = fotos.map(([t, alt], i) => `<a href="#f-${i}" aria-label="${alt}"${i ? '' : ' aria-current="true"'}><img src="${foto(P, t)}" alt=""></a>`).join('');
+  $('marcas').innerHTML = fotos.map((_, i) => `<span${i ? '' : ' class="si"'}></span>`).join('');
+  const figs = [...$('fotos').children], minis = [...$('minis').children], marcas = [...$('marcas').children];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; const i = figs.indexOf(e.target);
+    minis.forEach((m, j) => m.toggleAttribute('aria-current', i === j)); marcas.forEach((m, j) => m.classList.toggle('si', i === j));
+  }), { threshold: .6 });
+  figs.forEach(fg => io.observe(fg));
+
+  // ---------- Talla: medidas, botón y el enlace a la Mesa de corte con esa talla ----------
+  $('ver-3d-img').src = principal(P);
+  $('ver-3d').hidden = !!P.nueva;   // sin modelo 3D todavía
+  const talla = () => {
+    pintarMedidas(f.talla.value);
+    $('ver-3d').href = `mesa.html?d=${ID}&talla=${f.talla.value}`; $('ver-3d-talla').textContent = `${P.nombre}, talla ${f.talla.value}`;
+  };
+  form.addEventListener('change', e => { if (e.target.name === 'talla') talla(); });
+  talla();
+  $('estudio-add').addEventListener('click', () => window.InboundCart?.add({ diseno: ID, nombre: P.nombre, corte: P.corte, color: P.color === 'blanca' ? 'Blanco' : 'Negro', talla: f.talla.value, cantidad: 1 }, $('estudio-add')));
+
+  $('otros').innerHTML = Object.keys(PRODUCTOS).filter(k => k !== ID && !PRODUCTOS[k].nueva === !P.nueva).map(k => tarjeta(k)).join('');
+})();
+</script>
+<script src="carrito.js" defer></script>
+</body>
+</html>

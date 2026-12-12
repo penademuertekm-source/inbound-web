@@ -1,0 +1,63 @@
+/* Hero C · la foto entera en tres capas (elegido el 12-12-2026; viene de _hero-opciones/hero-ia/c-profundidad.html).
+   Puente desenfocado (+30) · pareja (−8) · pilar delantero (−70) · grano en «sobreexposición lineal» al 85 %.
+   La escena guarda la proporción 3:2 de la foto de IA, así cada capa cae en su sitio; todo va en % de la foto original.
+   Lo usan la web (index.html) y el prototipo de tienda. Cada página pone:
+   --hc-alto (alto del hero, 100svh por defecto) y --hc-cab (lo que tapa el header encima, 0 por defecto). */
+.hero-c{position:relative;height:var(--hc-alto,100svh);min-height:520px;overflow:hidden;isolation:isolate;background:#080808}
+.hero-c>*{position:absolute}
+.hc-tex{inset:-4%;background:url(textura.webp) center/cover;opacity:.7}
+/* sobreexposición lineal (Photoshop: «Sobreexposición lineal (añadir)») = plus-lighter: el negro no suma nada, solo brillan las motas */
+.hc-grano{inset:0;background:url(textura.webp) center/cover;mix-blend-mode:plus-lighter;opacity:.85;pointer-events:none;z-index:6}
+.hc-escena{left:50%;bottom:0;height:100%;aspect-ratio:3/2;min-width:100%;transform:translateX(-50%)}
+.hc-escena>*{position:absolute}
+.hc-fondo{inset:-4% 0 0;width:100%;height:104%;object-fit:cover}
+.hc-pareja{left:40.625%;top:12.89%;width:53.9%;aspect-ratio:828/892}
+.hc-pareja>img:first-child{display:block;width:100%;height:auto}
+.hc-pilar{left:-2%;top:0;width:12.4%;height:100%;filter:blur(2px)}
+/* estampados sobre las camisetas lisas: «trama» (screen) deja ver solo la tinta sobre el negro; posiciones en % del recorte de la pareja */
+.hc-estampa{position:absolute;height:auto;mix-blend-mode:screen;filter:brightness(.78) saturate(.9) blur(.3px);pointer-events:none}
+.hc-aurora{left:40%;top:41.8%;width:6.2%}   /* frente de la Aurora: INBOUND pequeño en el pecho, a la izquierda de quien la lleva (como en siluetas-modelo-frente) */
+.hc-muse{left:65.1%;top:38.8%;width:12.7%}
+.hc-titulo{left:var(--gutter);top:calc(var(--hc-cab,0px) + 18svh);z-index:7;margin:0;color:var(--tint);font-family:var(--display);font-stretch:125%;font-weight:900;font-size:min(100vw / 8.4,180px);line-height:.88;letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap}
+.hc-titulo span{display:block}
+.hc-texto{left:var(--gutter);bottom:var(--gutter);z-index:7;display:grid;gap:8px;max-width:46ch}
+.hc-texto h1{margin:0;font:600 clamp(15px,1.25vw,18px)/1.3 var(--font);max-width:40ch}
+.hc-texto .data{margin:0;color:#cfcabf}
+/* tableta vertical: la escena entera no cabe a lo ancho sin cortar a la chica; baja a 78 % y se centra en la pareja */
+@media (min-width:768px) and (orientation:portrait){
+  .hc-escena{height:78%;min-width:0;transform:translateX(-67.6%)}
+  .hc-fondo{mask-image:linear-gradient(transparent,#000 22%)}
+}
+/* celular: la foto vertical de la misma pareja (foto2-hero-celular), en dos capas como la horizontal: fondo difuminado
+   y oscurecido, con la textura asomando por debajo, y la pareja recortada nítida encima. Llena el alto: sin franjas vacías.
+   Fuera del celular no se descarga (el <source> de escritorio es un gif vacío) */
+.hc-vertical{display:none}
+@media (max-width:767px){
+  .hc-escena{display:none}
+  .hc-vertical{display:block;left:50%;bottom:0;height:100%;aspect-ratio:2/3;min-width:100%;transform:translateX(-50%)}
+  .hc-vertical img{position:absolute;display:block}
+  .hc-vfondo{left:0;top:-4%;width:100%;height:104%;object-fit:cover;opacity:.72}
+  .hc-vpareja{position:absolute;inset:0}
+  .hc-vpareja>picture img{inset:0;width:100%;height:100%}
+  .hc-vertical .hc-aurora{left:41.4%;top:49%;width:6.2%}   /* en % de la foto vertical */
+  .hc-vertical .hc-muse{left:68.2%;top:49.1%;width:10.5%}
+  .hc-titulo{top:calc(var(--hc-cab,0px) + 20px);font-size:min(100vw / 4.6,140px)}   /* cabe arriba, sobre el techo oscuro, sin tapar las caras */
+  .hc-texto{bottom:20px;right:var(--gutter);max-width:none}
+}
+
+/* Parallax por capas: --v son los px que se desplaza cada capa mientras el hero sale de pantalla (positivo se queda atrás).
+   Decorativo: sin soporte o con «reducir movimiento» las capas quedan quietas */
+@keyframes hc-capa{to{translate:0 calc(var(--v,0) * 1px)}}
+@supports (animation-timeline:scroll()) and (animation-range:entry){
+  @media (prefers-reduced-motion:no-preference){
+    .hero-c [data-capa]{animation:hc-capa linear both;animation-timeline:scroll(root);animation-range:0 100svh;will-change:translate}
+  }
+}
+/* Entrada (.intro: primera carga de la sesión, la pone el script del <head>). La entrada va en la escena y en los hijos:
+   las capas ya llevan la animación del parallax */
+@keyframes hc-aparece{from{opacity:0}}
+@keyframes hc-sube{from{opacity:0;transform:translateY(18px)}}
+.intro :is(.hc-escena,.hc-vfondo){animation:hc-aparece .6s cubic-bezier(.23,1,.32,1) both}
+.intro :is(.hc-pareja,.hc-vpareja)>*{animation:hc-sube .7s cubic-bezier(.23,1,.32,1) .12s both}
+.intro .hc-titulo span{animation:hc-aparece .45s cubic-bezier(.23,1,.32,1) .3s both}
+.intro .hc-texto>*{animation:hc-aparece .5s cubic-bezier(.23,1,.32,1) .42s both}

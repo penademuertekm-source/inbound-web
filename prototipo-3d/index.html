@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mesa de corte | INBOUND STUDIO</title>
-<!-- 05-12-2026: el Estudio 3D aparte se retiró; el 3D vive en la Mesa de corte de la portada. Esta página solo
-     redirige los enlaces viejos (y los guardados o compartidos) con la misma prenda: ?diseno=…&corte=… -->
+<!-- 05-12-2026: el Estudio 3D aparte se retiró; desde el 12-12 el 3D vive en mesa.html (tienda). Esta página solo
+     redirige los enlaces viejos (y los guardados o compartidos) con la misma prenda: ?diseno=… -->
 <meta name="robots" content="noindex">
-<link rel="canonical" href="../#estudio">
-<script>location.replace("../" + location.search + "#estudio-stage");   // al visor: en escritorio queda entero en pantalla</script>
-<meta http-equiv="refresh" content="0; url=../#estudio">
+<link rel="canonical" href="../mesa.html">
+<script>{ const d = new URLSearchParams(location.search).get("diseno"); location.replace("../mesa.html" + (d ? "?d=" + encodeURIComponent(d) : "")); }</script>
+<meta http-equiv="refresh" content="0; url=../mesa.html">
 </head>
 <body>
-<p><a href="../#estudio">Ir a la Mesa de corte</a></p>
+<p><a href="../mesa.html">Ir a la Mesa de corte</a></p>
 </body>
 </html>

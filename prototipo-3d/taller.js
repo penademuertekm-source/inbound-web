@@ -14,8 +14,13 @@ const EMBEBIDO = !visor.controls.enableZoom;   // la portada: sin zoom y solo gi
 const $ = id => document.getElementById(id);
 // ---------- La escena: el taller de noche, la mesa de serigrafía con la luz de una bombilla de tungsteno (negro, blanco y beige) ----------
 // (las otras escenas probadas, mesa de luz, arcade y calle, están en el prototipo _hero-opciones/taller/taller.js)
-const E = { fondo: '#2E2D2B', linea: '235,228,214', lineaA: 1, num: 'rgba(235,228,214,.7)', vineta: .85,
-  foco: ['#FFE6C9', 12], dir: .14, bg: '#0B0B0B', cota: '#fff', halo: 'rgba(0,0,0,.55)' };
+// Mesa blanca (09-12, prototipo de tienda): la misma mesa en papel blanco con la cuadrícula en tinta; la pide data-mesa="blanca" en el escenario
+const BLANCA = stage.dataset.mesa === 'blanca';
+const E = BLANCA
+  ? { fondo: '#F7F6F3', linea: '8,8,8', lineaA: .8, num: 'rgba(8,8,8,.6)', vineta: .1, tinte: '#ffffff', luz: .95,
+    foco: ['#FFFFFF', 7], dir: .45, bg: '#FFFFFF', cota: '#080808', halo: 'rgba(255,255,255,.8)' }
+  : { fondo: '#2E2D2B', linea: '235,228,214', lineaA: 1, num: 'rgba(235,228,214,.7)', vineta: .85,
+    foco: ['#FFE6C9', 12], dir: .14, bg: '#0B0B0B', cota: '#fff', halo: 'rgba(0,0,0,.55)', tinte: '#cccccc', luz: .4 };
 
 // ---------- Medidas: la tabla del cliente (09-12) donde la hay; si no, el modelo 3D con el escalado provisional (±2 cm de ancho, ±1,5 de largo) ----------
 // Con tabla, la prenda se escala igual en todo (la estampa no se deforma) hasta medir el largo de la tabla. El ancho de la tabla es
@@ -23,6 +28,7 @@ const E = { fondo: '#2E2D2B', linea: '235,228,214', lineaA: 1, num: 'rgba(235,22
 const TABLA = { 'Oversize': {
   S: { ancho: 55, largo: 72, mancho: 19, mlargo: 20 }, M: { ancho: 57, largo: 74, mancho: 20, mlargo: 21 },
   L: { ancho: 59, largo: 76, mancho: 21, mlargo: 22 }, XL: { ancho: 62, largo: 79, mancho: 23, mlargo: 24 } } };
+TABLA['Crop top'] = TABLA['Oversize'];   // el cliente (09-12): el crop top lleva las mismas medidas
 const PASO = { S: -1, M: 0, L: 1, XL: 2 };
 function medir(model) {   // bajo del cuerpo y ancho de manga a manga, en metros (el GLB viene en metros, sin transformaciones)
   let bajo = 0, x0 = 0, x1 = 0;
@@ -35,7 +41,7 @@ function medir(model) {   // bajo del cuerpo y ancho de manga a manga, en metros
   return { bajo, ancho: x1 - x0 };
 }
 const medidas = {};
-let talla = 'M';
+let talla = document.querySelector('[name=talla]:checked')?.value ?? 'M';   // la talla marcada al cargar (la ficha puede abrir la mesa en otra)
 const vis = { bajo: -0.777, ancho: 0.674, sx: 1, sy: 1 };   // lo que se dibuja ahora mismo (cambia durante la transición)
 const escala = t => {
   const T = TABLA[state.cut]?.[t];
@@ -85,8 +91,8 @@ function texturaBase() {
 const base = new THREE.Mesh(new THREE.PlaneGeometry(L, L),
   // envMap propio: con el del escenario three.js (r186) ignora envMapIntensity, y el cuarto de RoomEnvironment aclaraba la base de frente y la oscurecía de espaldas.
   // La luz de fondo de la mesa es la propia textura (emissive): no depende del ángulo, así se ve igual de frente que girada
-  new THREE.MeshStandardMaterial({ map: texturaBase(), color: '#cccccc', roughness: .93, metalness: 0, envMap: scene.environment, envMapIntensity: .05,
-    emissive: '#ffffff', emissiveIntensity: .4 }));
+  new THREE.MeshStandardMaterial({ map: texturaBase(), color: E.tinte, roughness: .93, metalness: 0, envMap: scene.environment, envMapIntensity: .05,
+    emissive: '#ffffff', emissiveIntensity: E.luz }));
 base.material.emissiveMap = base.material.map;
 base.receiveShadow = true;
 scene.add(base);
@@ -248,11 +254,11 @@ function panel() {
   poner('estudio-add', `Añadir en talla ${talla}`);
 }
 // La foto con modelo: la del diseño elegido y del lado que se está mirando (de frente con el pecho, de espaldas con la espalda)
-const FOTO = { calor: 'anonimo', destello: 'destello', siluetas: 'siluetas' };   // los archivos de Calor se llaman anonimo-* (nombre pendiente: Calor o Anónimo 26)
+const FOTO = { calor: 'anonimo', destello: 'destello', siluetas: 'siluetas' };   // los archivos de Visage se llaman anonimo-* (nombre pendiente: Visage o Anónimo 26)
 const ALT = {
-  calor: { front: 'Un chico de frente con la oversize Calor: el rostro multicolor en el pecho.', back: 'El mismo chico de espaldas: la espalda de la Calor va lisa.' },
-  destello: { front: 'Una chica de frente con el crop top Destello: la estrella blanca en el pecho.', back: 'La misma chica de espaldas: el crop top termina arriba de la cintura.' },
-  siluetas: { front: 'Un chico de frente con la oversize Siluetas: solo un logo pequeño en el pecho.', back: 'El mismo chico de espaldas: las siluetas azules ocupan la espalda.' },
+  calor: { front: 'Un chico de frente con la oversize Visage: el rostro multicolor en el pecho.', back: 'El mismo chico de espaldas: la espalda de la Visage va lisa.' },
+  destello: { front: 'Una chica de frente con el crop top Muse: la estrella blanca en el pecho.', back: 'La misma chica de espaldas: el crop top termina arriba de la cintura.' },
+  siluetas: { front: 'Un chico de frente con la oversize Aurora: solo un logo pequeño en el pecho.', back: 'El mismo chico de espaldas: las siluetas azules ocupan la espalda.' },
 };
 const figura = document.querySelector('#estudio .corte-puesta'), imgs = [...(figura?.querySelectorAll('.corte-fotos img') ?? [])];
 let fotoVista = '';

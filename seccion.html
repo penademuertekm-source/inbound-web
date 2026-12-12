@@ -12,15 +12,17 @@
 <body>
 <div data-cab></div>
 <main id="contenido">
-  <div class="sec-cab">
-    <div>
-      <h1 class="display h2" id="sec-t"></h1>
-      <p id="sec-n"></p>
+  <!-- Hombre y Mujer como Undergold: encabezado con foto y, abajo a la izquierda, título, una línea y un botón; luego la rejilla solo con prendas
+       (Impact primero, Enter después). Las fotos de calle e IA de la rejilla quedaron fuera el 12-12 (lista en DECISIONES.md) -->
+  <header class="sec-hero">
+    <img id="sec-foto" src="" alt="" width="1200" height="1500" fetchpriority="high">
+    <div class="sec-hero-txt">
+      <h1 class="sec-hero-t" id="sec-t"></h1>
+      <p class="data" id="sec-l"></p>
+      <a class="btn" id="sec-n" href="#sec-lista"></a>
     </div>
-  </div>
-  <section class="bloque" style="padding-top:0" aria-labelledby="sec-t">
-    <ul class="rejilla" id="sec-lista"></ul>
-  </section>
+  </header>
+  <ul class="coleccion" id="sec-lista" aria-labelledby="sec-t"></ul>
 </main>
 <div data-pie></div>
 <script>
@@ -31,30 +33,16 @@ document.body.dataset.pagina = G;
 <script src="comun.js"></script>
 <script>
 (() => {
-  // fotos de calle entre las prendas: la primera junto a las prendas; las de la segunda fila (par) van de dos en dos en el celular
-  const ED = {
-    hombre: [
-      { pos: 2, src: 'assets/ia/hombre-moto.webp', alt: 'De noche en un parqueadero, un chico con una oversize negra sentado en una moto vieja.', w: 1024, h: 1536 },   // foto de IA (12-12); sustituye a calle-siluetas, que tenía a una chica movida en el borde
-      { pos: 3, src: 'assets/ig/drop-002.webp', alt: 'De noche, un chico con la oversize Visage apoyado en el baúl abierto de un carro.', w: 900, h: 1125 },
-      { pos: 4, cls: 'par', src: 'assets/drop/anonimo-detalle.webp', alt: 'De cerca: la etiqueta del cuello, el rostro estampado de la Visage y la marquilla de la manga.', w: 1000, h: 1250 },
-      { pos: 5, cls: 'par', src: 'assets/drop/siluetas-detalle.webp', alt: 'De cerca: la etiqueta del cuello, las dos siluetas de la Aurora y la marquilla de la manga.', w: 1000, h: 1250 },
-      { pos: 6, cls: 'ancha', src: 'assets/ia/asfalto.webp', alt: 'Visto desde arriba, un chico con una oversize negra tendido sobre la línea blanca de una calle mojada.', w: 1536, h: 1024 },   // foto de IA (12-12)
-    ],
-    mujer: [
-      { pos: 1, cls: 'doble', src: 'assets/ig/calle-destello.webp', alt: 'Una chica con el crop top Muse en un billar, con el taco en la mano.', w: 864, h: 1080 },   // una sola prenda: la foto ocupa las otras dos columnas
-      { pos: 2, src: 'assets/ia/mujer-columna.webp', alt: 'De noche bajo un puente, una chica con un crop top negro apoyada en una columna de concreto.', w: 1024, h: 1536 },   // foto de IA (12-12); sustituye a linea-croptop, casi igual a calle-destello
-      { pos: 3, cls: 'par', src: 'assets/drop/destello-modelo-espalda.webp', alt: 'De espaldas: el crop top Muse es liso atrás y queda por encima de la cintura.', w: 1000, h: 1250 },
-      { pos: 4, cls: 'par', src: 'assets/drop/destello-detalle.webp', alt: 'De cerca: la estrella blanca que gotea y el texto INBOUND del Muse.', w: 819, h: 1024 },
-    ],
-  }[G];
-  const ids = Object.keys(PRODUCTOS).filter(id => PRODUCTOS[id].generos.includes(G));
+  const orden = ['Impact', 'Enter'];   // lo más nuevo primero, como el «New in» de Undergold
+  const ids = Object.keys(PRODUCTOS).filter(id => PRODUCTOS[id].generos.includes(G)).sort((a, b) => orden.indexOf(PRODUCTOS[a].drop) - orden.indexOf(PRODUCTOS[b].drop));
+  const H = { hombre: ['Oversize de algodón de 310 GSM', 'assets/ia/seccion-hombre.webp', 'De noche, junto a una moto, un chico sentado con la oversize Aurora, que al frente solo lleva INBOUND en el pecho.'],
+              mujer: ['Crop top de algodón de 310 GSM', 'assets/ia/seccion-mujer.webp', 'De noche, una chica apoyada en una columna de concreto con el crop top Muse: la estrella blanca que gotea y el texto INBOUND.'] }[G];
+  document.getElementById('sec-l').textContent = H[0];
+  Object.assign(document.getElementById('sec-foto'), { src: H[1], alt: H[2] });
   document.title = `${G === 'mujer' ? 'Mujer' : 'Hombre'} | INBOUND STUDIO`;
   document.getElementById('sec-t').textContent = G === 'mujer' ? 'Mujer' : 'Hombre';
-  document.getElementById('sec-n').textContent = `${ids.length} ${ids.length === 1 ? 'diseño' : 'diseños'}`;
-  const items = ids.map(id => tarjeta(id));
-  ED.forEach(e => items.splice(e.pos, 0, `<li class="editorial${e.cls ? ' ' + e.cls : ''}"><img src="${e.src}" alt="${e.alt}" width="${e.w}" height="${e.h}" loading="lazy"></li>`));
-  const lista = document.getElementById('sec-lista');
-  lista.innerHTML = items.join('');
+  document.getElementById('sec-n').textContent = `Ver ${ids.length === 1 ? 'el diseño' : `los ${ids.length} diseños`}`;
+  document.getElementById('sec-lista').innerHTML = ids.map(id => tarjeta(id, `<span class="card-drop data" lang="en">${PRODUCTOS[id].drop}</span>`)).join('');
 })();
 </script>
 <script src="carrito.js" defer></script>

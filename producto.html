@@ -79,7 +79,7 @@
   document.title = `${P.nombre} | INBOUND STUDIO`;
   const sec = P.generos.includes('hombre') ? 'hombre' : 'mujer';
   $('r-sec').href = 'seccion.html?g=' + sec; $('r-sec').textContent = sec === 'hombre' ? 'Hombre' : 'Mujer';
-  $('r-n').textContent = P.nombre; $('p-n').textContent = P.nombre; $('p-cod').innerHTML = P.nueva ? `<span lang="en">${P.coleccion}</span>` : `<span lang="en">${P.coleccion}</span>, ${P.codigo}, Drop 001`; $('p-lema').textContent = P.lema;
+  $('r-n').textContent = P.nombre; $('p-n').textContent = P.nombre; $('p-cod').innerHTML = P.nueva ? `<span lang="en">${P.coleccion}</span>` : `<span lang="en">${P.coleccion}</span>, ${P.codigo}, ${P.drop}`; $('p-lema').textContent = P.lema;
   $('p-precio').textContent = precio(P); $('p-fit').textContent = `${P.corte}. ${P.fit}`; $('p-estampa').textContent = P.estampa;
   if (P.color === 'blanca') $('p-tela').textContent = 'Algodón 310 GSM, blanco';
   if (['S', 'M', 'L', 'XL'].includes(q.get('talla'))) f.talla.value = q.get('talla');   // vuelve de la Mesa de corte con la talla elegida allá

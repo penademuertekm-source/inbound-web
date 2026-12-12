@@ -61,41 +61,65 @@ html:has(.menu[open]){overflow:hidden}
 .bloque-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--s2) var(--s4);margin-bottom:var(--s6)}
 .bloque-head .lede{color:rgba(255,255,255,.72)}
 .rejilla{list-style:none;margin:0 calc(var(--gutter) * -1);padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s6) 4px}
-.card a{display:grid;gap:12px;text-decoration:none}
+.card a{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;text-decoration:none}   /* minmax: un nombre largo no ensancha la tarjeta (a 768 px desbordaba 6 px) */
 .card-foto{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;background:var(--tint)}
 .card-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card-foto .puesta{opacity:0;transition:opacity .2s cubic-bezier(.23,1,.32,1)}
 @media (hover:hover) and (pointer:fine){.card a:is(:hover,:focus-visible) .puesta{opacity:1}}
-.card-pie{display:grid;grid-template-columns:1fr auto;gap:4px var(--s2);padding:0 12px}
+.card-pie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px var(--s2);padding:0 12px}   /* flex: si el nombre no cabe junto al precio, el precio baja */
 .card-n{font-family:var(--display);font-stretch:125%;font-weight:850;font-size:clamp(20px,1.8vw,26px);text-transform:uppercase;line-height:1}
 .card-p{font-weight:700;font-variant-numeric:tabular-nums}
-.card-pie .data,.card-lema{grid-column:1 / -1}
+.card-pie .data,.card-lema{flex-basis:100%}
 .card-lema{font-size:15px;line-height:1.35}
 .info-cab .lema{margin:var(--s2) 0 0;font-size:clamp(18px,1.6vw,21px);max-width:32ch}
-.card-pie .pend-nota{grid-column:1 / -1;justify-self:start;font-size:12px;padding:2px 8px}
+.card-pie .pend-nota{flex-basis:100%;font-size:12px;padding:2px 8px}
+/* Hombre y Mujer (12-12): como la colección de Undergold, solo prendas. 4 columnas con 8 px entre fotos, la prenda sola
+   sobre beige y debajo el nombre y el precio en texto corrido; sin lema ni corte, que ya los dice la ficha */
+/* encabezado (12-12), como el de Undergold: título grande, una línea en mayúsculas y un botón de borde, abajo a la izquierda.
+   En escritorio la foto (vertical, en plano medio) ocupa la derecha y se funde en negro hacia el texto; en el celular va a todo el ancho */
+.sec-hero{position:relative;height:min(72svh,720px);min-height:480px;overflow:hidden;background:#000;margin-bottom:var(--s4)}
+.sec-hero img{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;object-position:50% 22%;mask-image:linear-gradient(to right,transparent,#000 38%)}
+.sec-hero-txt{position:absolute;left:var(--gutter);bottom:var(--s6);display:grid;justify-items:start;gap:var(--s2)}
+.sec-hero-t{margin:0;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:min(100vw / 7,150px);line-height:.88;letter-spacing:-.02em;text-transform:uppercase}
+.sec-hero-txt .data{margin:0;font-size:13px}
+.sec-hero-txt .btn{margin-top:var(--s1);min-height:44px;font-size:15px}
+@media (max-width:767px){
+  .sec-hero{height:auto;min-height:0;aspect-ratio:4/5}
+  .sec-hero img{width:100%;mask-image:linear-gradient(to top,transparent,#000 45%)}
+  .sec-hero-txt{bottom:var(--s3)}
+  .sec-hero-t{font-size:min(100vw / 5,88px)}
+}
+.card-drop{color:rgba(255,255,255,.6)}
+.coleccion{list-style:none;margin:0;padding:0 var(--gutter) var(--s12);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 8px}
+.coleccion .card a{gap:10px}
+.coleccion .card-pie{flex-direction:column;align-items:start;gap:2px;padding:0}
+.coleccion .card-n{font-family:inherit;font-stretch:100%;font-weight:600;font-size:15px;text-transform:none;line-height:1.3}
+.coleccion .card-p{font-weight:400;font-size:13px}
+.coleccion :is(.card-lema,.card-pie .data:not(.card-drop)){display:none}
+@media (max-width:1023px){.coleccion{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:767px){.coleccion{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}}
 /* celular: las tarjetas pasan de lado con la siguiente asomando (como se aprobó el 04-12) */
 @media (max-width:767px){
   .desliza{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
   .desliza .card{scroll-snap-align:start}
   .rejilla:not(.desliza){grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4) 2px}
-  .rejilla:not(.desliza) .card-pie{grid-template-columns:none;padding:0 8px}
+  .rejilla:not(.desliza) .card-pie{flex-direction:column;align-items:start;padding:0 8px}
   .rejilla:not(.desliza) .card-n{font-size:18px}
 }
 
 /* ---------- Hombre | Mujer ---------- */
-.generos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--ink)}
+.generos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:var(--ink)}   /* como Undergold: dos retratos en plano medio, el nombre centrado abajo */
 .genero{position:relative;display:block;container-type:inline-size;height:min(88svh,920px);min-height:420px;overflow:hidden;color:var(--white);text-decoration:none}
-.genero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .5s cubic-bezier(.23,1,.32,1)}
-.genero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(8,8,8,.75),rgba(8,8,8,0) 45%)}
-.genero-n{position:absolute;z-index:1;left:var(--s3);bottom:var(--s3);font-family:var(--display);font-stretch:125%;font-weight:800;font-size:min(9cqi,64px);text-transform:uppercase;letter-spacing:-.01em;line-height:.9}
-/* subrayado que se dibuja de izquierda a derecha al pasar el cursor (y con el teclado); se recoge igual de suave */
+.genero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:scale .5s cubic-bezier(.23,1,.32,1)}
+.genero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(8,8,8,.7),rgba(8,8,8,0) 30%)}
+.genero-n{position:absolute;z-index:1;left:50%;bottom:var(--s3);translate:-50% 0;font-family:var(--display);font-stretch:125%;font-weight:800;font-size:min(9cqi,64px);text-transform:uppercase;letter-spacing:-.01em;line-height:.9}
 .genero-n::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:3px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .3s cubic-bezier(.23,1,.32,1)}
 .genero:focus-visible .genero-n::after{transform:scaleX(1)}
 .genero .pend-nota{position:absolute;z-index:1;top:var(--s2);left:var(--s2)}
 @media (hover:hover) and (pointer:fine){.genero:hover img{scale:1.03}.genero:hover .genero-n::after{transform:scaleX(1)}}
 @media (max-width:767px){
   .genero{height:auto;min-height:0;aspect-ratio:3/5}
-  .genero-n{left:12px;bottom:16px;font-size:min(11cqi,40px)}
+  .genero-n{bottom:16px;font-size:min(11cqi,40px)}
   .genero-n::after{bottom:-6px;height:2px}
 }
 
@@ -115,9 +139,6 @@ html:has(.menu[open]){overflow:hidden}
 @media (max-width:767px){.gi-pista{grid-auto-columns:84%}.galeria-ig{padding-top:var(--s8)}.galeria-ig > .pend-nota{top:calc(var(--s8) + var(--s2))}}
 
 /* ---------- Página Hombre / Mujer ---------- */
-.sec-cab{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--s3);padding:var(--s8) var(--gutter) var(--s4)}
-.sec-cab .h2{font-size:clamp(56px,10vw,160px)}
-.sec-cab p{margin:var(--s2) 0 0;color:rgba(255,255,255,.72)}
 .editorial{position:relative;margin:0;background:#000}
 .editorial img{width:100%;height:100%;object-fit:cover}
 .editorial img[src*="assets/ia/"]:not([src*="asfalto"]){object-position:50% 12%}   /* fotos de IA en vertical: al recortarlas, que no se pierda la cara */
@@ -126,7 +147,7 @@ html:has(.menu[open]){overflow:hidden}
 .editorial figcaption{position:absolute;left:12px;bottom:12px}
 .editorial .pend-nota{position:absolute;top:12px;left:12px}
 .editorial.doble{grid-column:span 2;aspect-ratio:auto}.editorial.doble img{position:absolute;inset:0}   /* Mujer con una sola prenda: la foto llena el resto de la fila */
-@media (max-width:767px){.sec-cab{grid-template-columns:none;padding-top:var(--s6)}.editorial.ancha{aspect-ratio:4/3}}
+@media (max-width:767px){.editorial.ancha{aspect-ratio:4/3}}
 
 /* ---------- Ficha de producto ---------- */
 .ruta{margin:0;padding:var(--s3) var(--gutter) 0;color:var(--gray)}

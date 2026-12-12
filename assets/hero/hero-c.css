@@ -18,7 +18,7 @@
 .hc-estampa{position:absolute;height:auto;mix-blend-mode:screen;filter:brightness(.78) saturate(.9) blur(.3px);pointer-events:none}
 .hc-aurora{left:40%;top:41.8%;width:6.2%}   /* frente de la Aurora: INBOUND pequeño en el pecho, a la izquierda de quien la lleva (como en siluetas-modelo-frente) */
 .hc-muse{left:65.1%;top:38.8%;width:12.7%}
-.hc-titulo{left:var(--gutter);top:calc(var(--hc-cab,0px) + 18svh);z-index:7;margin:0;color:var(--tint);font-family:var(--display);font-stretch:125%;font-weight:900;font-size:min(100vw / 8.4,180px);line-height:.88;letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap}
+.hc-titulo{left:var(--gutter);top:calc(var(--hc-cab,0px) + 18svh);z-index:7;margin:0;color:var(--tint);font-family:var(--display);font-stretch:125%;font-weight:900;font-size:min(100vw / 9.9,145px);line-height:.88;letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap}
 .hc-titulo span{display:block}
 .hc-texto{left:var(--gutter);bottom:var(--gutter);z-index:7;display:grid;gap:8px;max-width:46ch}
 .hc-texto h1{margin:0;font:600 clamp(15px,1.25vw,18px)/1.3 var(--font);max-width:40ch}
@@ -41,7 +41,7 @@
   .hc-vpareja>picture img{inset:0;width:100%;height:100%}
   .hc-vertical .hc-aurora{left:41.4%;top:49%;width:6.2%}   /* en % de la foto vertical */
   .hc-vertical .hc-muse{left:68.2%;top:49.1%;width:10.5%}
-  .hc-titulo{top:calc(var(--hc-cab,0px) + 20px);font-size:min(100vw / 4.6,140px)}   /* cabe arriba, sobre el techo oscuro, sin tapar las caras */
+  .hc-titulo{top:calc(var(--hc-cab,0px) + 20px);font-size:min(100vw / 5.3,140px)}   /* cabe arriba, sobre el techo oscuro, sin tapar las caras */
   .hc-texto{bottom:20px;right:var(--gutter);max-width:none}
 }
 

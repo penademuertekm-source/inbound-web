@@ -2,20 +2,21 @@
 // shortcut: la cabecera y el pie se pintan con JS; si la tienda crece, conviene escribirlos en cada página.
 const A = 'assets/drop/';
 const OVERSIZE = 'Holgada y larga, con el hombro caído.', CROP = 'Corta por encima de la cintura, ancha y de caída recta.';
+// drops con nombre provisional (12-12): Enter el primero e Impact el segundo, del lema de la marca «Enter · Impact · Transcend»
 window.PRODUCTOS = {
-  siluetas: { nombre: 'Aurora', coleccion: "Men's collection", lema: 'El estilo no necesita llamar la atención.', codigo: 'IB-001', corte: 'Oversize', fit: OVERSIZE, generos: ['hombre'], precio: 120000, foto: 'siluetas',
+  siluetas: { nombre: 'Aurora', coleccion: "Men's collection", lema: 'El estilo no necesita llamar la atención.', codigo: 'IB-001', drop: 'Enter', corte: 'Oversize', fit: OVERSIZE, generos: ['hombre'], precio: 120000, foto: 'siluetas',
     lado: 'espalda', estampa: 'Dos siluetas difuminadas en azul y blanco ocupan la espalda; al frente, solo una etiqueta pequeña de INBOUND.' },
-  destello: { nombre: 'Muse', coleccion: "Women's collection", lema: 'Una silueta que habla por sí sola.', codigo: 'IB-002', corte: 'Crop top', fit: CROP, generos: ['mujer'], precio: 80000, foto: 'destello',
+  destello: { nombre: 'Muse', coleccion: "Women's collection", lema: 'Una silueta que habla por sí sola.', codigo: 'IB-002', drop: 'Enter', corte: 'Crop top', fit: CROP, generos: ['mujer'], precio: 80000, foto: 'destello',
     lado: 'frente', estampa: 'Una estrella blanca que gotea y el texto INBOUND, al frente. La espalda va lisa.' },
-  calor: { nombre: 'Visage', coleccion: "Men's collection", lema: 'Una identidad que no pasa desapercibida.', codigo: 'IB-003', corte: 'Oversize', fit: OVERSIZE, generos: ['hombre'], precio: 120000, foto: 'anonimo',   // los archivos se llaman anonimo-*; nombres y lemas del cliente (11-12): Aurora, Muse, Visage
+  calor: { nombre: 'Visage', coleccion: "Men's collection", lema: 'Una identidad que no pasa desapercibida.', codigo: 'IB-003', drop: 'Enter', corte: 'Oversize', fit: OVERSIZE, generos: ['hombre'], precio: 120000, foto: 'anonimo',   // los archivos se llaman anonimo-*; nombres y lemas del cliente (11-12): Aurora, Muse, Visage
     lado: 'frente', estampa: 'Un rostro que mira hacia arriba, en naranja y azul, entre las palabras INBOUND y STUDIOS, al frente. La espalda va lisa.' },
 };
 // camisetas nuevas (12-12): fotos del cliente recortadas en assets/drop/ (solo la prenda sola, de frente y de espalda).
-// Nombre provisional tomado del texto de la espalda; sin precio, código ni fotos puestas todavía. El crop top va en Mujer y las oversize en Hombre
+// Nombre provisional tomado del texto de la espalda; cuestan lo mismo que las de Enter (cliente, 12-12); sin código ni fotos puestas todavía. El crop top va en Mujer y las oversize en Hombre
 const nueva = (foto, nombre, corte, lado, color, estampa) => {
   const crop = corte === 'Crop top';
   return { nombre, coleccion: crop ? "Women's collection" : "Men's collection", lema: '', codigo: '', corte, fit: crop ? CROP : OVERSIZE,
-    generos: [crop ? 'mujer' : 'hombre'], precio: null, foto, lado, color, estampa, nueva: true };
+    generos: [crop ? 'mujer' : 'hombre'], precio: crop ? 80000 : 120000, drop: 'Impact', foto, lado, color, estampa, nueva: true };
 };
 Object.assign(window.PRODUCTOS, {
   'own-destiny': nueva('own-destiny', 'Own Destiny', 'Oversize', 'frente', 'negra', 'Un rostro verde que brilla ocupa el frente, con INBOUND STUDIOS pequeño abajo. En la espalda, OWN DESTINY e INBOUND en blanco.'),
@@ -53,7 +54,7 @@ document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style=
 (() => {
   const aqui = document.body.dataset.pagina, q = new URLSearchParams(location.search);
   const logo = '<svg viewBox="0 0 207.3 24" aria-hidden="true"><use href="#logo-inbound"/></svg>';
-  const enlaces = [['index.html#drop', 'Drop 001', 'drop'], ['seccion.html?g=hombre', 'Hombre', 'hombre'], ['seccion.html?g=mujer', 'Mujer', 'mujer'], ['mesa.html', 'Mesa de corte', 'mesa']];
+  const enlaces = [['index.html#nuevas', 'Impact', 'impact'], ['index.html#drop', 'Enter', 'drop'], ['seccion.html?g=hombre', 'Hombre', 'hombre'], ['seccion.html?g=mujer', 'Mujer', 'mujer'], ['mesa.html', 'Mesa de corte', 'mesa']];
   const nav = cls => enlaces.map(([h, t, k]) => `<a class="${cls}" href="${h}"${k === aqui ? ' aria-current="page"' : ''}>${t}</a>`).join('');
 
   const tiles = Object.entries(PRODUCTOS).filter(([, p]) => !p.nueva).map(([id, p]) => `<a class="menu-foto" href="producto.html?d=${id}"><img src="${principal(p)}" alt="" loading="lazy" width="1000" height="1250"><span class="data">${p.nombre}</span></a>`).join('');
@@ -67,7 +68,7 @@ document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style=
   <dialog class="menu" id="menu" aria-label="Menú">
     <div class="menu-cab"><a class="logo" href="index.html" aria-label="INBOUND, inicio">${logo}</a><button class="menu-cerrar barra-txt data" type="button">Cerrar</button></div>
     <nav class="menu-nav" aria-label="Tienda">${nav('menu-a data')}</nav>
-    <p class="menu-t data">Drop 001</p>
+    <p class="menu-t data">Enter</p>
     <div class="menu-fotos">${tiles}</div>
     <p class="menu-pie data"><a href="legal/cambios-y-garantia.html">Cambios</a><a href="legal/terminos.html">Términos</a><a href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/573176898786" target="_blank" rel="noopener">WhatsApp</a></p>
   </dialog>`;

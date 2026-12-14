@@ -89,7 +89,7 @@ document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style=
         <li><a href="legal/terminos.html">Términos y envíos</a></li>
         <li><a href="legal/cambios-y-garantia.html">Cambios y garantía</a></li>
         <li><a href="legal/privacidad.html">Datos personales</a></li>
-        <li><span class="pie-nota"><mark class="pend">Vendedor: nombre, NIT y dirección</mark></span></li></ul></div>
+        <li><span class="pie-nota">Vende: Isabella Sofía Villa García, C.C. 1067602098, y Sebastián José Pabuena Daza, C.C. 1065581914. Calle 1 (avenida Sierra Nevada) # 25A-40, Valledupar, Cesar.</span></li></ul></div>
     </div>
     <p class="pie-base data"><svg class="pie-logo" viewBox="0 0 207.3 24" role="img" aria-label="INBOUND"><use href="#logo-inbound"/></svg><span>Hecho en Colombia</span><span>© 2026</span><a href="#contenido">Volver arriba</a></p>
   </footer>`;

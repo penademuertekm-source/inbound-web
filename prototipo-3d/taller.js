@@ -1,5 +1,5 @@
 // El taller del Estudio 3D: monta sobre el visor una mesa de corte oscura con cuadrícula en cm, un foco sobre la prenda,
-// el cambio de corte con la racleta (sale una prenda, entra la otra), la talla y la cota del largo.
+// el cambio de corte con la racleta (sale una prenda, entra la otra) y la talla (la prenda toma el largo de la tabla; sin cota desde el 13-12).
 // Lo cargan la portada (visor en window.__estudio, modo embebido) y el estudio completo (window.__inbound).
 // Lo que es solo de la portada (medidas, foto con modelo, botón «Añadir») se salta si no está.
 import * as THREE from 'three';
@@ -114,7 +114,7 @@ scene.add(foco, foco.target);
 scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });   // las sombras cambian los shaders ya compilados
 
 const giro = new THREE.Quaternion(), eje = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3();
-let theta = 0, modelo = null, inclinada = 0;
+let theta = 0, modelo = null;
 // antes de su primer cuadro: sombra y la hoja de la racleta en sus materiales (si se pusiera después, recompilaría a mitad de la transición)
 function nuevoModelo() { modelo = shirt.children[0]; modelo?.traverse(o => { if (o.isMesh) { o.castShadow = true; conHoja(o.material); } }); }
 function antes() {
@@ -122,7 +122,6 @@ function antes() {
   theta = Math.atan2(tmp.x, tmp.z);
   giro.setFromAxisAngle(eje, theta);
   const dist = tmp.length(), k = (dist + D_BASE) / dist;   // a escala del plano de la prenda: 1 cuadro = 1 cm de la prenda
-  inclinada = Math.abs(tmp.y) / dist;   // en el estudio completo se puede mirar desde arriba o abajo: ahí las cotas no miden bien
   base.position.copy(TARGET).addScaledVector(tmp.normalize(), -D_BASE);
   base.quaternion.copy(camera.quaternion); base.scale.set(k, k, 1);
   for (const [l, p] of direccionales) l.position.copy(p).applyQuaternion(giro);
@@ -134,7 +133,7 @@ function antes() {
   }
 }
 
-// ---------- Cotas: dibujadas encima, con el mismo reloj que la prenda ----------
+// ---------- La hoja de la racleta: dibujada encima, con el mismo reloj que la prenda ----------
 const capa = document.createElement('canvas');
 capa.className = 'taller-cotas'; capa.setAttribute('aria-hidden', 'true');
 stage.querySelector('canvas').after(capa);
@@ -156,25 +155,6 @@ function cotas() {
     ctx.shadowColor = 'rgba(255,255,255,.55)'; ctx.shadowBlur = 10 * dpr;
     ctx.strokeStyle = E.cota; ctx.lineWidth = 2 * dpr; ctx.stroke(); ctx.restore();
   }
-  const frente = Math.abs(Math.cos(theta));   // solo de frente o de espaldas: a mitad de giro la silueta no mide eso
-  // con «Acercar» la prenda no cabe y las cotas se salen del lienzo: se apagan al empezar a acercarse
-  const lejos = EMBEBIDO ? Math.min(1, Math.max(0, (camera.position.distanceTo(TARGET) / visor.fit() - .85) / .1)) : 1;
-  const a = Math.min(1, Math.max(0, (frente - .985) / .015)) * Math.min(1, Math.max(0, (.12 - inclinada) / .04)) * (1 - oculto) * lejos;
-  if (!a || !modelo) return;
-  ctx.globalAlpha = a; ctx.lineWidth = 1.5 * dpr; ctx.lineJoin = 'round';
-  ctx.font = `600 ${12 * dpr}px "Martian Mono", monospace`; ctx.textBaseline = 'middle';
-  const largo = -vis.bajo * vis.sy, xL = vis.ancho * vis.sx / 2 + 0.03;
-  const tic = 6 * dpr, seg = (p, q, vert) => {
-    ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q);
-    for (const [x, y] of [p, q]) vert ? (ctx.moveTo(x - tic, y), ctx.lineTo(x + tic, y)) : (ctx.moveTo(x, y - tic), ctx.lineTo(x, y + tic));
-    ctx.strokeStyle = E.halo; ctx.lineWidth = 4 * dpr; ctx.stroke();   // halo: la cota se lee sobre la mesa clara y sobre la oscura
-    ctx.strokeStyle = E.cota; ctx.lineWidth = 1.5 * dpr; ctx.stroke();
-  };
-  const texto = (t, x, y) => { ctx.strokeStyle = E.halo; ctx.lineWidth = 4 * dpr; ctx.strokeText(t, x, y); ctx.fillStyle = E.cota; ctx.fillText(t, x, y); };
-  const [lx0, ly0] = pantalla(xL, 0), [lx1, ly1] = pantalla(xL, -largo);
-  seg([lx0, ly0], [lx1, ly1], true);
-  ctx.textAlign = 'right'; texto(cm(largo), lx1 - 10 * dpr, ly1 - 12 * dpr);
-  ctx.globalAlpha = 1;
 }
 const render0 = renderer.render.bind(renderer);
 renderer.render = (s, c) => { antes(); render0(s, c); cotas(); };
@@ -204,10 +184,10 @@ function animar(dur, paso) {
 renderer.localClippingEnabled = true;
 const hoja = new THREE.Plane(new THREE.Vector3(0, 1, 0), 10);   // constante 10: todo a la vista
 const ARRIBA = 0.07, bajo = () => vis.bajo * vis.sy - 0.02;   // del cuello al bajo del corte que está a la vista: la hoja no pasa en vacío
-let hojaY = null, oculto = 0;   // hojaY: dónde se dibuja la hoja (null: no hay); oculto: 1 con la mesa vacía (las cotas se apagan)
+let hojaY = null;   // dónde se dibuja la hoja (null: no hay)
 const conHoja = m => { if (m && !m.clippingPlanes) Object.assign(m, { clippingPlanes: [hoja], clipShadows: true }); };
 Object.values(visor.PANEL).forEach(p => conHoja(p.material));
-const pasada = (de, a, ms, fin) => animar(ms, e => { hojaY = de + (a - de) * e; hoja.constant = -hojaY; oculto = fin ? e : 1 - e; });
+const pasada = (de, a, ms) => animar(ms, e => { hojaY = de + (a - de) * e; hoja.constant = -hojaY; });
 const set0 = visor.set;
 let ultimo = null;   // lo último que se eligió: si cambian de idea con la hoja en marcha, entra eso (no lo del primer clic)
 visor.set = async (next = {}, primera) => {
@@ -217,7 +197,7 @@ visor.set = async (next = {}, primera) => {
   animando = true;
   visor.loadCut(next.cut).catch(() => {});   // la descarga corre mientras la hoja sube
   try {
-    await pasada(bajo(), ARRIBA, 380, true);   // salida: de abajo hacia arriba, como quien levanta una estampa
+    await pasada(bajo(), ARRIBA, 380);   // salida: de abajo hacia arriba, como quien levanta una estampa
     hojaY = null; invalidate();
     // de frente o de espaldas según el diseño nuevo, de una vez: con la mesa vacía un giro de cámara no se ve, solo hace esperar a la estampa
     let pedido, r;
@@ -231,10 +211,10 @@ visor.set = async (next = {}, primera) => {
       r = await set0(pedido);   // muestra el aviso de carga si tarda más de 150 ms
     } while (ultimo !== pedido);
     nuevoModelo(); asentar();
-    await pasada(ARRIBA, bajo(), 380, false);   // entrada: la hoja baja y deja la prenda nueva; la estampa entra detrás
+    await pasada(ARRIBA, bajo(), 380);   // entrada: la hoja baja y deja la prenda nueva; la estampa entra detrás
     return r;
   } finally {
-    hoja.constant = 10; hojaY = null; oculto = 0; animando = false;
+    hoja.constant = 10; hojaY = null; animando = false;
     invalidate();
   }
 };

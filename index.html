@@ -81,18 +81,13 @@
     <ul class="rejilla desliza" id="nuevas-lista"></ul>
   </section>
 
-  <!-- Galería (09-12): fotos del drop a todo el ancho, como el carrusel de Undergold; sin textos, solo el contador y las flechas -->
+  <!-- Galería (13-12): franja de 3 fotos que se une al pie; el lema del pie la cruza. En el celular es un carrusel que se desliza -->
   <section class="galeria-ig" aria-label="Fotos de Enter" aria-roledescription="carrusel">
-    <ul class="gi-pista" id="gi-pista">
+    <ul class="gi-pista" tabindex="0" aria-label="Fotos, se deslizan a los lados en el celular">
       <li><img src="assets/ig/manifiesto-ascensor.webp" alt="En un ascensor de acero, de espaldas, con la Aurora y las manos atrás." width="1125" height="1406" loading="lazy"></li>
       <li><img src="assets/ig/calle-destello.webp" alt="Una chica con el crop top Muse en un billar, con el taco en la mano." width="864" height="1080" loading="lazy"></li>
       <li><img src="assets/ig/manifiesto-calle.webp" alt="De noche en la calle, de espaldas con la Aurora y unas gafas en la mano." width="1125" height="1406" loading="lazy"></li>
     </ul>
-    <div class="gi-ctrl data">
-      <button class="gi-b" type="button" data-paso="-1" aria-label="Foto anterior">←</button>
-      <span id="gi-n" aria-live="polite">1 / 3</span>
-      <button class="gi-b" type="button" data-paso="1" aria-label="Foto siguiente">→</button>
-    </div>
   </section>
 </main>
 <div data-pie></div>
@@ -100,18 +95,6 @@
 <script>
 document.getElementById('drop-lista').innerHTML = ['siluetas', 'destello', 'calor'].map(id => tarjeta(id)).join('');
 document.getElementById('nuevas-lista').innerHTML = Object.keys(PRODUCTOS).filter(id => PRODUCTOS[id].nueva).map(id => tarjeta(id)).join('');
-// galería: el contador sigue al scroll; las flechas avanzan una foto
-(() => {
-  const pista = document.getElementById('gi-pista'), n = document.getElementById('gi-n'), fotos = [...pista.children];
-  const actual = () => Math.round(pista.scrollLeft / fotos[0].offsetWidth);
-  // si todas las fotos caben (escritorio con 3), las flechas no tienen a dónde ir
-  new ResizeObserver(() => { n.parentElement.hidden = pista.scrollWidth <= pista.clientWidth + 1; }).observe(pista);
-  pista.addEventListener('scroll', () => { n.textContent = `${Math.min(actual(), fotos.length - 1) + 1} / ${fotos.length}`; }, { passive: true });
-  document.querySelectorAll('.gi-b').forEach(b => b.addEventListener('click', () => {
-    const i = Math.max(0, Math.min(fotos.length - 1, actual() + +b.dataset.paso));
-    pista.scrollTo({ left: fotos[i].offsetLeft - pista.offsetLeft });
-  }));
-})();
 </script>
 <script src="carrito.js" defer></script>
 </body>

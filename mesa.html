@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="tienda.css">
 <script type="importmap">
-{"imports":{"three":"prototipo-3d/vendor/three/build/three.module.min.js","three/addons/":"prototipo-3d/vendor/three/examples/jsm/"}}
+{"imports":{"three":"./prototipo-3d/vendor/three/build/three.module.min.js","three/addons/":"./prototipo-3d/vendor/three/examples/jsm/"}}
 </script>
 </head>
 <body data-pagina="mesa">
@@ -34,7 +34,7 @@
     <form class="estudio-panel" id="estudio-form" aria-labelledby="mesa-t">
       <div>
         <h1 class="display h2-m" id="mesa-t">Mesa de corte</h1>
-        <p class="mesa-lede">Elige el diseño y la talla. La prenda toma el largo de esa talla y la línea lo marca en centímetros.</p>
+        <p class="mesa-lede">Elige el diseño y la talla. La prenda toma el largo de esa talla sobre la regla de la mesa.</p>
       </div>
       <fieldset class="field">
         <legend class="data">Diseño</legend>
@@ -92,11 +92,11 @@
     estado.textContent = 'Cargando la camiseta 3D…';
     try {
       if (!document.createElement('canvas').getContext('webgl2')) throw 0;
-      const mod = await import('prototipo-3d/visor.js');
+      const mod = await import('./prototipo-3d/visor.js');
       visor = mod.crearVisor(canvas, { embebido: true });
     } catch { estado.textContent = 'Tu navegador no muestra 3D. Las medidas de la talla están en el panel.'; return; }
     visor.run(cerca); window.__estudio = visor;   // el taller (mesa blanca, talla y cota) lo toma de aquí
-    import('prototipo-3d/taller.js').catch(() => {});
+    import('./prototipo-3d/taller.js').catch(() => {});
     estado.textContent = '';
     try { await visor.start(pick()); } catch { cargando = null; estado.textContent = 'No se pudo cargar el modelo 3D. Revisa tu conexión y vuelve a elegirlo.'; return; }
     stage.classList.add('listo'); canvas.tabIndex = 0; $('estudio-bar').hidden = false; vista();

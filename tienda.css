@@ -119,20 +119,18 @@ html:has(.menu[open]){overflow:hidden}
   .genero-n::after{bottom:-6px;height:2px}
 }
 
-/* ---------- Galería: fotos del drop en fila, una pantalla de ancho (3 en escritorio), contador y flechas debajo ---------- */
-.galeria-ig{position:relative;padding:var(--s12) 0 var(--s8)}
-.galeria-ig > .pend-nota{position:absolute;z-index:1;top:calc(var(--s12) + var(--s2));left:var(--gutter)}
-.gi-pista{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 8px) / 3);gap:4px;margin:0;padding:0;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
-.gi-pista::-webkit-scrollbar{display:none}
-.gi-pista li{aspect-ratio:4/5;scroll-snap-align:start;background:#000}
-.gi-pista img{width:100%;height:100%;object-fit:cover}
-.gi-ctrl{display:flex;justify-content:center;align-items:center;gap:var(--s2);margin-top:var(--s2)}
-.gi-ctrl[hidden]{display:none}
-.gi-b{min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--white);font:inherit;font-size:16px;cursor:var(--c-toca,pointer)}
-.gi-b:active{scale:.94}
-.gi-ctrl span{min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:no-preference){.gi-pista{scroll-behavior:smooth}}
-@media (max-width:767px){.gi-pista{grid-auto-columns:84%}.galeria-ig{padding-top:var(--s8)}.galeria-ig > .pend-nota{top:calc(var(--s8) + var(--s2))}}
+/* ---------- Galería: franja de 3 fotos encima del pie (fotos 1200 × 1500, 4:5, recortadas al alto de la franja); en el celular, carrusel ---------- */
+.galeria-ig{padding-top:var(--s12)}
+.gi-pista{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:4px;height:clamp(300px,38vw,560px);margin:0;padding:0}
+/* la fila mide lo que la franja: sin esto cada foto tomaba su alto natural (4:5) y se salía hasta 44 px por debajo del borde */
+.gi-pista li{min-height:0;overflow:hidden;background:#000}
+.gi-pista img{width:100%;height:100%;object-fit:cover;opacity:.55}   /* fotos un poco apagadas sobre el negro para que el lema se lea encima */
+@media (max-width:599px){
+  .galeria-ig{padding-top:var(--s8)}
+  .gi-pista{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;height:auto;padding:0 14%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+  .gi-pista::-webkit-scrollbar{display:none}
+  .gi-pista li{aspect-ratio:4/5;scroll-snap-align:center}
+}
 
 /* ---------- Página Hombre / Mujer ---------- */
 .editorial{position:relative;margin:0;background:#000}
@@ -223,16 +221,44 @@ html:has(.menu[open]){overflow:hidden}
 }
 
 /* ---------- Pie ---------- */
-.pie{display:grid;gap:var(--s8);padding:var(--s12) var(--gutter) var(--s4);border-top:1px solid var(--line-light)}
-.pie-cols{display:grid;gap:var(--s4)}
-.pie-cols ul{list-style:none;margin:0;padding:0;display:grid}
-.pie-cols h2{margin:0 0 var(--s1);color:var(--gray)}
-.pie a{display:inline-flex;align-items:center;min-height:44px}
-.pie-claim{margin:0;font-family:var(--display);font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:clamp(32px,4.6vw,64px);line-height:.92;letter-spacing:-.02em}
-.pie-marca{display:block;width:100%;height:auto;color:var(--white)}
-.pie-base{display:flex;justify-content:space-between;gap:var(--s2);margin:0;color:var(--gray)}
-@media (min-width:860px){.pie-cols{grid-template-columns:2fr 1fr 1fr 1fr}}
-@media (max-width:859px){.pie-cols{grid-template-columns:repeat(3,minmax(0,1fr))}.pie-claim{grid-column:1 / -1}}
+/* Pie (13-12): una sola pieza con la galería del inicio (composición DR1; en el celular, US15). Ver PLAN-FOOTER.md */
+.pie{container-type:inline-size;overflow-x:clip;padding:var(--s8) 0 var(--s3)}
+.pie a{color:inherit}
+.pie ul{list-style:none;margin:0;padding:0}
+/* el lema ocupa el ancho útil en una línea (11.8 em es el ancho de «OWN YOUR STYLE» en Archivo expandida 900), como en el prototipo aprobado */
+.pie-lema{margin:0;padding:0 var(--gutter);text-align:center;white-space:nowrap;font-family:var(--display);font-stretch:125%;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:.9;color:var(--beige);font-size:calc((100cqi - 2 * var(--gutter)) / 11.8)}
+[data-pagina="inicio"] .pie{padding-top:0}
+[data-pagina="inicio"] .pie-lema{position:relative;margin-top:-.52em}
+.pie-aviso{display:grid;justify-items:center;gap:var(--s2);max-width:46ch;margin:var(--s6) auto 0;padding:0 var(--gutter);text-align:center}
+.pie .pie-aviso h2{margin:0;font-family:var(--display);font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:clamp(22px,2.2vw,30px);line-height:1}
+.pie-aviso p{margin:0;color:#BDBDBD}
+.pie .pie-btn{background:var(--white);color:var(--ink);border-color:var(--white)}
+.pie-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4);margin-top:var(--s8);padding:0 var(--gutter)}
+.pie-cols h2{margin:0 0 4px;font-family:var(--display);font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:15px;color:var(--beige)}
+.pie-cols li{font-size:15px}
+.pie-nav li{font-weight:700}
+.pie-cols li a{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;text-underline-offset:4px}
+.pie-cols li a:hover,.pie-cols li a:focus-visible,.pie-nav [aria-current]{text-decoration:underline}
+.pie-cols > :nth-child(2){text-align:center}
+.pie-cols > :nth-child(3){text-align:right}
+.pie-nota{display:inline-block;padding:10px 0}
+.pie-base{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--s1) var(--s3);margin:var(--s8) var(--gutter) 0;padding-top:var(--s2);border-top:1px solid #2A2A2A;color:#9A9A9A}
+.pie-logo{display:block;width:110px;height:auto;color:var(--white)}
+.pie-base a{text-decoration:none}
+.pie-base a:hover,.pie-base a:focus-visible{text-decoration:underline}
+@media (hover:hover) and (pointer:fine){.pie .pie-btn:hover{opacity:.8}}
+@media (max-width:1023px){.pie-cols{gap:var(--s3)}}
+/* celular: todo centrado y en columna; Tienda grande y apilada, Pedidos y Legal en línea */
+@media (max-width:599px){
+  .pie-aviso{margin-top:var(--s4)}
+  .pie .pie-btn{justify-self:stretch}
+  .pie-cols{grid-template-columns:1fr;gap:var(--s4);margin-top:var(--s6)}
+  .pie-cols > :nth-child(n){text-align:center}
+  .pie-cols ul{display:flex;flex-wrap:wrap;justify-content:center;column-gap:var(--s3)}
+  .pie-nav li{width:100%;font-size:22px}
+  .pie-nav li a{min-height:44px}
+  .pie-base{margin-top:var(--s6)}
+}
 
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.genero img,.card-foto .puesta{transition:none}}
 @media (max-width:767px){.rejilla:not(.desliza) .editorial{grid-column:1 / -1;aspect-ratio:4/3}}

@@ -73,22 +73,25 @@ document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style=
     <p class="menu-pie data"><a href="legal/cambios-y-garantia.html">Cambios</a><a href="legal/terminos.html">Términos</a><a href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/573176898786" target="_blank" rel="noopener">WhatsApp</a></p>
   </dialog>`;
 
+  // pie (13-12): una sola pieza con la galería del inicio (composición DR1); el lema cruza el borde de las fotos. Ver PLAN-FOOTER.md
+  const avisoDrop = 'https://wa.me/573176898786?text=' + encodeURIComponent('Hola INBOUND, quiero que me avisen cuando salga el próximo drop.');
   document.querySelector('[data-pie]').outerHTML = `
   <footer class="pie">
+    <p class="pie-lema" lang="en">Own your style</p>
+    <div class="pie-aviso"><h2>Próximo drop</h2><p>Te escribimos por WhatsApp el día que salga.</p><a class="btn pie-btn" href="${avisoDrop}" target="_blank" rel="noopener">Avisarme por WhatsApp</a></div>
     <div class="pie-cols">
-      <p class="pie-claim" lang="en">Own your style.</p>
-      <div><h2 class="data">Tienda</h2><ul>${enlaces.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ul></div>
-      <div><h2 class="data">Pedidos</h2><ul>
-        <li><a href="https://wa.me/573176898786" target="_blank" rel="noopener">WhatsApp</a></li>
+      <nav class="pie-nav" aria-label="Secciones de la tienda"><h2>Tienda</h2><ul>${enlaces.map(([h, t, k]) => `<li><a href="${h}"${k === aqui ? ' aria-current="page"' : ''}>${t}</a></li>`).join('')}</ul></nav>
+      <div><h2>Pedidos</h2><ul>
+        <li><a href="https://wa.me/573176898786" target="_blank" rel="noopener">WhatsApp +57 317 689 8786</a></li>
         <li><a href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Instagram @inbound.st</a></li>
-        <li><a href="mailto:inboundstudios1@gmail.com">Correo</a></li></ul></div>
-      <div><h2 class="data">Legal</h2><ul>
+        <li><a href="mailto:inboundstudios1@gmail.com">inboundstudios1@gmail.com</a></li></ul></div>
+      <div><h2>Legal</h2><ul>
         <li><a href="legal/terminos.html">Términos y envíos</a></li>
         <li><a href="legal/cambios-y-garantia.html">Cambios y garantía</a></li>
-        <li><a href="legal/privacidad.html">Datos personales</a></li></ul></div>
+        <li><a href="legal/privacidad.html">Datos personales</a></li>
+        <li><span class="pie-nota"><mark class="pend">Vendedor: nombre, NIT y dirección</mark></span></li></ul></div>
     </div>
-    <svg class="pie-marca" viewBox="0 0 207.3 24" role="img" aria-label="INBOUND"><use href="#logo-inbound"/></svg>
-    <p class="pie-base data"><span>Hecho en Colombia</span><span>© 2026 INBOUND</span></p>
+    <p class="pie-base data"><svg class="pie-logo" viewBox="0 0 207.3 24" role="img" aria-label="INBOUND"><use href="#logo-inbound"/></svg><span>Hecho en Colombia</span><span>© 2026</span><a href="#contenido">Volver arriba</a></p>
   </footer>`;
 
   // menú: cajón lateral (dialog modal: Esc, foco atrapado y fondo inerte los da el navegador)

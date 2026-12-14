@@ -102,7 +102,7 @@
 
   // ---------- Talla: medidas, botón y el enlace a la Mesa de corte con esa talla ----------
   $('ver-3d-img').src = principal(P);
-  $('ver-3d').hidden = !!P.nueva;   // sin modelo 3D todavía
+  $('ver-3d').hidden = true;   // Mesa de corte oculta hasta nuevo aviso (14-12); antes: !!P.nueva, sin modelo 3D todavía
   const talla = () => {
     pintarMedidas(f.talla.value);
     $('ver-3d').href = `mesa.html?d=${ID}&talla=${f.talla.value}`; $('ver-3d-talla').textContent = `${P.nombre}, talla ${f.talla.value}`;

@@ -1,0 +1,21 @@
+/* Hero v10 (14-12-2026): foto de la pareja bajo el puente, etalonaje frío, en dos capas (muro sin la pareja + pareja recortada).
+   Va encima de hero-c.css y solo cambia lo distinto. Escritorio: IMPACT detrás de la pareja con su contorno delante.
+   Tableta vertical y celular: hero-c.css oculta los dos IMPACT de la escena y pone el de abajo, sobre el texto. */
+.hero-v10{--hc-z:112%;--hc-y:-3%;--hc-t:12%}
+.hero-v10 .hc-fondo{inset:0;height:100%}
+.hero-v10 .hc-pareja{inset:0;width:100%;aspect-ratio:auto}
+.hero-v10 .hc-pareja>img{width:100%;height:100%}
+.hero-v10 .hc-escena .hc-impact{color:rgba(236,236,236,.9)}
+.hero-v10 .hc-escena .hc-impact-borde{color:transparent;-webkit-text-stroke:clamp(1px,.13vw,2.5px) rgba(236,236,236,.95);pointer-events:none}
+/* escritorio y tableta horizontal: el texto va abajo a la izquierda, sobre el muro oscuro, para no tapar la estampa de Own Destiny */
+@media (min-width:768px) and (orientation:landscape){
+  .hero-v10 .hc-abajo{left:var(--gutter);right:auto;justify-items:start;text-align:left;max-width:30ch}
+  .hero-v10 .hc-sombra{background:linear-gradient(to top right,rgba(0,0,0,.75),transparent 55%)}
+}
+/* celular: la foto vertical de la misma toma a todo el ancho (2:3 = los 150vw del hero) */
+@media (max-width:767px){
+  .hero-v10 .hc-vertical{top:0;width:100vw}
+  .hero-v10 .hc-vertical>picture{inset:0}   /* sin esto el <picture> absoluto mide 0x0 y el fondo no se ve */
+  .hero-v10 .hc-vfondo{top:0;height:100%;opacity:1}
+  .hero-v10 .hc-impact-abajo{font-size:17vw}   /* 19vw de hero-c.css no cabe entre los márgenes */
+}

@@ -35,8 +35,8 @@ document.body.dataset.pagina = G;
 (() => {
   const orden = ['Impact', 'Enter'];   // lo más nuevo primero, como el «New in» de Undergold
   const ids = Object.keys(PRODUCTOS).filter(id => PRODUCTOS[id].generos.includes(G)).sort((a, b) => orden.indexOf(PRODUCTOS[a].drop) - orden.indexOf(PRODUCTOS[b].drop));
-  const H = { hombre: ['Oversize de algodón de 310 GSM', 'assets/ia/seccion-hombre.webp', 'De noche, junto a una moto, un chico sentado con la oversize Aurora, que al frente solo lleva INBOUND en el pecho.'],
-              mujer: ['Crop top de algodón de 310 GSM', 'assets/ia/seccion-mujer.webp', 'De noche, una chica apoyada en una columna de concreto con el crop top Muse: la estrella blanca que gotea y el texto INBOUND.'] }[G];
+  const H = { hombre: ['Oversize de algodón de 310 GSM', 'assets/ia/seccion-hombre.webp', 'En el andén de una estación de metro, un chico sentado contra una columna de baldosa blanca, con la oversize Midnight Creed, que al frente solo lleva INBOUND en el pecho, mira de reojo a la cámara.'],
+              mujer: ['Crop top de algodón de 310 GSM', 'assets/ia/seccion-mujer.webp', 'En un pasillo de una estación de metro, una chica de pelo corto y rizado apoyada en la pared de baldosa, con el crop top Muse: la estrella blanca que gotea y el texto INBOUND.'] }[G];
   document.getElementById('sec-l').textContent = H[0];
   Object.assign(document.getElementById('sec-foto'), { src: H[1], alt: H[2] });
   document.title = `${G === 'mujer' ? 'Mujer' : 'Hombre'} | INBOUND STUDIO`;

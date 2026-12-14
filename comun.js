@@ -4,28 +4,28 @@ const A = 'assets/drop/';
 const OVERSIZE = 'Holgada y larga, con el hombro caído.', CROP = 'Corta por encima de la cintura, ancha y de caída recta.';
 // drops con nombre provisional (12-12): Enter el primero e Impact el segundo, del lema de la marca «Enter · Impact · Transcend»
 window.PRODUCTOS = {
-  siluetas: { nombre: 'Aurora', coleccion: "Men's collection", lema: 'El estilo no necesita llamar la atención.', codigo: 'IB-001', drop: 'Enter', corte: 'Oversize', fit: OVERSIZE, generos: ['hombre'], precio: 120000, foto: 'siluetas',
+  siluetas: { nombre: 'Aurora', coleccion: "Men's collection", lema: '', codigo: 'IB-001', drop: 'Enter', corte: 'Oversize', fit: OVERSIZE, generos: ['hombre'], precio: 120000, foto: 'siluetas',
     lado: 'espalda', estampa: 'Dos siluetas difuminadas en azul y blanco ocupan la espalda; al frente, solo una etiqueta pequeña de INBOUND.' },
-  destello: { nombre: 'Muse', coleccion: "Women's collection", lema: 'Una silueta que habla por sí sola.', codigo: 'IB-002', drop: 'Enter', corte: 'Crop top', fit: CROP, generos: ['mujer'], precio: 80000, foto: 'destello',
+  destello: { nombre: 'Muse', coleccion: "Women's collection", lema: '', codigo: 'IB-002', drop: 'Enter', corte: 'Crop top', fit: CROP, generos: ['mujer'], precio: 80000, foto: 'destello',
     lado: 'frente', estampa: 'Una estrella blanca que gotea y el texto INBOUND, al frente. La espalda va lisa.' },
-  calor: { nombre: 'Visage', coleccion: "Men's collection", lema: 'Una identidad que no pasa desapercibida.', codigo: 'IB-003', drop: 'Enter', corte: 'Oversize', fit: OVERSIZE, generos: ['hombre'], precio: 120000, foto: 'anonimo',   // los archivos se llaman anonimo-*; nombres y lemas del cliente (11-12): Aurora, Muse, Visage
+  calor: { nombre: 'Visage', coleccion: "Men's collection", lema: '', codigo: 'IB-003', drop: 'Enter', corte: 'Oversize', fit: OVERSIZE, generos: ['hombre'], precio: 120000, foto: 'anonimo',   // los archivos se llaman anonimo-*; nombres del cliente (11-12): Aurora, Muse, Visage; lemas quitados el 14-12 hasta nuevo aviso
     lado: 'frente', estampa: 'Un rostro que mira hacia arriba, en naranja y azul, entre las palabras INBOUND y STUDIOS, al frente. La espalda va lisa.' },
 };
 // camisetas nuevas (12-12): fotos del cliente recortadas en assets/drop/ (solo la prenda sola, de frente y de espalda).
-// Nombre provisional tomado del texto de la espalda; cuestan lo mismo que las de Enter (cliente, 12-12); sin código ni fotos puestas todavía. El crop top va en Mujer y las oversize en Hombre
+// Nombres del cliente (14-12): Afterglow, Genesis, Midnight Creed, Providence, Heraldry, Blackout; el id y los archivos conservan el nombre provisional; cuestan lo mismo que las de Enter (cliente, 12-12); sin código ni fotos puestas todavía. El crop top va en Mujer y las oversize en Hombre
 const nueva = (foto, nombre, corte, lado, color, estampa) => {
   const crop = corte === 'Crop top';
   return { nombre, coleccion: crop ? "Women's collection" : "Men's collection", lema: '', codigo: '', corte, fit: crop ? CROP : OVERSIZE,
     generos: [crop ? 'mujer' : 'hombre'], precio: crop ? 80000 : 120000, drop: 'Impact', foto, lado, color, estampa, nueva: true };
 };
 Object.assign(window.PRODUCTOS, {
-  'own-destiny': nueva('own-destiny', 'Own Destiny', 'Oversize', 'frente', 'negra', 'Un rostro verde que brilla ocupa el frente, con INBOUND STUDIOS pequeño abajo. En la espalda, OWN DESTINY e INBOUND en blanco.'),
-  'part-one': nueva('part-one', 'Part I', 'Oversize', 'espalda', 'negra', 'En la espalda, un querubín en gris con INbound en cursiva, THIS IS THE BEGINNING y Part I. Al frente, INBOUND pequeño en el pecho.'),
-  coda: nueva('coda', 'Coda', 'Oversize', 'espalda', 'negra', 'En la espalda, CODA difuminado con DESIGNED IN SEOUL en rojo, Misery Worldwide en cursiva, IN INBOUND WE TRUST e IBD. Al frente, INBOUND pequeño en el pecho.'),
+  'own-destiny': nueva('own-destiny', 'Afterglow', 'Oversize', 'frente', 'negra', 'Un rostro verde que brilla ocupa el frente, con INBOUND STUDIOS pequeño abajo. En la espalda, OWN DESTINY e INBOUND en blanco.'),
+  'part-one': nueva('part-one', 'Genesis', 'Oversize', 'espalda', 'negra', 'En la espalda, un querubín en gris con INbound en cursiva, THIS IS THE BEGINNING y Part I. Al frente, INBOUND pequeño en el pecho.'),
+  coda: nueva('coda', 'Midnight Creed', 'Oversize', 'espalda', 'negra', 'En la espalda, CODA difuminado con DESIGNED IN SEOUL en rojo, Misery Worldwide en cursiva, IN INBOUND WE TRUST e IBD. Al frente, INBOUND pequeño en el pecho.'),
   'inner-world': nueva('inner-world', 'Inner World', 'Oversize', 'espalda', 'negra', 'En la espalda, Inner World en cursiva blanca con una línea de texto pequeña debajo. Al frente, INBOUND pequeño en el pecho.'),
-  'gods-plan': nueva('gods-plan', "God's Plan", 'Oversize', 'espalda', 'blanca', "En la espalda, GOD'S PLAN. en rojo con INBOUND debajo. Al frente, INBOUND en rojo en el pecho."),
-  transcend: nueva('transcend', 'Transcend', 'Oversize', 'espalda', 'blanca', 'En la espalda, INBOUND STUDIOS en rojo entre ornamentos barrocos, con Enter · Impact · Transcend. Al frente, INBOUND en rojo en el pecho.'),
-  echo: nueva('echo', 'Echo', 'Crop top', 'espalda', 'negra', 'En la espalda, INBOUND grande en gris de lado a lado. Al frente, INBOUND pequeño en el pecho.'),
+  'gods-plan': nueva('gods-plan', 'Providence', 'Oversize', 'espalda', 'blanca', "En la espalda, GOD'S PLAN. en rojo con INBOUND debajo. Al frente, INBOUND en rojo en el pecho."),
+  transcend: nueva('transcend', 'Heraldry', 'Oversize', 'espalda', 'blanca', 'En la espalda, INBOUND STUDIOS en rojo entre ornamentos barrocos, con Enter · Impact · Transcend. Al frente, INBOUND en rojo en el pecho.'),
+  echo: nueva('echo', 'Blackout', 'Crop top', 'espalda', 'negra', 'En la espalda, INBOUND grande en gris de lado a lado. Al frente, INBOUND pequeño en el pecho.'),
 });
 window.foto = (p, tipo) => (p.ruta || A) + `${p.foto}-${tipo}.webp`;   // tipo: sola-frente, sola-espalda, modelo-frente, modelo-espalda, detalle
 window.principal = p => foto(p, 'sola-' + p.lado);
@@ -54,7 +54,7 @@ document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style=
 (() => {
   const aqui = document.body.dataset.pagina, q = new URLSearchParams(location.search);
   const logo = '<svg viewBox="0 0 207.3 24" aria-hidden="true"><use href="#logo-inbound"/></svg>';
-  const enlaces = [['index.html#nuevas', 'Impact', 'impact'], ['index.html#drop', 'Enter', 'drop'], ['seccion.html?g=hombre', 'Hombre', 'hombre'], ['seccion.html?g=mujer', 'Mujer', 'mujer'], ['mesa.html', 'Mesa de corte', 'mesa']];
+  const enlaces = [['index.html#nuevas', 'Impact', 'impact'], ['index.html#drop', 'Enter', 'drop'], ['seccion.html?g=hombre', 'Hombre', 'hombre'], ['seccion.html?g=mujer', 'Mujer', 'mujer']];   // Mesa de corte fuera del menú y del pie hasta nuevo aviso (14-12); mesa.html sigue en el repo
   const nav = cls => enlaces.map(([h, t, k]) => `<a class="${cls}" href="${h}"${k === aqui ? ' aria-current="page"' : ''}>${t}</a>`).join('');
 
   const tiles = Object.entries(PRODUCTOS).filter(([, p]) => !p.nueva).map(([id, p]) => `<a class="menu-foto" href="producto.html?d=${id}"><img src="${principal(p)}" alt="" loading="lazy" width="1000" height="1250"><span class="data">${p.nombre}</span></a>`).join('');

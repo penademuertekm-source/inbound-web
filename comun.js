@@ -12,7 +12,7 @@ window.PRODUCTOS = {
     lado: 'frente', estampa: 'Un rostro que mira hacia arriba, en naranja y azul, entre las palabras INBOUND y STUDIOS, al frente. La espalda va lisa.' },
 };
 // camisetas nuevas (12-12): fotos del cliente recortadas en assets/drop/ (solo la prenda sola, de frente y de espalda).
-// Nombres del cliente (14-12): Afterglow, Genesis, Midnight Creed, Providence, Heraldry, Blackout; el id y los archivos conservan el nombre provisional; cuestan lo mismo que las de Enter (cliente, 12-12); sin código ni fotos puestas todavía. El crop top va en Mujer y las oversize en Hombre
+// Nombres del cliente (14-12): Afterglow, Genesis, Midnight Creed, Providence, Heraldry, Blackout; el id y los archivos conservan el nombre provisional; cuestan lo mismo que las de Enter (cliente, 12-12); sin código todavía; fotos puestas (modelos A y B, IA) desde el 14-12. El crop top va en Mujer y las oversize en Hombre
 const nueva = (foto, nombre, corte, lado, color, estampa) => {
   const crop = corte === 'Crop top';
   return { nombre, coleccion: crop ? "Women's collection" : "Men's collection", lema: '', codigo: '', corte, fit: crop ? CROP : OVERSIZE,
@@ -45,7 +45,7 @@ console.assert(TABLA.XL[0] === 79 && TABLA.XL[1] === 62 && (120000).toLocaleStri
 window.tarjeta = (id, extra = '') => {
   const p = PRODUCTOS[id];
   return `<li class="card"><a href="producto.html?d=${id}">
-    <span class="card-foto"><img src="${principal(p)}" alt="${p.nombre}, ${p.corte.toLowerCase()} ${p.color || 'negra'}, vista de ${p.lado}." loading="lazy" width="1000" height="1250"><img class="puesta" src="${foto(p, p.nueva ? 'sola-' + (p.lado === 'frente' ? 'espalda' : 'frente') : 'modelo-' + p.lado)}" alt="" loading="lazy" width="1000" height="1250"></span>
+    <span class="card-foto"><img src="${principal(p)}" alt="${p.nombre}, ${p.corte.toLowerCase()} ${p.color || 'negra'}, vista de ${p.lado}." loading="lazy" width="1000" height="1250"><img class="puesta" src="${foto(p, 'modelo-' + p.lado)}" alt="" loading="lazy" width="1000" height="1250"></span>
     <span class="card-pie"><span class="card-n">${p.nombre}</span><span class="card-p">${precio(p)}</span>${extra}</span>
   </a></li>`;
 };

@@ -86,9 +86,7 @@
 
   // ---------- Galería: las 3 fotos de la ficha rápida de la landing: la prenda sola del lado del diseño y puesta de los dos lados ----------
   const otro = P.lado === 'frente' ? 'espalda' : 'frente';
-  // las camisetas nuevas aún no tienen fotos puestas: la prenda sola de los dos lados
-  const fotos = P.nueva ? [['sola-' + P.lado, `${P.nombre}, la prenda sola, de ${P.lado}.`], ['sola-' + otro, `${P.nombre}, la prenda sola, de ${otro}.`]]
-    : [['sola-' + P.lado, `${P.nombre}, la prenda sola, de ${P.lado}.`],
+  const fotos = [['sola-' + P.lado, `${P.nombre}, la prenda sola, de ${P.lado}.`],
     ['modelo-' + P.lado, `${P.nombre} puesta, de ${P.lado}.`], ['modelo-' + otro, `${P.nombre} puesta, de ${otro}.`]];
   $('fotos').innerHTML = fotos.map(([t, alt], i) => `<figure id="f-${i}"><img src="${foto(P, t)}" alt="${alt}" width="1000" height="1250"${i ? ' loading="lazy"' : ''}></figure>`).join('');
   $('minis').innerHTML = fotos.map(([t, alt], i) => `<a href="#f-${i}" aria-label="${alt}"${i ? '' : ' aria-current="true"'}><img src="${foto(P, t)}" alt=""></a>`).join('');

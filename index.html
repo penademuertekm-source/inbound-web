@@ -27,27 +27,29 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentEl
     <div class="po-sombra" aria-hidden="true"></div>
     <div class="po-texto">
       <h1 id="po-h">Genesis</h1>
-      <a class="btn btn-solid" href="#nuevas">Ver colección</a>
+      <a class="btn btn-solid" href="seccion.html?g=camisetas">Ver colección</a>
     </div>
   </section>
-  <section class="bloque" id="drop" aria-label="Primer drop">   <!-- sin título: el cliente aún no nombra la sección -->
-    <ul class="rejilla desliza" id="drop-lista"></ul>
+  <!-- las cuatro más llamativas, sin precio: se ve en la ficha y en las secciones (19-12) -->
+  <section class="bloque" id="drop" aria-label="Camisetas destacadas">
+    <ul class="rejilla" id="drop-lista"></ul>
   </section>
 
   <!-- plano medio en computador; con zoom a la puerta de metal en celular y tableta (24-12) -->
   <section class="generos" aria-label="Comprar por sección">
-    <a class="genero" href="seccion.html?g=hombre">
+    <a class="genero" href="seccion.html?g=camisetas">
       <picture><source media="(min-width:1024px)" srcset="assets/ia/inicio-camisetas-medio.webp" width="1024" height="1195"><img src="assets/ia/inicio-camisetas.webp" alt="De noche, frente a una persiana metálica con grafiti, un chico de espaldas con la oversize Genesis: un ángel que pide silencio y el texto INbound." width="872" height="747" loading="lazy"></picture>
       <span class="genero-n">Camisetas</span>
     </a>
-    <a class="genero" href="seccion.html?g=mujer">
+    <a class="genero" href="seccion.html?g=tops">
       <picture><source media="(min-width:1024px)" srcset="assets/ia/inicio-tops-medio.webp" width="1075" height="1254"><img src="assets/ia/inicio-tops.webp" alt="De noche, frente a una persiana metálica con grafiti, una chica de pelo corto y rizado mira a la cámara con el crop top Muse: la estrella blanca que gotea y el texto INBOUND." width="1032" height="885" loading="lazy"></picture>
       <span class="genero-n">Tops</span>
     </a>
   </section>
 
-  <section class="bloque" id="nuevas" aria-label="Segundo drop">   <!-- sin título: el cliente aún no nombra la sección -->
-    <ul class="rejilla desliza" id="nuevas-lista"></ul>
+  <!-- foto horizontal de campaña a todo el ancho, como en Undergold: oculta hasta tener la imagen, que reemplaza la nota -->
+  <section class="campana" aria-label="Campaña" hidden>
+    <p class="pend-nota">Espacio para la foto horizontal</p>
   </section>
 
   <!-- Galería (13-12): franja de 3 fotos que se une al pie; el lema del pie la cruza. En el celular se ven dos y se desliza para la tercera -->
@@ -65,8 +67,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentEl
 { // la cabecera es transparente solo mientras está sobre la foto (en el celular siempre es negra)
   const cab = document.getElementById('cab'); cab.classList.add('sobre-foto');
   new IntersectionObserver(([e]) => cab.classList.toggle('sobre-foto', e.isIntersecting), { rootMargin: '-53px 0px 0px' }).observe(document.querySelector('.portada')); }
-document.getElementById('drop-lista').innerHTML = ['siluetas', 'destello', 'calor'].map(id => tarjeta(id)).join('');
-document.getElementById('nuevas-lista').innerHTML = Object.keys(PRODUCTOS).filter(id => PRODUCTOS[id].nueva).map(id => tarjeta(id)).join('');
+document.getElementById('drop-lista').innerHTML = ['own-destiny', 'siluetas', 'destello', 'calor'].map(id => tarjeta(id, false)).join('');
 </script>
 <script src="carrito.js" defer></script>
 </body>

@@ -12,10 +12,10 @@
 <body>
 <div data-cab></div>
 <main id="contenido">
-  <!-- Hombre y Mujer como Undergold: encabezado con foto y, abajo a la izquierda, título, una línea y un botón; luego la rejilla solo con prendas
-       (Impact primero, Enter después). Las fotos de calle e IA de la rejilla quedaron fuera el 12-12 (lista en DECISIONES.md) -->
+  <!-- Camisetas y Tops como Undergold: encabezado con foto y, abajo a la izquierda, título, una línea y un botón; luego la rejilla solo con prendas
+       (las nuevas primero). Las fotos de calle e IA de la rejilla quedaron fuera el 12-12 (lista en DECISIONES.md) -->
   <header class="sec-hero">
-    <img id="sec-foto" src="" alt="" width="1200" height="1500" fetchpriority="high">
+    <picture><source id="sec-ancha" media="(min-width:768px)" width="2048" height="1024"><img id="sec-foto" alt="" width="1200" height="1200" fetchpriority="high"></picture>
     <div class="sec-hero-txt">
       <h1 class="sec-hero-t" id="sec-t"></h1>
       <p class="data" id="sec-l"></p>
@@ -27,21 +27,21 @@
 <div data-pie></div>
 <script>
 // la sección se elige antes de pintar la cabecera, para marcarla en el menú
-const G = new URLSearchParams(location.search).get('g') === 'mujer' ? 'mujer' : 'hombre';
+const G = ['tops', 'mujer'].includes(new URLSearchParams(location.search).get('g')) ? 'tops' : 'camisetas';   // «mujer»: enlaces de antes del 24-12
 document.body.dataset.pagina = G;
 </script>
 <script src="comun.js"></script>
 <script>
 (() => {
-  const orden = ['Impact', 'Enter'];   // lo más nuevo primero, como el «New in» de Undergold
-  const ids = Object.keys(PRODUCTOS).filter(id => PRODUCTOS[id].generos.includes(G)).sort((a, b) => orden.indexOf(PRODUCTOS[a].drop) - orden.indexOf(PRODUCTOS[b].drop));
-  const H = { hombre: ['Oversize de algodón de 310 GSM', 'assets/ia/seccion-hombre.webp', 'En el andén de una estación de metro, un chico sentado contra una columna de baldosa blanca, con la oversize Midnight Creed, que al frente solo lleva INBOUND en el pecho, mira de reojo a la cámara.'],
-              mujer: ['Crop top de algodón de 310 GSM', 'assets/ia/seccion-mujer.webp', 'En un pasillo de una estación de metro, una chica de pelo corto y rizado apoyada en la pared de baldosa, con el crop top Muse: la estrella blanca que gotea y el texto INBOUND.'] }[G];
+  const ids = Object.keys(PRODUCTOS).filter(id => PRODUCTOS[id].seccion === G).sort((a, b) => !!PRODUCTOS[b].nueva - !!PRODUCTOS[a].nueva);   // lo más nuevo primero, como el «New in» de Undergold
+  const H = { camisetas: ['Oversize de algodón de 310 GSM', 'En el andén de una estación de metro, un chico sentado contra una columna de baldosa blanca, con la oversize Midnight Creed, que al frente solo lleva INBOUND en el pecho, mira de reojo a la cámara.'],
+              tops: ['Crop top de algodón de 310 GSM', 'En un pasillo de una estación de metro, una chica de pelo corto y rizado apoyada en la pared de baldosa, con el crop top Muse: la estrella blanca que gotea y el texto INBOUND.'] }[G];
   document.getElementById('sec-l').textContent = H[0];
-  Object.assign(document.getElementById('sec-foto'), { src: H[1], alt: H[2] });
-  document.title = `${G === 'mujer' ? 'Tops' : 'Camisetas'} | INBOUND STUDIO`;
-  document.getElementById('sec-t').textContent = G === 'mujer' ? 'Tops' : 'Camisetas';
-  document.getElementById('sec-lista').innerHTML = ids.map(id => tarjeta(id, `<span class="card-drop data" lang="en">${PRODUCTOS[id].drop}</span>`)).join('');
+  document.getElementById('sec-ancha').srcset = `assets/ia/encabezado-${G}.webp`;
+  Object.assign(document.getElementById('sec-foto'), { src: `assets/ia/encabezado-${G}-celular.webp`, alt: H[1] });
+  document.title = `${G === 'tops' ? 'Tops' : 'Camisetas'} | INBOUND STUDIO`;
+  document.getElementById('sec-t').textContent = G === 'tops' ? 'Tops' : 'Camisetas';
+  document.getElementById('sec-lista').innerHTML = ids.map(id => tarjeta(id)).join('');
 })();
 </script>
 <script src="carrito.js" defer></script>

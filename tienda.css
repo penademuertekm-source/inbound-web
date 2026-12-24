@@ -66,22 +66,21 @@ html:has(.menu[open]){overflow:hidden}
 .card-pie .data{flex-basis:100%}
 .info-cab .lema{margin:var(--s2) 0 0;font-size:clamp(18px,1.6vw,21px);max-width:32ch}
 .card-pie .pend-nota{flex-basis:100%;font-size:12px;padding:2px 8px}
-/* Hombre y Mujer (12-12): como la colección de Undergold, solo prendas. 4 columnas con 8 px entre fotos, la prenda sola
+/* Camisetas y Tops (12-12): como la colección de Undergold, solo prendas. 4 columnas con 8 px entre fotos, la prenda sola
    sobre beige y debajo el nombre y el precio en texto corrido; sin lema ni corte, que ya los dice la ficha */
-/* encabezado (12-12), como el de Undergold: título grande, una línea en mayúsculas y un botón de borde, abajo a la izquierda.
-   En escritorio la foto (vertical, en plano medio) ocupa la derecha y se funde en negro hacia el texto; en el celular va a todo el ancho */
-.sec-hero{position:relative;height:min(72svh,720px);min-height:480px;overflow:hidden;background:#000;margin-bottom:var(--s4)}
-.sec-hero img{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;object-position:50% 22%;mask-image:linear-gradient(to right,transparent,#000 38%)}
-.sec-hero-txt{position:absolute;left:var(--gutter);bottom:var(--s6);display:grid;justify-items:start;gap:var(--s2)}
+/* encabezado (24-12), como el de Undergold: foto de borde a borde, más baja, con el título, una línea y un botón abajo a la izquierda.
+   En vez del degradado a negro, un velo parejo que deja leer el texto */
+.sec-hero{position:relative;height:min(42vw,64svh);min-height:360px;overflow:hidden;background:#000;margin-bottom:var(--s4)}
+.sec-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.sec-hero::after{content:"";position:absolute;inset:0;background:rgba(8,8,8,.52)}
+.sec-hero-txt{z-index:1;position:absolute;left:var(--gutter);bottom:var(--s6);display:grid;justify-items:start;gap:var(--s2)}
 .sec-hero-t{margin:0;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(25px,4.2vw,60px);line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
 .sec-hero-txt .data{margin:0;font-size:13px}
 .sec-hero-txt .btn{margin-top:var(--s1);min-height:44px;font-size:15px}
 @media (max-width:767px){
-  .sec-hero{height:auto;min-height:0;aspect-ratio:4/5}
-  .sec-hero img{width:100%;mask-image:linear-gradient(to top,transparent,#000 45%)}
+  .sec-hero{height:auto;min-height:0;aspect-ratio:1}
   .sec-hero-txt{bottom:var(--s3)}
 }
-.card-drop{color:rgba(255,255,255,.6)}
 .coleccion{list-style:none;margin:0;padding:0 var(--gutter) var(--s12);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 8px}
 .coleccion .card a{gap:10px}
 .coleccion .card-pie{flex-direction:column;flex-wrap:nowrap;align-items:start;gap:2px;padding:0}   /* nowrap: en columna, el drop (flex-basis 100 %) saltaba a otra columna junto al nombre */
@@ -89,14 +88,17 @@ html:has(.menu[open]){overflow:hidden}
 .coleccion .card-p{font-weight:400;font-size:13px}
 @media (max-width:1023px){.coleccion{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:767px){.coleccion{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}}
-@media (min-width:768px){#nuevas-lista{grid-template-columns:repeat(4,minmax(0,1fr))}}   /* Impact (7 camisetas): de 4 en 4 para que no quede una sola en la última fila; en el celular sigue pasando de lado */
+@media (min-width:768px){
+  #drop-lista,#otros{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .coleccion:not(:has(:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))}   /* Tops tiene dos: a media página cada uno, sin media fila vacía */
+}   /* las 7 nuevas: de 4 en 4 para que no quede una sola en la última fila; en el celular sigue pasando de lado */
 /* celular: las tarjetas pasan de lado con la siguiente asomando (como se aprobó el 04-12) */
 @media (max-width:767px){
   .desliza{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
   .desliza .card{scroll-snap-align:start}
   .rejilla:not(.desliza){grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4) 2px}
   .rejilla:not(.desliza) .card-pie{flex-direction:column;align-items:start;padding:0 8px}
-  .rejilla:not(.desliza) .card-n{font-size:18px}
+  .rejilla:not(.desliza) .card-n{font-size:clamp(14px,4.7vw,18px)}
 }
 
 /* ---------- Camisetas | Tops (23-12, como Monoic): dos fotos pegadas, el nombre centrado abajo ----------
@@ -113,6 +115,11 @@ html:has(.menu[open]){overflow:hidden}
   .generos{grid-template-columns:minmax(0,1fr)}
   .genero-n{font-size:7.2cqi}
 }
+
+/* ---------- Foto horizontal de campaña, a todo el ancho y casi toda la pantalla, como en Undergold ---------- */
+.campana[hidden]{display:none}
+.campana{display:grid;place-content:center;height:min(62.5vw,100svh - 53px);margin-top:var(--s4);background:#161616}
+@media (max-width:767px){.campana{height:auto;aspect-ratio:4/5}}
 
 /* ---------- Galería: franja de 3 fotos encima del pie (fotos 1200 × 1500, 4:5, recortadas al alto de la franja); en el celular, carrusel ---------- */
 .galeria-ig{padding-top:var(--s12)}
@@ -142,13 +149,9 @@ html:has(.menu[open]){overflow:hidden}
 .ruta{margin:0;padding:var(--s3) var(--gutter) 0;color:var(--gray)}
 .ruta a{color:inherit;text-underline-offset:4px}
 .pdp{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);gap:var(--s6);padding:var(--s3) var(--gutter) var(--s12);align-items:start}
-.galeria{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px}
-.minis{position:sticky;top:calc(53px + var(--s3));display:grid;gap:8px;align-self:start}
-.minis a{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;background:var(--tint);outline:1.5px solid transparent;outline-offset:2px}
-.minis a[aria-current]{outline-color:var(--white)}
-.minis img{width:100%;height:100%;object-fit:cover}
-.fotos{display:grid;gap:4px}
-.fotos > *{position:relative;margin:0;aspect-ratio:4/5;background:var(--tint);scroll-margin-top:calc(53px + var(--s3))}
+.fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.fotos > *{position:relative;margin:0;aspect-ratio:4/5;background:var(--tint)}
+@media (min-width:1024px){.fotos > :first-child{grid-column:1 / -1;aspect-ratio:1}}   /* la prenda sola arriba y las dos puestas lado a lado: antes eran tres pantallas y media de foto con los lados vacíos */
 .fotos img{width:100%;height:100%;object-fit:cover}
 .marcas{display:none}
 .info{position:sticky;top:calc(53px + var(--s3));display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3)}   /* minmax(0): un nombre largo ya no ensancha la columna (antes «Destello» la empujaba 29 px contra el borde) */
@@ -173,9 +176,8 @@ html:has(.menu[open]){overflow:hidden}
 .mismo-drop h2{margin-bottom:var(--s4)}
 @media (max-width:1023px){
   .pdp{grid-template-columns:none;padding-top:var(--s2)}
-  .galeria{grid-template-columns:none;margin:0 calc(var(--gutter) * -1)}
-  .minis{display:none}
-  .fotos{grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;gap:2px}
+  .galeria{margin:0 calc(var(--gutter) * -1)}
+  .fotos{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;gap:2px}
   .fotos > *{scroll-snap-align:start}
   .marcas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:8px var(--gutter) 0}
   .marcas span{height:2px;background:rgba(255,255,255,.3)}

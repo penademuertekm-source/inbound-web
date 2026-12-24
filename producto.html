@@ -12,10 +12,9 @@
 <body data-pagina="producto">
 <div data-cab></div>
 <main id="contenido">
-  <p class="ruta data"><a id="r-sec" href="seccion.html?g=hombre">Camisetas</a> / <span id="r-n"></span></p>
+  <p class="ruta data"><a id="r-sec" href="seccion.html?g=camisetas">Camisetas</a> / <span id="r-n"></span></p>
   <div class="pdp">
     <div class="galeria">
-      <nav class="minis" id="minis" aria-label="Fotos de la prenda"></nav>
       <div class="fotos" id="fotos"></div>
       <div class="marcas" id="marcas" aria-hidden="true"></div>
     </div>
@@ -63,7 +62,7 @@
   </div>
 
   <section class="mismo-drop" aria-labelledby="otros-t">
-    <h2 class="display h2-m" id="otros-t">Del mismo drop</h2>
+    <h2 class="display h2-m" id="otros-t">También te puede gustar</h2>
     <ul class="rejilla desliza" id="otros"></ul>
   </section>
 </main>
@@ -77,9 +76,8 @@
 
   // ---------- Ficha ----------
   document.title = `${P.nombre} | INBOUND STUDIO`;
-  const sec = P.generos.includes('hombre') ? 'hombre' : 'mujer';
-  $('r-sec').href = 'seccion.html?g=' + sec; $('r-sec').textContent = sec === 'hombre' ? 'Camisetas' : 'Tops';
-  $('r-n').textContent = P.nombre; $('p-n').textContent = P.nombre; $('p-cod').innerHTML = P.nueva ? `<span lang="en">${P.coleccion}</span>` : `<span lang="en">${P.coleccion}</span>, ${P.codigo}, ${P.drop}`; $('p-lema').textContent = P.lema;
+  $('r-sec').href = 'seccion.html?g=' + P.seccion; $('r-sec').textContent = P.seccion === 'tops' ? 'Tops' : 'Camisetas';
+  $('r-n').textContent = P.nombre; $('p-n').textContent = P.nombre; $('p-cod').textContent = P.codigo; $('p-cod').hidden = !P.codigo; $('p-lema').textContent = P.lema;
   $('p-precio').textContent = precio(P); $('p-fit').textContent = `${P.corte}. ${P.fit}`; $('p-estampa').textContent = P.estampa;
   if (P.color === 'blanca') $('p-tela').textContent = 'Algodón 310 GSM, blanco';
   if (['S', 'M', 'L', 'XL'].includes(q.get('talla'))) f.talla.value = q.get('talla');   // vuelve de la Mesa de corte con la talla elegida allá
@@ -88,13 +86,12 @@
   const otro = P.lado === 'frente' ? 'espalda' : 'frente';
   const fotos = [['sola-' + P.lado, `${P.nombre}, la prenda sola, de ${P.lado}.`],
     ['modelo-' + P.lado, `${P.nombre} puesta, de ${P.lado}.`], ['modelo-' + otro, `${P.nombre} puesta, de ${otro}.`]];
-  $('fotos').innerHTML = fotos.map(([t, alt], i) => `<figure id="f-${i}"><img src="${foto(P, t)}" alt="${alt}" width="1000" height="1250"${i ? ' loading="lazy"' : ''}></figure>`).join('');
-  $('minis').innerHTML = fotos.map(([t, alt], i) => `<a href="#f-${i}" aria-label="${alt}"${i ? '' : ' aria-current="true"'}><img src="${foto(P, t)}" alt=""></a>`).join('');
+  $('fotos').innerHTML = fotos.map(([t, alt], i) => `<figure><img src="${foto(P, t)}" alt="${alt}" width="1000" height="1250"${i ? ' loading="lazy"' : ''}></figure>`).join('');
   $('marcas').innerHTML = fotos.map((_, i) => `<span${i ? '' : ' class="si"'}></span>`).join('');
-  const figs = [...$('fotos').children], minis = [...$('minis').children], marcas = [...$('marcas').children];
+  const figs = [...$('fotos').children], marcas = [...$('marcas').children];
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; const i = figs.indexOf(e.target);
-    minis.forEach((m, j) => m.toggleAttribute('aria-current', i === j)); marcas.forEach((m, j) => m.classList.toggle('si', i === j));
+    marcas.forEach((m, j) => m.classList.toggle('si', i === j));
   }), { threshold: .6 });
   figs.forEach(fg => io.observe(fg));
 
@@ -109,7 +106,9 @@
   talla();
   $('estudio-add').addEventListener('click', () => window.InboundCart?.add({ diseno: ID, nombre: P.nombre, corte: P.corte, color: P.color === 'blanca' ? 'Blanco' : 'Negro', talla: f.talla.value, cantidad: 1 }, $('estudio-add')));
 
-  $('otros').innerHTML = Object.keys(PRODUCTOS).filter(k => k !== ID && !PRODUCTOS[k].nueva === !P.nueva).map(k => tarjeta(k)).join('');
+  // cuatro de la lista a partir de esta prenda, primero las de su misma sección
+  const ids = Object.keys(PRODUCTOS), n = ids.indexOf(ID);
+  $('otros').innerHTML = [...ids.slice(n + 1), ...ids.slice(0, n)].sort((a, b) => (PRODUCTOS[b].seccion === P.seccion) - (PRODUCTOS[a].seccion === P.seccion)).slice(0, 4).map(k => tarjeta(k)).join('');
 })();
 </script>
 <script src="carrito.js" defer></script>

@@ -5,7 +5,8 @@
 .po-sombra{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.35),transparent 30%)}
 .po-texto{position:absolute;left:var(--gutter);right:var(--gutter);bottom:32px}
 .po-texto h1{margin:0 0 26px;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:min(14vw,92px);line-height:.85;letter-spacing:-.02em;text-transform:uppercase;color:#FFFFFF;mix-blend-mode:difference}
-.po-texto .btn{border-radius:0;font-stretch:100%;font-weight:600;font-size:15px}
+.po-texto .btn{min-height:44px;font-size:15px}   /* el mismo botón de los encabezados de sección */
+.po-pc{display:none}
 @media (min-width:768px){
   .portada{height:100svh}
   .portada img{object-position:50% 0}
@@ -21,6 +22,17 @@
     @keyframes po-capa{to{translate:0 30px}}
     .portada img{animation:po-capa linear both;animation-timeline:scroll(root);animation-range:0 100svh}
   }
+}
+
+/* Computador: «Heraldry» de noche (24-12). El título lleva la misma foto recortada en las letras, en gris e invertida; por eso foto y título comparten --h y --t, y la foto no se mueve al bajar. 132svh es el zoom elegido (corta los zapatos); 67vw evita bordes negros en pantallas anchas */
+@media (min-width:1024px) and (min-aspect-ratio:7/5){
+  .portada{--h:max(132svh,67vw);--t:calc(-.063*var(--h));--letra:min(12.8vw,26svh);--sube:.385;min-height:0;background:#040404}
+  .portada img{inset:var(--t) auto auto 50%;translate:-50% 0;width:auto;max-width:none;height:var(--h);scale:1;animation:none}
+  .po-celular{display:none}
+  .po-pc{display:inline}
+  .po-texto{inset:0}
+  .po-texto h1{margin:0;padding-top:calc(var(--t) + var(--sube)*var(--h) - .066*var(--letra));font-size:var(--letra);text-align:center;color:transparent;background:#090909 url(heraldry.webp) 50% var(--t)/auto var(--h) no-repeat;-webkit-background-clip:text;background-clip:text;filter:grayscale(1) invert(1);mix-blend-mode:normal}
+  .po-texto .btn{position:absolute;top:min(var(--t) + .642*var(--h),100svh - 100px);left:50%;translate:-50% 0;min-height:max(44px,3.3em);padding:0 1.7em;border-radius:0;font:800 clamp(13px,.95vw,20px)/1 var(--display);font-stretch:125%;letter-spacing:.01em;text-transform:uppercase}   /* rectángulo de contorno con la letra del título, sobre el pantalón negro: no compite con él */
 }
 
 /* Entrada por el logo (entrada.js): abajo el negativo, encima la cortina con las letras caladas */

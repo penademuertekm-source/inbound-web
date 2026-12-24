@@ -44,6 +44,7 @@ a{color:inherit}
 /* Guía: botones negros con texto blanco; sobre fondo negro se usa la versión invertida */
 .btn-solid{background:var(--white);color:var(--ink);border-color:var(--white)}
 .light .btn-solid{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.btn-recta{border-radius:0;font-family:var(--display);font-stretch:125%;font-weight:800;line-height:1;letter-spacing:.01em;text-transform:uppercase}   /* rectángulo con la letra de los títulos (24-12), el mismo de la portada de computador */
 .btn-rellena{transition:background-color .2s cubic-bezier(.23,1,.32,1),color .2s cubic-bezier(.23,1,.32,1),border-color .2s cubic-bezier(.23,1,.32,1)}
 .btn-rellena:focus-visible{background:var(--white);color:var(--ink);border-color:var(--white)}
 /* hover solo con ratón: en táctil el hover se queda pegado tras tocar */

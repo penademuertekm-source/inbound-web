@@ -12,14 +12,13 @@
 <body>
 <div data-cab></div>
 <main id="contenido">
-  <!-- Camisetas y Tops como Undergold: encabezado con foto y, abajo a la izquierda, título, una línea y un botón; luego la rejilla solo con prendas
+  <!-- Camisetas y Tops como Undergold: encabezado con foto y, abajo a la izquierda, título y botón; luego la rejilla solo con prendas
        (las nuevas primero). Las fotos de calle e IA de la rejilla quedaron fuera el 12-12 (lista en DECISIONES.md) -->
   <header class="sec-hero">
     <picture><source id="sec-ancha" media="(min-width:768px)" width="2048" height="1024"><img id="sec-foto" alt="" width="1200" height="1200" fetchpriority="high"></picture>
     <div class="sec-hero-txt">
       <h1 class="sec-hero-t" id="sec-t"></h1>
-      <p class="data" id="sec-l"></p>
-      <a class="btn btn-rellena" id="sec-n" href="#sec-lista">Ver colección</a>
+      <a class="btn btn-rellena btn-recta" id="sec-n" href="#sec-lista">Ver colección</a>
     </div>
   </header>
   <ul class="coleccion" id="sec-lista" aria-labelledby="sec-t"></ul>
@@ -34,11 +33,10 @@ document.body.dataset.pagina = G;
 <script>
 (() => {
   const ids = Object.keys(PRODUCTOS).filter(id => PRODUCTOS[id].seccion === G).sort((a, b) => !!PRODUCTOS[b].nueva - !!PRODUCTOS[a].nueva);   // lo más nuevo primero, como el «New in» de Undergold
-  const H = { camisetas: ['Oversize de algodón de 310 GSM', 'En el andén de una estación de metro, un chico sentado contra una columna de baldosa blanca, con la oversize Midnight Creed, que al frente solo lleva INBOUND en el pecho, mira de reojo a la cámara.'],
-              tops: ['Crop top de algodón de 310 GSM', 'En un pasillo de una estación de metro, una chica de pelo corto y rizado apoyada en la pared de baldosa, con el crop top Muse: la estrella blanca que gotea y el texto INBOUND.'] }[G];
-  document.getElementById('sec-l').textContent = H[0];
+  const ALT = { camisetas: 'En el andén de una estación de metro, un chico sentado contra una columna de baldosa blanca, con la oversize Midnight Creed, que al frente solo lleva INBOUND en el pecho, mira de reojo a la cámara.',
+                tops: 'En un pasillo de una estación de metro, una chica de pelo corto y rizado apoyada en la pared de baldosa, con el crop top Muse: la estrella blanca que gotea y el texto INBOUND.' }[G];
   document.getElementById('sec-ancha').srcset = `assets/ia/encabezado-${G}.webp`;
-  Object.assign(document.getElementById('sec-foto'), { src: `assets/ia/encabezado-${G}-celular.webp`, alt: H[1] });
+  Object.assign(document.getElementById('sec-foto'), { src: `assets/ia/encabezado-${G}-celular.webp`, alt: ALT });
   document.title = `${G === 'tops' ? 'Tops' : 'Camisetas'} | INBOUND STUDIO`;
   document.getElementById('sec-t').textContent = G === 'tops' ? 'Tops' : 'Camisetas';
   document.getElementById('sec-lista').innerHTML = ids.map(id => tarjeta(id)).join('');

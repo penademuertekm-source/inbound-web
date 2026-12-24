@@ -73,15 +73,19 @@ html:has(.menu[open]){overflow:hidden}
 .sec-hero{position:relative;height:min(42vw,64svh);min-height:360px;overflow:hidden;background:#000;margin-bottom:var(--s4)}
 .sec-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .sec-hero::after{content:"";position:absolute;inset:0;background:rgba(8,8,8,.52)}
-.sec-hero-txt{z-index:1;position:absolute;left:var(--gutter);bottom:var(--s6);display:grid;justify-items:start;gap:var(--s2)}
-.sec-hero-t{margin:0;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(25px,4.2vw,60px);line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
-.sec-hero-txt .data{margin:0;font-size:13px}
-.sec-hero-txt .btn{margin-top:var(--s1);min-height:44px;font-size:15px}
+.sec-hero-txt{z-index:1;position:absolute;left:var(--gutter);bottom:var(--s6);display:grid;justify-items:start;gap:clamp(16px,1.6vw,24px)}
+.sec-hero-t{margin:0;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:max(clamp(36px,10vw,42px),min(4.6vw,76px));line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
+.sec-hero-txt .btn{min-height:44px;padding:0 1.6em;font-size:clamp(11px,.85vw,15px)}   /* pequeño: manda el título */
+@media (max-width:1023px){.sec-hero-txt .btn{padding:0 1.1em}}
 @media (max-width:767px){
   .sec-hero{height:auto;min-height:0;aspect-ratio:1}
-  .sec-hero-txt{bottom:var(--s3)}
+  .sec-hero-txt{bottom:20px;gap:6px}
+  [data-pagina=tops] .sec-hero-t{font-size:clamp(40px,12vw,54px)}   /* palabra corta: más grande, para que el botón quede claramente más angosto */
+  .sec-hero-txt .btn{position:relative;min-height:24px;padding:2px 8px 0;border:0;font-size:9.5px;font-weight:500;letter-spacing:.03em}   /* la letra del título, más delgada (elegida por el usuario) */
+  .sec-hero-txt .btn::before{content:"";position:absolute;top:0;left:0;width:200%;height:200%;box-sizing:border-box;border:1px solid var(--white);transform:scale(.5);transform-origin:0 0;pointer-events:none}   /* contorno de medio píxel: un border de .5px se redondea a 1 */
+  .sec-hero-txt .btn::after{content:"";position:absolute;inset:-11px}   /* se ve pequeño, pero se toca en 44 px */
 }
-.coleccion{list-style:none;margin:0;padding:0 var(--gutter) var(--s12);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 8px}
+.coleccion{scroll-margin-top:calc(53px + var(--s3));list-style:none;margin:0;padding:0 var(--gutter) var(--s12);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 8px}
 .coleccion .card a{gap:10px}
 .coleccion .card-pie{flex-direction:column;flex-wrap:nowrap;align-items:start;gap:2px;padding:0}   /* nowrap: en columna, el drop (flex-basis 100 %) saltaba a otra columna junto al nombre */
 .coleccion .card-n{font-family:inherit;font-stretch:100%;font-weight:600;font-size:15px;text-transform:none;line-height:1.3}

@@ -21,13 +21,13 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentEl
 <script src="assets/hero/entrada.js"></script>
 <div data-cab></div>
 <main id="contenido">
-  <!-- Portada: «Heraldry» en computador (24-12) y «Genesis» en celular y tableta hasta tener la foto vertical; estilos en assets/hero/genesis.css; el hero anterior («Impact», hero-c.css y hero-v10.css) sigue en assets/hero -->
+  <!-- Portada: «Heraldry» (24-12), foto vertical de pie y horizontal acostada; estilos en assets/hero/genesis.css; el hero anterior («Impact», hero-c.css y hero-v10.css) sigue en assets/hero -->
   <section class="portada" aria-labelledby="po-h">
-    <picture><source media="(min-width:1024px) and (min-aspect-ratio:7/5)" srcset="assets/hero/heraldry.webp"><img src="assets/hero/genesis.webp" width="1536" height="1024" fetchpriority="high" alt="Visto desde abajo, un chico con una camiseta oversize de INBOUND, con el nombre pequeño en el pecho, mira a la cámara con el mentón en alto."></picture>
+    <picture><source media="(orientation:landscape)" srcset="assets/hero/heraldry.webp" width="1536" height="1024"><img src="assets/hero/heraldry-vertical.webp" width="1000" height="1194" fetchpriority="high" alt="De noche, un chico agachado frente a una persiana metálica, con gafas negras y una camiseta blanca oversize de INBOUND, mira a la cámara con el mentón en alto."></picture>
     <div class="po-sombra" aria-hidden="true"></div>
     <div class="po-texto">
-      <h1 id="po-h"><span class="po-celular">Genesis</span><span class="po-pc">Heraldry</span></h1>
-      <a class="btn btn-rellena" href="seccion.html?g=camisetas">Ver colección</a>
+      <h1 id="po-h">Heraldry</h1>
+      <a class="btn btn-rellena btn-recta" href="seccion.html?g=camisetas">Ver colección</a>
     </div>
   </section>
   <!-- las cuatro más llamativas, sin precio: se ve en la ficha y en las secciones (19-12) -->

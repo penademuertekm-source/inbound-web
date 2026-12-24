@@ -81,9 +81,9 @@ html:has(.menu[open]){overflow:hidden}
   .sec-hero{height:auto;min-height:0;aspect-ratio:1}
   .sec-hero-txt{bottom:20px;gap:6px}
   [data-pagina=tops] .sec-hero-t{font-size:clamp(40px,12vw,54px)}   /* palabra corta: más grande, para que el botón quede claramente más angosto */
-  .sec-hero-txt .btn{position:relative;min-height:24px;padding:2px 8px 0;border:0;font-size:9.5px;font-weight:500;letter-spacing:.03em}   /* la letra del título, más delgada (elegida por el usuario) */
-  .sec-hero-txt .btn::before{content:"";position:absolute;top:0;left:0;width:200%;height:200%;box-sizing:border-box;border:1px solid var(--white);transform:scale(.5);transform-origin:0 0;pointer-events:none}   /* contorno de medio píxel: un border de .5px se redondea a 1 */
-  .sec-hero-txt .btn::after{content:"";position:absolute;inset:-11px}   /* se ve pequeño, pero se toca en 44 px */
+  :is(.sec-hero-txt,.po-texto) .btn{position:relative;min-height:24px;padding:2px 8px 0;border:0;font-size:9.5px;font-weight:500;letter-spacing:.03em}   /* la letra del título, más delgada (elegida por el usuario) */
+  :is(.sec-hero-txt,.po-texto) .btn::before{content:"";position:absolute;top:0;left:0;width:200%;height:200%;box-sizing:border-box;border:1px solid var(--white);transform:scale(.5);transform-origin:0 0;pointer-events:none}   /* contorno de medio píxel: un border de .5px se redondea a 1 */
+  :is(.sec-hero-txt,.po-texto) .btn::after{content:"";position:absolute;inset:-11px}   /* se ve pequeño, pero se toca en 44 px */
 }
 .coleccion{scroll-margin-top:calc(53px + var(--s3));list-style:none;margin:0;padding:0 var(--gutter) var(--s12);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 8px}
 .coleccion .card a{gap:10px}

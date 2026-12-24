@@ -39,8 +39,8 @@ document.body.dataset.pagina = G;
               mujer: ['Crop top de algodón de 310 GSM', 'assets/ia/seccion-mujer.webp', 'En un pasillo de una estación de metro, una chica de pelo corto y rizado apoyada en la pared de baldosa, con el crop top Muse: la estrella blanca que gotea y el texto INBOUND.'] }[G];
   document.getElementById('sec-l').textContent = H[0];
   Object.assign(document.getElementById('sec-foto'), { src: H[1], alt: H[2] });
-  document.title = `${G === 'mujer' ? 'Mujer' : 'Hombre'} | INBOUND STUDIO`;
-  document.getElementById('sec-t').textContent = G === 'mujer' ? 'Mujer' : 'Hombre';
+  document.title = `${G === 'mujer' ? 'Tops' : 'Camisetas'} | INBOUND STUDIO`;
+  document.getElementById('sec-t').textContent = G === 'mujer' ? 'Tops' : 'Camisetas';
   document.getElementById('sec-lista').innerHTML = ids.map(id => tarjeta(id, `<span class="card-drop data" lang="en">${PRODUCTOS[id].drop}</span>`)).join('');
 })();
 </script>

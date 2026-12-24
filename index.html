@@ -10,39 +10,24 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080808'/%3E%3Ctext x='16' y='24' font-family='Arial' font-weight='900' font-size='22' text-anchor='middle' fill='%23FFFFFF'%3EI%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="tienda.css">
-<link rel="stylesheet" href="assets/hero/hero-c.css">
-<link rel="stylesheet" href="assets/hero/hero-v10.css">
+<link rel="stylesheet" href="assets/hero/genesis.css">
 <script>
 { const d = new URLSearchParams(location.search).get("diseno"); if (d) location.replace("producto.html?d=" + encodeURIComponent(d)); }
-// igual que la web: .motion si se puede animar; .intro solo la primera carga de la sesión (la entrada del hero)
-(d => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; d.classList.add("motion");
-  try { if (sessionStorage.getItem("inbound-intro")) return; sessionStorage.setItem("inbound-intro", "1"); } catch (e) {} d.classList.add("intro"); })(document.documentElement);
+// .motion si se puede animar (la entrada por el logo acerca la página)
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
 </script>
 </head>
 <body data-pagina="inicio">
+<script src="assets/hero/entrada.js"></script>
 <div data-cab></div>
 <main id="contenido">
-  <!-- Hero C «Impact», foto v10 (14-12): la pareja bajo el puente en capas; estilos en assets/hero/hero-c.css y hero-v10.css -->
-  <section class="hero-c hero-v10" aria-labelledby="hc-h">
-    <div class="hc-escena">
-      <img class="hc-fondo" data-capa style="--v:30" src="assets/hero/v10-fondo.webp" width="2560" height="1707" alt="">
-      <p class="hc-impact" lang="en" aria-hidden="true" data-capa style="--v:12">Impact</p>
-      <div class="hc-pareja" data-capa style="--v:-8">
-        <img src="assets/hero/v10-pareja.webp" width="2560" height="1707" fetchpriority="high" alt="De noche, frente a un muro de concreto con grafiti bajo un puente, un chico con la oversize Afterglow y una chica con el crop top Muse, apoyada en su hombro, miran a la cámara.">
-      </div>
-      <p class="hc-impact hc-impact-borde" lang="en" aria-hidden="true" data-capa style="--v:12">Impact</p>
-    </div>
-    <div class="hc-vertical">
-      <picture><source media="(min-width:768px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img class="hc-vfondo" data-capa style="--v:30" src="assets/hero/v10-vertical-fondo.webp" width="1600" height="2400" alt=""></picture>
-      <div class="hc-vpareja" data-capa style="--v:-8">
-        <picture><source media="(min-width:768px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="assets/hero/v10-vertical-pareja.webp" width="1600" height="2400" alt="De noche, frente a un muro de concreto con grafiti bajo un puente, un chico con la oversize Afterglow y una chica con el crop top Muse, apoyada en su hombro, miran a la cámara."></picture>
-      </div>
-    </div>
-    <div class="hc-sombra" aria-hidden="true"></div>
-    <div class="hc-abajo" data-capa style="--v:-10">
-      <p class="hc-impact hc-impact-abajo" lang="en" aria-hidden="true">Impact</p>
-      <h1 id="hc-h">Para que te miren dos veces.</h1>
-      <a class="btn btn-rellena" href="#nuevas">Ver colección</a>
+  <!-- Portada «Genesis» (23-12): estilos en assets/hero/genesis.css; el hero anterior («Impact», hero-c.css y hero-v10.css) sigue en assets/hero -->
+  <section class="portada" aria-labelledby="po-h">
+    <img src="assets/hero/genesis.webp" width="1536" height="1024" fetchpriority="high" alt="Visto desde abajo, contra un muro de concreto, un chico con la oversize Genesis negra, con INBOUND pequeño en el pecho, mira a la cámara con el mentón en alto.">
+    <div class="po-sombra" aria-hidden="true"></div>
+    <div class="po-texto">
+      <h1 id="po-h">Genesis</h1>
+      <a class="btn btn-solid" href="#nuevas">Ver colección</a>
     </div>
   </section>
   <section class="bloque" id="drop" aria-label="Primer drop">   <!-- sin título: el cliente aún no nombra la sección -->
@@ -51,12 +36,12 @@
 
   <section class="generos" aria-label="Comprar por sección">
     <a class="genero" href="seccion.html?g=hombre">
-      <img src="assets/ia/seccion-hombre.webp" alt="En el andén de una estación de metro, un chico sentado contra una columna de baldosa blanca, con la oversize Midnight Creed, que al frente solo lleva INBOUND en el pecho, mira de reojo a la cámara." width="1200" height="1500" loading="lazy">
-      <span class="genero-n">Hombre</span>
+      <img src="assets/ia/inicio-camisetas.webp" alt="De noche, frente a una persiana metálica con grafiti, un chico de espaldas con la oversize Genesis: un ángel que pide silencio y el texto INbound." width="872" height="747" loading="lazy">
+      <span class="genero-n">Camisetas</span>
     </a>
     <a class="genero" href="seccion.html?g=mujer">
-      <img src="assets/ia/seccion-mujer.webp" alt="En un pasillo de una estación de metro, una chica de pelo corto y rizado apoyada en la pared de baldosa, con el crop top Muse: la estrella blanca que gotea y el texto INBOUND." width="1200" height="1500" loading="lazy">
-      <span class="genero-n">Mujer</span>
+      <img src="assets/ia/inicio-tops.webp" alt="De noche, frente a una persiana metálica con grafiti, una chica de pelo corto y rizado mira a la cámara con el crop top Muse: la estrella blanca que gotea y el texto INBOUND." width="1032" height="885" loading="lazy">
+      <span class="genero-n">Tops</span>
     </a>
   </section>
 
@@ -76,6 +61,9 @@
 <div data-pie></div>
 <script src="comun.js"></script>
 <script>
+{ // la cabecera es transparente solo mientras está sobre la foto (en el celular siempre es negra)
+  const cab = document.getElementById('cab'); cab.classList.add('sobre-foto');
+  new IntersectionObserver(([e]) => cab.classList.toggle('sobre-foto', e.isIntersecting), { rootMargin: '-53px 0px 0px' }).observe(document.querySelector('.portada')); }
 document.getElementById('drop-lista').innerHTML = ['siluetas', 'destello', 'calor'].map(id => tarjeta(id)).join('');
 document.getElementById('nuevas-lista').innerHTML = Object.keys(PRODUCTOS).filter(id => PRODUCTOS[id].nueva).map(id => tarjeta(id)).join('');
 </script>

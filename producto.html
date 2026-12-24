@@ -12,7 +12,7 @@
 <body data-pagina="producto">
 <div data-cab></div>
 <main id="contenido">
-  <p class="ruta data"><a id="r-sec" href="seccion.html?g=hombre">Hombre</a> / <span id="r-n"></span></p>
+  <p class="ruta data"><a id="r-sec" href="seccion.html?g=hombre">Camisetas</a> / <span id="r-n"></span></p>
   <div class="pdp">
     <div class="galeria">
       <nav class="minis" id="minis" aria-label="Fotos de la prenda"></nav>
@@ -78,7 +78,7 @@
   // ---------- Ficha ----------
   document.title = `${P.nombre} | INBOUND STUDIO`;
   const sec = P.generos.includes('hombre') ? 'hombre' : 'mujer';
-  $('r-sec').href = 'seccion.html?g=' + sec; $('r-sec').textContent = sec === 'hombre' ? 'Hombre' : 'Mujer';
+  $('r-sec').href = 'seccion.html?g=' + sec; $('r-sec').textContent = sec === 'hombre' ? 'Camisetas' : 'Tops';
   $('r-n').textContent = P.nombre; $('p-n').textContent = P.nombre; $('p-cod').innerHTML = P.nueva ? `<span lang="en">${P.coleccion}</span>` : `<span lang="en">${P.coleccion}</span>, ${P.codigo}, ${P.drop}`; $('p-lema').textContent = P.lema;
   $('p-precio').textContent = precio(P); $('p-fit').textContent = `${P.corte}. ${P.fit}`; $('p-estampa').textContent = P.estampa;
   if (P.color === 'blanca') $('p-tela').textContent = 'Algodón 310 GSM, blanco';

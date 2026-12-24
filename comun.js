@@ -54,7 +54,7 @@ document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style=
 (() => {
   const aqui = document.body.dataset.pagina, q = new URLSearchParams(location.search);
   const logo = '<svg viewBox="0 0 207.3 24" aria-hidden="true"><use href="#logo-inbound"/></svg>';
-  const enlaces = [['index.html#nuevas', 'Impact', 'impact'], ['index.html#drop', 'Enter', 'drop'], ['seccion.html?g=hombre', 'Hombre', 'hombre'], ['seccion.html?g=mujer', 'Mujer', 'mujer']];   // Mesa de corte fuera del menú y del pie hasta nuevo aviso (14-12); mesa.html sigue en el repo
+  const enlaces = [['index.html#nuevas', 'Impact', 'impact'], ['index.html#drop', 'Enter', 'drop'], ['seccion.html?g=hombre', 'Camisetas', 'hombre'], ['seccion.html?g=mujer', 'Tops', 'mujer']];   // Mesa de corte fuera del menú y del pie hasta nuevo aviso (14-12); mesa.html sigue en el repo
   const nav = cls => enlaces.map(([h, t, k]) => `<a class="${cls}" href="${h}"${k === aqui ? ' aria-current="page"' : ''}>${t}</a>`).join('');
 
   const tiles = Object.entries(PRODUCTOS).filter(([, p]) => !p.nueva).map(([id, p]) => `<a class="menu-foto" href="producto.html?d=${id}"><img src="${principal(p)}" alt="" loading="lazy" width="1000" height="1250"><span class="data">${p.nombre}</span></a>`).join('');

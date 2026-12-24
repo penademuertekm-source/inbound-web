@@ -50,8 +50,6 @@ html:has(.menu[open]){overflow:hidden}
   @starting-style{.menu[open]{translate:-100% 0}.menu[open]::backdrop{opacity:0}}
 }
 
-/* ---------- Hero A: la foto a pantalla completa ---------- */
-.hero-c{--hc-alto:calc(100svh - 53px)}   /* hero C: estilos en assets/hero/hero-c.css; aquí el header va encima, no tapa la foto */
 
 /* ---------- Secciones y tarjetas ---------- */
 .bloque{padding:var(--s12) var(--gutter)}
@@ -76,14 +74,13 @@ html:has(.menu[open]){overflow:hidden}
 .sec-hero{position:relative;height:min(72svh,720px);min-height:480px;overflow:hidden;background:#000;margin-bottom:var(--s4)}
 .sec-hero img{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;object-position:50% 22%;mask-image:linear-gradient(to right,transparent,#000 38%)}
 .sec-hero-txt{position:absolute;left:var(--gutter);bottom:var(--s6);display:grid;justify-items:start;gap:var(--s2)}
-.sec-hero-t{margin:0;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:min(100vw / 7,150px);line-height:.88;letter-spacing:-.02em;text-transform:uppercase}
+.sec-hero-t{margin:0;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(25px,4.2vw,60px);line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
 .sec-hero-txt .data{margin:0;font-size:13px}
 .sec-hero-txt .btn{margin-top:var(--s1);min-height:44px;font-size:15px}
 @media (max-width:767px){
   .sec-hero{height:auto;min-height:0;aspect-ratio:4/5}
   .sec-hero img{width:100%;mask-image:linear-gradient(to top,transparent,#000 45%)}
   .sec-hero-txt{bottom:var(--s3)}
-  .sec-hero-t{font-size:min(100vw / 5,88px)}
 }
 .card-drop{color:rgba(255,255,255,.6)}
 .coleccion{list-style:none;margin:0;padding:0 var(--gutter) var(--s12);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 8px}
@@ -103,20 +100,18 @@ html:has(.menu[open]){overflow:hidden}
   .rejilla:not(.desliza) .card-n{font-size:18px}
 }
 
-/* ---------- Hombre | Mujer ---------- */
-.generos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:var(--ink)}   /* como Undergold: dos retratos en plano medio, el nombre centrado abajo */
-.genero{position:relative;display:block;container-type:inline-size;height:min(88svh,920px);min-height:420px;overflow:hidden;color:var(--white);text-decoration:none}
-.genero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:scale .5s cubic-bezier(.23,1,.32,1)}
-.genero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(8,8,8,.7),rgba(8,8,8,0) 30%)}
-.genero-n{position:absolute;z-index:1;left:50%;bottom:var(--s3);translate:-50% 0;font-family:var(--display);font-stretch:125%;font-weight:800;font-size:min(9cqi,64px);text-transform:uppercase;letter-spacing:-.01em;line-height:.9}
-.genero-n::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:3px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .3s cubic-bezier(.23,1,.32,1)}
-.genero:focus-visible .genero-n::after{transform:scaleX(1)}
-.genero .pend-nota{position:absolute;z-index:1;top:var(--s2);left:var(--s2)}
-@media (hover:hover) and (pointer:fine){.genero:hover img{scale:1.03}.genero:hover .genero-n::after{transform:scaleX(1)}}
+/* ---------- Camisetas | Tops (23-12, como Monoic): dos fotos pegadas, el nombre centrado abajo ----------
+   La misma proporción 7:6 en todas las pantallas para que nunca se alarguen; en el celular van una debajo de la otra. */
+.generos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.genero{container-type:inline-size;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;aspect-ratio:7/6;padding-bottom:5%;overflow:hidden;color:var(--white);text-decoration:none}
+.genero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .5s cubic-bezier(.23,1,.32,1)}
+.genero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(8,8,8,.7),rgba(8,8,8,0) 40%)}
+.genero-n{position:relative;z-index:1}
+.genero-n{font-family:var(--display);font-stretch:125%;font-weight:800;font-size:clamp(20px,5.1cqi,48px);text-transform:uppercase;letter-spacing:-.01em;line-height:.9}
+@media (hover:hover) and (pointer:fine){.genero:hover img{scale:1.03}}
 @media (max-width:767px){
-  .genero{height:auto;min-height:0;aspect-ratio:3/5}
-  .genero-n{bottom:16px;font-size:min(11cqi,40px)}
-  .genero-n::after{bottom:-6px;height:2px}
+  .generos{grid-template-columns:minmax(0,1fr)}
+  .genero-n{font-size:7.2cqi}
 }
 
 /* ---------- Galería: franja de 3 fotos encima del pie (fotos 1200 × 1500, 4:5, recortadas al alto de la franja); en el celular, carrusel ---------- */

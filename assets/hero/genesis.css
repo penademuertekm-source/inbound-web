@@ -1,0 +1,41 @@
+/* Portada «Genesis» (23-12-2026): foto a pantalla completa en contrapicado, con el color de la referencia CC07; el nombre de la camiseta va en «diferencia» sobre la foto.
+   Ojo: .po-texto no puede llevar transform, opacity ni z-index, porque aislaría la mezcla y el título quedaría blanco plano. */
+.portada{position:relative;height:calc(100svh - 53px);min-height:520px;overflow:hidden;background:#1B2226}
+.portada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:54% 0;scale:1.16;transform-origin:50% 0}   /* 1,16 desde arriba: la cintura y las manos quedan fuera */
+.po-sombra{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.35),transparent 30%)}
+.po-texto{position:absolute;left:var(--gutter);right:var(--gutter);bottom:32px}
+.po-texto h1{margin:0 0 26px;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:min(14vw,92px);line-height:.85;letter-spacing:-.02em;text-transform:uppercase;color:#FFFFFF;mix-blend-mode:difference}
+.po-texto .btn{border-radius:0;font-stretch:100%;font-weight:600;font-size:15px}
+@media (min-width:768px){
+  .portada{height:100svh}
+  .portada img{object-position:50% 0}
+  .po-sombra{background:linear-gradient(0deg,rgba(0,0,0,.35),transparent 30%),linear-gradient(180deg,rgba(0,0,0,.35),transparent 14%)}
+  .po-texto{bottom:44px}
+  .po-texto h1{font-size:clamp(60px,8.6vw,136px)}
+  /* la cabecera va encima de la foto y se vuelve negra al salir de ella */
+  [data-pagina="inicio"] .cab{position:fixed;inset:0 0 auto;transition:background-color .2s,border-color .2s}
+  .cab.sobre-foto{background:transparent;border-color:transparent}
+}
+@supports (animation-timeline:scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    @keyframes po-capa{to{translate:0 30px}}
+    .portada img{animation:po-capa linear both;animation-timeline:scroll(root);animation-range:0 100svh}
+  }
+}
+
+/* Entrada por el logo (entrada.js): abajo el negativo, encima la cortina con las letras caladas */
+#entrada,#entrada-neg{position:fixed;inset:0;pointer-events:none}
+#entrada{z-index:100}
+#entrada-neg{z-index:99;mix-blend-mode:difference;transition:opacity .25s ease-out}
+#entrada svg,#entrada-neg svg{display:block;width:100%;height:100%}
+.en-letra{fill:#FFFFFF}
+.en-zoom{transform-box:view-box;transform-origin:0 0;will-change:transform}
+.en-cortina,.en-tapa,.en-hueco{fill:#080808}
+.en-hueco{transition:opacity .25s ease-out}
+.en-contorno{fill:none;stroke:#FFFFFF;stroke-width:1.2;transition:opacity .3s ease-out}
+.en-positivo #entrada-neg,.en-lleno .en-contorno,.en-dentro .en-hueco{opacity:0}
+.en-fuera{opacity:0;transition:opacity .35s ease-out}
+.cab .logo{transition:opacity .3s ease-out}
+.entrando .cab .logo{opacity:0}
+.entrando{overflow:hidden}   /* el 1,06 de la página no saca barra de desplazamiento; cualquier gesto salta la entrada */
+.entrando.motion #contenido{transform:scale(1.06)}   /* la página espera ya acercada; la entrada la asienta a 1 */

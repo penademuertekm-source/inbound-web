@@ -54,7 +54,7 @@ document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style=
 (() => {
   const aqui = document.body.dataset.pagina, q = new URLSearchParams(location.search);
   const logo = '<svg viewBox="0 0 207.3 24" aria-hidden="true"><use href="#logo-inbound"/></svg>';
-  const enlaces = [['index.html#nuevas', 'Impact', 'impact'], ['index.html#drop', 'Enter', 'drop'], ['seccion.html?g=hombre', 'Camisetas', 'hombre'], ['seccion.html?g=mujer', 'Tops', 'mujer']];   // Mesa de corte fuera del menú y del pie hasta nuevo aviso (14-12); mesa.html sigue en el repo
+  const enlaces = [['seccion.html?g=hombre', 'Camisetas', 'hombre'], ['seccion.html?g=mujer', 'Tops', 'mujer']];   // Mesa de corte fuera del menú y del pie hasta nuevo aviso (14-12); mesa.html sigue en el repo
   const nav = cls => enlaces.map(([h, t, k]) => `<a class="${cls}" href="${h}"${k === aqui ? ' aria-current="page"' : ''}>${t}</a>`).join('');
 
   const tiles = Object.entries(PRODUCTOS).filter(([, p]) => !p.nueva).map(([id, p]) => `<a class="menu-foto" href="producto.html?d=${id}"><img src="${principal(p)}" alt="" loading="lazy" width="1000" height="1250"><span class="data">${p.nombre}</span></a>`).join('');
@@ -68,7 +68,6 @@ document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style=
   <dialog class="menu" id="menu" aria-label="Menú">
     <div class="menu-cab"><a class="logo" href="index.html" aria-label="INBOUND, inicio">${logo}</a><button class="menu-cerrar barra-txt data" type="button">Cerrar</button></div>
     <nav class="menu-nav" aria-label="Tienda">${nav('menu-a data')}</nav>
-    <p class="menu-t data">Enter</p>
     <div class="menu-fotos">${tiles}</div>
     <p class="menu-pie data"><a href="legal/cambios-y-garantia.html">Cambios</a><a href="legal/terminos.html">Términos</a><a href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/573176898786" target="_blank" rel="noopener">WhatsApp</a></p>
   </dialog>`;
@@ -91,7 +90,7 @@ document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style=
         <li><a href="legal/privacidad.html">Datos personales</a></li>
         <li><span class="pie-nota"><mark class="pend">Vendedor: nombre, NIT y dirección</mark></span></li></ul></div>
     </div>
-    <p class="pie-base data"><svg class="pie-logo" viewBox="0 0 207.3 24" role="img" aria-label="INBOUND"><use href="#logo-inbound"/></svg><span>Hecho en Colombia</span><span>© 2026</span><a href="#contenido">Volver arriba</a></p>
+    <p class="pie-base data"><svg class="pie-logo" viewBox="0 0 207.3 24" role="img" aria-label="INBOUND"><use href="#logo-inbound"/></svg><span>Hecho en Colombia</span><span>© 2026</span><a class="pie-subir" href="#contenido" aria-label="Volver arriba" title="Volver arriba"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V2M3 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.75"/></svg></a></p>
   </footer>`;
 
   // menú: cajón lateral (dialog modal: Esc, foco atrapado y fondo inerte los da el navegador)
@@ -99,17 +98,6 @@ document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style=
   btn.addEventListener('click', () => { menu.showModal(); btn.setAttribute('aria-expanded', 'true'); });
   menu.querySelector('.menu-cerrar').addEventListener('click', () => menu.close());
   menu.addEventListener('click', e => { if (e.target === menu) menu.close(); });   // clic en el fondo oscuro
-  // enlace a una sección de la misma página (Impact y Enter en el inicio): el dialog no se cierra solo y tapaba el salto,
-  // y si el ancla ya estaba en la URL el navegador no volvía a bajar. Se cierra el menú y se baja a mano
-  menu.addEventListener('click', e => {
-    const a = e.target.closest('a[href*="#"]'); if (!a) return;
-    const u = new URL(a.href), ruta = p => p.replace(/index\.html$/, '');
-    const destino = u.origin === location.origin && ruta(u.pathname) === ruta(location.pathname) && document.getElementById(u.hash.slice(1));
-    if (!destino) return;
-    e.preventDefault(); menu.close();
-    history.replaceState(null, '', u.hash);
-    destino.scrollIntoView();
-  });
   menu.addEventListener('close', () => btn.setAttribute('aria-expanded', 'false'));
   // tinta de los enlaces (la misma de la nav de escritorio de la landing): sale hacia la derecha y vuelve sin animar
   menu.querySelectorAll('.menu-a').forEach(a => {

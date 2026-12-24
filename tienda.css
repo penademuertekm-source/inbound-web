@@ -77,9 +77,11 @@ html:has(.menu[open]){overflow:hidden}
 .sec-hero-t{margin:0;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:max(clamp(36px,10vw,42px),min(4.6vw,76px));line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
 .sec-hero-txt .btn{min-height:44px;padding:0 1.6em;font-size:clamp(11px,.85vw,15px)}   /* pequeño: manda el título */
 @media (max-width:1023px){.sec-hero-txt .btn{padding:0 1.1em}}
+[data-pagina=tops] .sec-hero-txt{bottom:var(--s4)}
+@media (min-width:768px) and (max-width:1199px){.sec-hero .sec-hero-txt{bottom:var(--s3)}}   /* tableta, también acostada: el encabezado es bajo y a 48 px el título quedaba muy arriba */
 @media (max-width:767px){
   .sec-hero{height:auto;min-height:0;aspect-ratio:1}
-  .sec-hero-txt{bottom:20px;gap:6px}
+  .sec-hero .sec-hero-txt{bottom:20px;gap:6px}
   [data-pagina=tops] .sec-hero-t{font-size:clamp(40px,12vw,54px)}   /* palabra corta: más grande, para que el botón quede claramente más angosto */
   :is(.sec-hero-txt,.po-texto) .btn{position:relative;min-height:24px;padding:2px 8px 0;border:0;font-size:9.5px;font-weight:500;letter-spacing:.03em}   /* la letra del título, más delgada (elegida por el usuario) */
   :is(.sec-hero-txt,.po-texto) .btn::before{content:"";position:absolute;top:0;left:0;width:200%;height:200%;box-sizing:border-box;border:1px solid var(--white);transform:scale(.5);transform-origin:0 0;pointer-events:none}   /* contorno de medio píxel: un border de .5px se redondea a 1 */

@@ -38,16 +38,16 @@
 /* Entrada por el logo (entrada.js): abajo el negativo, encima la cortina con las letras caladas */
 #entrada,#entrada-neg{position:fixed;inset:0;pointer-events:none}
 #entrada{z-index:100}
-#entrada-neg{z-index:99;mix-blend-mode:difference;transition:opacity .25s ease-out}
-#entrada svg,#entrada-neg svg{display:block;width:100%;height:100%}
-.en-letra{fill:#FFFFFF}
+#entrada-neg{z-index:99;background:#FFFFFF;mix-blend-mode:difference}
+#entrada svg{display:block;width:100%;height:100%}
+.en-blanco{fill:#FFFFFF;transition:opacity .15s .38s ease-out}
 .en-zoom{transform-box:view-box;transform-origin:0 0;will-change:transform}
 .en-cortina,.en-tapa,.en-hueco{fill:#080808}
 .en-hueco{transition:opacity .25s ease-out}
-.en-contorno{fill:none;stroke:#FFFFFF;stroke-width:1.2;transition:opacity .3s ease-out}
-.en-positivo #entrada-neg,.en-lleno .en-contorno,.en-dentro .en-hueco{opacity:0}
+.en-contorno{fill:none;stroke:#FFFFFF;stroke-width:1.2}
+.en-dentro :is(.en-blanco,.en-hueco){opacity:0}
 .en-fuera{opacity:0;transition:opacity .35s ease-out}
 .cab .logo{transition:opacity .3s ease-out}
 .entrando .cab .logo{opacity:0}
-.entrando{overflow:hidden}   /* el 1,06 de la página no saca barra de desplazamiento; cualquier gesto salta la entrada */
+.entrando{overflow:hidden scroll}   /* la barra vertical está desde el principio, para que la página no cambie de ancho al terminar; el 1,06 no saca la horizontal */
 .entrando.motion #contenido{transform:scale(1.06)}   /* la página espera ya acercada; la entrada la asienta a 1 */

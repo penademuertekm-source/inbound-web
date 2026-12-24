@@ -1,8 +1,8 @@
 // Entrada por el logo (21-12; en la web desde el 23-12). Un solo gesto en tres tiempos, siempre con la cortina negra y las letras como recorte:
-// 1) carga: el contorno de INBOUND se llena de izquierda a derecha al ritmo de la carga real del hero, y lo que se llena
-//    muestra la página en negativo (mezcla «diferencia», idea de Monoic);
-// 2) la cámara entra por la O, la letra del medio, todavía en negativo;
-// 3) casi al final, cuando la O ya cubre casi toda la pantalla, el negativo se apaga y la página queda normal.
+// 1) carga: el contorno de INBOUND se llena de blanco de izquierda a derecha al ritmo de la carga real del hero;
+//    lo ya lleno pierde el contorno (24-12: antes mostraba la página en negativo y una foto clara dejaba el logo a pedazos);
+// 2) la cámara entra por la O, la letra del medio, y dentro se ve la página en negativo (mezcla «diferencia», idea de Monoic);
+// 3) una segunda O se abre desde el centro y deja la página normal.
 // Va justo después de <body> para que la cortina esté antes del primer pintado. Sin JS no hay cortina.
 // Va una vez por sesión (sessionStorage).
 (() => {
@@ -19,41 +19,41 @@
   html.classList.add('entrando');
 
   const el = (tag, at = {}) => { const n = document.createElementNS(ns, tag); for (const k in at) n.setAttribute(k, at[k]); return n; };
-  // cada capa: div fijo > svg > zoom > posición > letra (unidades del logo), con un recorte que sigue la carga
-  const capaNueva = (id, clip) => {
-    const div = document.createElement('div'); div.id = id; div.setAttribute('aria-hidden', 'true');
+  const capa = id => { const div = document.createElement('div'); div.id = id; div.setAttribute('aria-hidden', 'true'); document.body.prepend(div); return div; };
+  // la cortina: div fijo > svg > zoom > posición > letra (unidades del logo), con un recorte que sigue la carga
+  const cortina = (id, clip) => {
+    const div = capa(id);
     const svg = el('svg'), defs = el('defs'), zoom = el('g', { class: 'en-zoom' }), pos = el('g'), letra = el('g', { transform: LOGO_T });
     const rect = el('rect', { x: -200, y: -800, width: 0, height: 1000 }), cp = el('clipPath', { id: clip });
-    cp.append(rect); defs.append(cp); pos.append(letra); zoom.append(pos); svg.append(defs, zoom); div.append(svg); document.body.prepend(div);
+    cp.append(rect); defs.append(cp); pos.append(letra); zoom.append(pos); svg.append(defs, zoom); div.append(svg);
     return { div, svg, zoom, pos, letra, rect };
   };
-  // abajo, el negativo: letras blancas en «diferencia», solo en la parte ya cargada
-  const neg = capaNueva('entrada-neg', 'en-cargado');
-  // la O va maciza (con su hueco relleno): al entrar por ella, todo lo que se ve dentro sigue en negativo; mientras carga, la cortina tapa el hueco
-  neg.letra.append(el('path', { class: 'en-letra', d: D + HUECO_O, 'fill-rule': 'nonzero', 'clip-path': 'url(#en-cargado)' }));
+  // abajo, el negativo: toda la pantalla en blanco y «diferencia», quieto. La forma la da solo la cortina (dos capas que crecen a la vez se desfasan)
+  const neg = capa('entrada-neg');
   // encima, la cortina: negro con las letras caladas; lo que falta por cargar sigue tapado de negro
   const G = 2e5;
-  const cor = capaNueva('entrada', 'en-falta');
+  const cor = cortina('entrada', 'en-falta');
   cor.letra.append(
+    el('path', { class: 'en-blanco', d: D }),   // el blanco del relleno: las letras siguen blancas mientras la cámara se acerca y se apagan ya de cerca
     el('path', { class: 'en-cortina', 'fill-rule': 'evenodd', d: `M${-G} ${-G}H${G}V${G}H${-G}Z${SIN_HUECO}` }),
     el('path', { class: 'en-hueco', d: HUECO_O }),   // tapa el hueco de la O hasta que la cámara entra; luego la O entera es ventana
     el('path', { class: 'en-tapa', d: D, 'clip-path': 'url(#en-falta)' }),
-    el('path', { class: 'en-contorno', d: D, 'vector-effect': 'non-scaling-stroke' }));
+    el('path', { class: 'en-contorno', d: D, 'vector-effect': 'non-scaling-stroke', 'clip-path': 'url(#en-falta)' }));   // solo en lo que falta
   cor.rect.setAttribute('width', ANCHO + 400);
 
   // medidas: el logo ocupa el 72 % del ancho, hasta 760 px, centrado y un poco por encima del medio
   let W, H, P;
   const medir = () => {
-    W = innerWidth; H = innerHeight;
+    W = html.clientWidth; H = innerHeight;   // sin la barra de desplazamiento
     const ancho = Math.min(W * 0.72, 760), s = ancho / 207.3, x0 = (W - ancho) / 2, y0 = H * 0.46 - 12 * s, k = 0.033708 * s;
-    for (const c of [neg, cor]) { c.svg.setAttribute('viewBox', `0 0 ${W} ${H}`); c.pos.setAttribute('transform', `translate(${x0} ${y0}) scale(${s})`); }
+    cor.svg.setAttribute('viewBox', `0 0 ${W} ${H}`); cor.pos.setAttribute('transform', `translate(${x0} ${y0}) scale(${s})`);
     P = { x: x0 + (-2.49 + O.x * 0.033708) * s, y: y0 + (23.6 + O.y * 0.033708) * s, rx: O.rx * k, ry: O.ry * k };
   };
   medir(); addEventListener('resize', medir);
 
   // 1) carga real: las fotos del hero que se ven en esta pantalla, más las letras
   let objetivo = 0, mostrado = 0, fase = 1;
-  const t0 = performance.now(), MIN = quieto ? 0 : 900;   // el llenado nunca dura menos de 0,9 s, para que el negativo se alcance a ver
+  const t0 = performance.now(), MIN = quieto ? 0 : 900;   // el llenado nunca dura menos de 0,9 s, para que se alcance a leer
   const cargar = () => {
     const fotos = [...document.querySelectorAll('.portada img')].filter(i => i.getClientRects().length && !(i.currentSrc || i.src).startsWith('data:'));
     const tareas = [...fotos.map(i => i.decode().catch(() => {})), document.fonts.ready];
@@ -66,17 +66,17 @@
     if (fase !== 1) return;
     const tope = MIN ? Math.min(1, (performance.now() - t0) / MIN) : 1;
     mostrado += (Math.min(objetivo, tope) - mostrado) * 0.18;
-    if (objetivo === 1 && tope === 1 && mostrado > 0.995) mostrado = 1;
+    if (objetivo === 1 && tope === 1 && mostrado > 0.985) mostrado = 1;   // ahí la D ya se ve llena
     const x = mostrado * ANCHO;
-    neg.rect.setAttribute('width', x.toFixed(1)); cor.rect.setAttribute('x', (x - 200).toFixed(1));
+    cor.rect.setAttribute('x', (x - 200).toFixed(1));
     mostrado === 1 ? abrir() : requestAnimationFrame(pintar);
   };
   requestAnimationFrame(pintar);
 
-  // al terminar la carga, una pausa corta con el logo lleno y la cámara entra (sin movimiento: el negativo se apaga y la cortina se funde)
+  // al terminar la carga, una pausa corta con el logo lleno y la cámara entra (sin movimiento: no hay negativo y la cortina se funde)
   const abrir = () => {
-    fase = 2; html.classList.add('en-lleno');
-    if (quieto) { html.classList.add('en-positivo'); setTimeout(fundir, 400); } else setTimeout(entrar, 300);
+    fase = 2;
+    if (quieto) { neg.remove(); setTimeout(fundir, 400); } else setTimeout(entrar, 150);
   };
 
   // 2 y 3) entrar por la O: escala en progresión geométrica (se siente como avanzar a velocidad constante)
@@ -91,8 +91,13 @@
       return { transform: `translate(${cx}px,${cy}px) scale(${k}) translate(${-P.x}px,${-P.y}px)` };
     });
     const curva = { duration: 950, easing: 'cubic-bezier(.65,0,.3,1)', fill: 'forwards' };
-    anims = [cor.zoom.animate(pasos, curva), neg.zoom.animate(pasos, curva)];
-    setTimeout(() => fase === 3 && html.classList.add('en-positivo'), 950 * 0.6);   // 21-12: antes 0,72; el usuario lo quiso un poco antes
+    // la segunda O: un hueco en el negativo con la forma de la O (apagarlo con opacidad pasaba por un gris plano).
+    // Va en polygon() y no en path(): Chrome no anima el path() con arcos, lo cambia de golpe
+    const hueco = k => 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,' + Array.from({ length: 73 }, (_, i) => {
+      const a = i * Math.PI / 36; return `${(C.x + P.rx * k * Math.cos(a)).toFixed(1)}px ${(C.y + P.ry * k * Math.sin(a)).toFixed(1)}px`;
+    }).join() + ',0 0)';
+    anims = [cor.zoom.animate(pasos, curva), neg.animate([{ clipPath: hueco(0) }, { clipPath: hueco(K) }],
+      { duration: 950 * 0.55, delay: 950 * 0.45, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' })];
     const pagina = document.getElementById('contenido');
     if (pagina) anims.push(pagina.animate([{ transform: 'scale(1.06)' }, { transform: 'none' }], curva));
     anims[0].finished.then(terminar, () => {});
@@ -101,8 +106,8 @@
 
   const terminar = () => {
     if (fase === 4) return; fase = 4;
-    anims.forEach(a => a.cancel()); cor.div.remove(); neg.div.remove();
-    html.classList.remove('entrando', 'en-lleno', 'en-positivo', 'en-dentro');
+    anims.forEach(a => a.cancel()); cor.div.remove(); neg.remove();
+    html.classList.remove('entrando', 'en-dentro');
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(e => removeEventListener(e, terminar, true));
   };
   // cualquier gesto la salta; la página ya está montada debajo

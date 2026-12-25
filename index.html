@@ -25,6 +25,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentEl
   <section class="portada" aria-labelledby="po-h">
     <picture><source media="(orientation:landscape)" srcset="assets/hero/heraldry.webp" width="1536" height="1024"><img src="assets/hero/heraldry-vertical.webp" width="1000" height="1194" fetchpriority="high" alt="De noche, un chico agachado frente a una persiana metálica, con gafas negras y una camiseta blanca oversize de INBOUND, mira a la cámara con el mentón en alto."></picture>
     <div class="po-sombra" aria-hidden="true"></div>
+    <div class="po-antes" aria-hidden="true"></div>
     <div class="po-texto">
       <h1 id="po-h">Heraldry</h1>
       <a class="btn btn-rellena btn-recta" href="seccion.html?g=camisetas">Ver colección</a>
@@ -64,9 +65,9 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentEl
 <div data-pie></div>
 <script src="comun.js"></script>
 <script>
-{ // la cabecera es transparente solo mientras está sobre la foto (en el celular siempre es negra)
+{ // la cabecera es transparente sobre la foto hasta que el título llega a ella: blanco sobre blanco no se lee
   const cab = document.getElementById('cab'); cab.classList.add('sobre-foto');
-  new IntersectionObserver(([e]) => cab.classList.toggle('sobre-foto', e.isIntersecting), { rootMargin: '-53px 0px 0px' }).observe(document.querySelector('.portada')); }
+  new IntersectionObserver(([e]) => cab.classList.toggle('sobre-foto', e.isIntersecting), { rootMargin: '-53px 0px 0px' }).observe(document.querySelector('.po-antes')); }
 document.getElementById('drop-lista').innerHTML = ['own-destiny', 'siluetas', 'destello', 'calor'].map(id => tarjeta(id, false)).join('');
 </script>
 <script src="carrito.js" defer></script>

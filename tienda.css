@@ -9,14 +9,20 @@ mark.pend{background:#FFE14D;color:var(--ink);padding:0 .3em;font:inherit;font-w
 .pend-nota{display:inline-block;margin:0;padding:4px 10px;background:#FFE14D;color:var(--ink);font-size:13px;font-weight:600}
 
 /* ---------- Cabecera: Menú · logo · Carrito, en todas las pantallas (como Undergold) ---------- */
-.cab{--cab:53px;position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:var(--s4);padding:4px var(--gutter);background:var(--ink);border-bottom:1px solid var(--line-light)}
+.cab{--cab:53px;position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:var(--s2);padding:4px var(--gutter);background:var(--ink);border-bottom:1px solid var(--line-light)}
 .logo{display:inline-flex;align-items:center;min-height:44px;color:var(--white)}
 .cab .logo{grid-column:2}
 .logo svg{width:118px;height:auto}
 .menu-btn{grid-column:1;justify-self:start;display:inline-flex;align-items:center}
-.cart-btn{grid-column:3;justify-self:end}
+.cart-btn{grid-column:3;justify-self:end;display:inline-flex;align-items:center}
+.cart-n{margin-left:.18em}
+.cart-n[hidden]{display:none}
 @media (hover:hover) and (pointer:fine){.barra-txt:hover{text-decoration-color:currentColor}}
-@media (max-width:767px){.logo svg{width:108px}}
+@media (max-width:767px){
+  .logo svg{width:108px}
+  .barra-txt{font-size:15px}
+  .cab .logo{translate:-8px 0}   /* «Carrito» es más ancho que «Menú»: en el centro exacto el logo se veía corrido a la derecha; así queda el mismo aire a los dos lados */
+}
 
 /* ---------- Menú: cajón a la izquierda (estructura de Undergold) en Martian Mono, la letra de la nav de escritorio ---------- */
 .menu{position:fixed;inset:0 auto 0 0;width:min(420px,100%);max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;border-right:1px solid var(--line-light);background:var(--ink);color:var(--white);

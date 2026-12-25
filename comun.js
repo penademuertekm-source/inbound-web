@@ -30,15 +30,34 @@ window.foto = (p, tipo) => (p.ruta || A) + `${p.foto}-${tipo}.webp`;   // tipo: 
 window.principal = p => foto(p, 'sola-' + p.lado);
 window.precio = p => p.precio ? '$ ' + p.precio.toLocaleString('es-CO') : 'Precio por confirmar';   // 120000 → «$ 120.000»
 
+// cifra que rueda: la nueva entra desde abajo si sube (s = 1) y desde arriba si baja (s = -1); la anterior sale por el otro lado.
+// La usan las medidas y el número del carrito; sus estilos (.dg) están en base.css
+window.rodar = (dg, era, va, s) => {
+  dg.innerHTML = `<i>${va}</i>`; dg.dataset.era = era;
+  if (era === va || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const o = { duration: 380, easing: 'cubic-bezier(.23,1,.32,1)' };
+  dg.firstChild.animate([{ transform: `translateY(${s * 105}%)` }, { transform: 'none' }], o);
+  dg.animate([{ visibility: 'visible', transform: 'none' }, { visibility: 'visible', transform: `translateY(${s * -105}%)` }], { ...o, pseudoElement: '::after' });
+};
+
 // medidas de la talla en el bloque B (ficha y Mesa de corte); el taller escribe lo mismo cuando carga el 3D
 // shortcut: copia de la tabla de taller.js; en la tienda real sale de un solo archivo de datos
 // el crop top usa las mismas medidas que el oversize (dato del cliente, 09-12)
 const TABLA = { S: [72, 55, 20, 19], M: [74, 57, 21, 20], L: [76, 59, 22, 21], XL: [79, 62, 24, 23] };
+// al cambiar de talla rueda solo el dígito que cambia (25-12); el lector de pantalla lee la medida entera
+let tallaAntes = null;
 window.pintarMedidas = talla => {
-  ['t-largo', 't-ancho', 't-mlargo', 't-mancho'].forEach((id, k) => { document.getElementById(id).textContent = TABLA[talla][k] + ' cm'; });
-  document.getElementById('estudio-add').textContent = `Añadir en talla ${talla}`;
+  const era = tallaAntes || talla, s = TABLA[talla][0] < TABLA[era][0] ? -1 : 1;
+  ['t-largo', 't-ancho', 't-mlargo', 't-mancho'].forEach((id, k) => {
+    const v = String(TABLA[talla][k]), a = String(TABLA[era][k]), dd = document.getElementById(id);
+    dd.innerHTML = `<span class="sr-only">${v} cm</span><span aria-hidden="true"><span class="dg"></span><span class="dg"></span><span class="cm">cm</span></span>`;
+    dd.querySelectorAll('.dg').forEach((dg, i) => rodar(dg, a[i], v[i], s));
+  });
+  const btn = document.getElementById('estudio-add');
+  btn.innerHTML = 'Añadir en talla&nbsp;<span class="dg"></span>'; rodar(btn.lastChild, era, talla, s);
+  tallaAntes = talla;
 };
-console.assert(TABLA.XL[0] === 79 && TABLA.XL[1] === 62 && (120000).toLocaleString('es-CO') === '120.000', 'tabla de tallas y formato de precio');
+console.assert(TABLA.XL[0] === 79 && TABLA.XL[1] === 62 && Object.values(TABLA).flat().every(n => n > 9 && n < 100) && (120000).toLocaleString('es-CO') === '120.000', 'tabla de tallas y formato de precio');
 
 // tarjeta de producto: la prenda sola sobre beige claro; con ratón, la foto puesta
 window.tarjeta = (id, conPrecio = true) => {
@@ -60,12 +79,12 @@ document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style=
   document.querySelector('[data-cab]').outerHTML = `
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <header class="cab" id="cab">
-    <button class="menu-btn barra-txt data" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+    <button class="menu-btn barra-txt" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
     <a class="logo" href="index.html" aria-label="INBOUND, inicio">${logo}</a>
-    <button class="cart-btn barra-txt data" type="button" data-cart-open>Carrito (<span data-cart-count>0</span>)</button>
+    <button class="cart-btn barra-txt" type="button" data-cart-open><span>Carrito</span><span class="cart-n" data-cart-count hidden>(<span class="dg"></span>)</span></button>
   </header>
   <dialog class="menu" id="menu" aria-label="Menú">
-    <div class="menu-cab"><a class="logo" href="index.html" aria-label="INBOUND, inicio">${logo}</a><button class="menu-cerrar barra-txt data" type="button">Cerrar</button></div>
+    <div class="menu-cab"><a class="logo" href="index.html" aria-label="INBOUND, inicio">${logo}</a><button class="menu-cerrar barra-txt" type="button">Cerrar</button></div>
     <nav class="menu-nav" aria-label="Tienda">${nav('menu-a data')}</nav>
     <div class="menu-fotos">${tiles}</div>
     <p class="menu-pie data"><a href="legal/cambios-y-garantia.html">Cambios</a><a href="legal/terminos.html">Términos</a><a href="https://www.instagram.com/inbound.st/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/573176898786" target="_blank" rel="noopener">WhatsApp</a></p>

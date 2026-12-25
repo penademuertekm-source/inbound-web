@@ -1,24 +1,28 @@
 /* Portada «Heraldry» de noche (24-12-2026). De pie va la foto vertical; acostada, la horizontal.
    El título lleva la misma foto recortada en las letras, en gris e invertida; por eso foto y título comparten --h (alto de la foto) y --t (dónde empieza), y la foto no se mueve al bajar.
+   La cabecera va encima, transparente hasta que el título llega a ella (25-12, también en el celular): de pie la foto empieza en el borde de arriba.
    De pie la portada es más corta que la pantalla y termina bajo las manos (.9 de la foto): manda la pose, no el piso ni los zapatos.
    --sube y --boton: altura del título y del botón, en partes de la foto (de pie, el botón va lo más arriba que dejan los dedos) */
-.portada{--cab-alto:53px;--alto:min(100svh - var(--cab-alto),125vw);--foto:url(heraldry-vertical.webp);--h:149vw;--t:calc(var(--alto) - .9*var(--h));--letra:12.6vw;--sube:.5366;--boton:calc(var(--t) + .675*var(--h));position:relative;height:var(--alto);overflow:hidden;background:#040404}
+.portada{--alto:min(100svh,.9*var(--h));--foto:url(heraldry-vertical.webp);--h:149vw;--t:calc(var(--alto) - .9*var(--h));--letra:12.6vw;--sube:.5366;--boton:calc(var(--t) + .675*var(--h));--titulo:calc(var(--t) + var(--sube)*var(--h) - .066*var(--letra));position:relative;height:var(--alto);overflow:hidden;background:#040404}
 .portada img{position:absolute;inset:var(--t) auto auto 50%;translate:-50% 0;width:auto;max-width:none;height:var(--h)}
 .po-sombra{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.35),transparent 30%),linear-gradient(180deg,rgba(0,0,0,.35),transparent 14%)}
 .po-texto{position:absolute;inset:0}
-.po-texto h1{margin:0;padding-top:calc(var(--t) + var(--sube)*var(--h) - .066*var(--letra));font-family:var(--display);font-stretch:125%;font-weight:900;font-size:var(--letra);line-height:.85;letter-spacing:-.02em;text-align:center;text-transform:uppercase;color:transparent;background:#090909 var(--foto) 50% var(--t)/auto var(--h) no-repeat;-webkit-background-clip:text;background-clip:text;filter:grayscale(1) invert(1)}
+.po-antes{position:absolute;left:0;top:0;width:1px;height:var(--titulo)}   /* lo que hay antes del título: mientras se vea bajo la cabecera, es transparente (index.html) */
+.po-texto h1{margin:0;padding-top:var(--titulo);font-family:var(--display);font-stretch:125%;font-weight:900;font-size:var(--letra);line-height:.85;letter-spacing:-.02em;text-align:center;text-transform:uppercase;color:transparent;background:#090909 var(--foto) 50% var(--t)/auto var(--h) no-repeat;-webkit-background-clip:text;background-clip:text;filter:grayscale(1) invert(1)}
 .po-texto .btn{position:absolute;top:var(--boton);left:50%;translate:-50% 0}   /* sobre el pantalón negro, para no competir con el título; en celular, el tamaño de Camisetas y Tops (tienda.css) */
 @media (min-width:768px){
-  .portada{--cab-alto:0px;--boton:calc(var(--t) + .655*var(--h))}
+  .portada{--alto:min(100svh,125vw);--boton:calc(var(--t) + .655*var(--h))}
   .po-texto .btn{min-height:44px;padding:0 1.4em;font-size:14px;font-weight:500;letter-spacing:.03em}
-  /* la cabecera va encima de la foto y se vuelve negra al salir de ella */
-  [data-pagina="inicio"] .cab{position:fixed;inset:0 0 auto;transition:background-color .2s,border-color .2s}
-  .cab.sobre-foto{background:transparent;border-color:transparent}
 }
+[data-pagina="inicio"] .cab{position:fixed;inset:0 0 auto;transition:background-color .2s,border-color .2s}
+[data-pagina="inicio"] .cab.sobre-foto{background:transparent;border-color:transparent}
+/* al bajar, la camiseta blanca pasa por debajo: una sombra corta mantiene legibles el logo y los textos. Arriba la foto ya es negra y no se nota */
+.cab::before{content:"";position:absolute;inset:0 0 auto;height:96px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(180deg,rgba(8,8,8,.82),rgba(8,8,8,.62) 45%,transparent)}
+.cab.sobre-foto::before{opacity:1}
 @media (orientation:portrait){#drop{padding-top:var(--s6)}}   /* la portada corta deja ver las camisetas debajo, sin franja negra vacía */
 /* 132svh es el zoom elegido (corta los zapatos); 67vw evita bordes negros en pantallas anchas */
 @media (orientation:landscape){
-  .portada{--alto:calc(100svh - var(--cab-alto));--foto:url(heraldry.webp);--h:max(132svh,67vw);--t:calc(-.063*var(--h));--letra:min(12.8vw,26svh);--sube:.385;--boton:min(var(--t) + .642*var(--h),var(--alto) - min(100px,18svh))}
+  .portada{--alto:100svh;--foto:url(heraldry.webp);--h:max(132svh,67vw);--t:calc(-.063*var(--h));--letra:min(12.8vw,26svh);--sube:.385;--boton:min(var(--t) + .642*var(--h),var(--alto) - min(100px,18svh))}
   .po-texto .btn{min-height:max(44px,3.3em);padding:0 1.7em;font-size:clamp(13px,.95vw,20px);font-weight:800;letter-spacing:.01em}
 }
 

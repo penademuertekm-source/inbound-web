@@ -42,9 +42,12 @@
   .cart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1.5px solid var(--ink,#080808)}
   .cart-head h2{margin:0;font-family:var(--display,Archivo,sans-serif);font-stretch:125%;font-weight:900;font-size:22px;text-transform:uppercase}
   .cart-list{list-style:none;margin:0;padding:8px 20px;overflow-y:auto}
-  .cart-item{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid rgba(0,0,0,.14)}
+  .cart-item{position:relative;display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 14px;align-content:start;padding:14px 0;border-bottom:1px solid rgba(0,0,0,.14)}
+  .cart-item>*{grid-column:2}
+  .cart-item .cart-foto{grid-area:1/1/4;width:84px;height:105px;object-fit:cover}
+  .cart-item [data-act=quitar]{position:absolute;top:3px;right:-8px}
   .cart-item p{margin:0}
-  .cart-name{font-weight:700}
+  .cart-name{padding-right:64px;font-weight:700}
   .cart-meta{font-size:14px;color:var(--gray-text,#6E6E6E)}
   .cart-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
   .cart-datos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -67,8 +70,15 @@
   .cart :focus-visible{outline:2px solid var(--ink,#080808);outline-offset:3px}
   .cart .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .cart-empty{padding:24px 0;color:var(--gray-text,#6E6E6E)}
-  @media (prefers-reduced-motion:no-preference){.cart[open]{animation:cart-in .22s cubic-bezier(.2,.8,.2,1)}}
-  @keyframes cart-in{from{transform:translateX(24px);opacity:.6}}
+  @media (pointer:coarse){html:has(.cart[open]){overflow:hidden}}   /* solo táctil: con ratón, quitar la barra de desplazamiento corre la página 15 px */
+  /* entra y sale por la derecha, como el menú por la izquierda; sale más rápido */
+  @media (prefers-reduced-motion:no-preference){
+    .cart,.cart::backdrop{transition:translate .22s cubic-bezier(.23,1,.32,1),opacity .22s,display .22s allow-discrete,overlay .22s allow-discrete}
+    .cart[open],.cart[open]::backdrop{transition-duration:.34s;transition-timing-function:cubic-bezier(.32,.72,0,1)}
+    .cart:not([open]){translate:100% 0}
+    .cart:not([open])::backdrop{opacity:0}
+    @starting-style{.cart[open]{translate:100% 0}.cart[open]::backdrop{opacity:0}}
+  }
   .c-in{display:inline-grid}
   .c-in>span{grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1)}
   .c-hecho{opacity:0;transform:translateY(6px)}
@@ -137,6 +147,7 @@
   function render() {
     const list = $('cart-list');
     list.innerHTML = items.length ? items.map((i, n) => `<li class="cart-item">
+      ${PRODUCTOS[i.diseno] ? `<img class="cart-foto" src="${principal(PRODUCTOS[i.diseno])}" alt="" width="1000" height="1250">` : ''}
       <p class="cart-name">${esc(i.nombre)}</p>
       <p class="cart-meta">${esc(i.corte)} · ${esc(i.color)}</p>
       <div class="cart-row">
@@ -158,8 +169,22 @@
     $('cart-ig').disabled = !n || missing;
     paso(false);
     syncWa();
-    document.querySelectorAll('[data-cart-count]').forEach(el => { el.textContent = n; });
+    contar(n);
     document.querySelectorAll('[data-cart-open]').forEach(el => el.setAttribute('aria-label', `Carrito, ${n} ${n === 1 ? 'prenda' : 'prendas'}`));
+  }
+
+  // la barra dice «Carrito» a secas hasta la primera prenda (25-12): la palabra se corre, le hace sitio al número y después este rueda con cada cambio
+  let antes = null;
+  function contar(n) {
+    const el = document.querySelector('[data-cart-count]'), palabra = el.previousElementSibling;
+    if (n === antes) return;
+    const era = antes, x = palabra.getBoundingClientRect().left;
+    antes = n; el.hidden = !n;
+    rodar(el.firstElementChild, era || n, n, n > era ? 1 : -1);
+    if (era === null || (era && n) || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const o = { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' };
+    palabra.animate([{ transform: `translateX(${x - palabra.getBoundingClientRect().left}px)` }, { transform: 'none' }], o);
+    if (n) el.animate([{ opacity: 0, transform: 'translateY(70%)' }, { opacity: 1, transform: 'none' }], { ...o, delay: 110, fill: 'backwards' });
   }
 
   // WhatsApp sí acepta el texto en el enlace (wa.me/?text=): se rehace con cada cambio del pedido o de los datos
@@ -231,7 +256,7 @@
   $('cart-volver').addEventListener('click', () => { paso(false); $('cart-ig').focus(); });
 
   function open() { $('cart-status').textContent = ''; render(); if (!dlg.open) dlg.showModal(); }
-  // El botón que añadió dice «Añadido» y dibuja una marca de registro; el carrito se abre después, para que se vea
+  // El botón que añadió dice «Añadido» y dibuja una marca de registro; el carrito no se abre solo (25-12): el número de la barra sube
   function confirmar(btn) {
     const label = btn.querySelector('.c-pedir')?.textContent ?? btn.textContent;
     btn.innerHTML = `<span class="c-in"><span class="c-pedir"></span><span class="c-hecho" aria-hidden="true"><svg class="c-reg" viewBox="0 0 18 18"><path d="M9 1v16M1 9h16" pathLength="1"/><circle cx="9" cy="9" r="5" pathLength="1"/></svg>Añadido</span></span>`;
@@ -246,12 +271,13 @@
       talla: TALLAS.includes(line.talla) ? line.talla : null, cantidad: Math.min(MAX, Math.max(1, Math.round(+line.cantidad) || 1)) };
     const twin = items.find(x => same(x, l));
     if (twin) twin.cantidad = Math.min(MAX, twin.cantidad + l.cantidad); else items.push(l);
-    save();
-    if (btn?.isConnected) { confirmar(btn); setTimeout(open, 650); } else open();
+    save(); render(); confirmar(btn);
+    aviso.textContent = ''; setTimeout(() => { aviso.textContent = `${l.nombre}, talla ${l.talla}, en tu carrito`; }, 60);   // vacío antes, para que se lea también al repetir
   }
 
+  const aviso = document.createElement('p'); aviso.className = 'sr-only'; aviso.setAttribute('role', 'status');
   function mount() {
-    document.body.append(dlg);
+    document.body.append(dlg, aviso);
     document.querySelectorAll('[data-cart-open]').forEach(el => el.addEventListener('click', open));
     render();
   }

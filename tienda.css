@@ -107,8 +107,8 @@ html:has(.menu[open]){overflow:hidden}
   .rejilla:not(.desliza) .card-n{font-size:clamp(14px,4.7vw,18px)}
 }
 
-/* ---------- Camisetas | Tops (23-12, como Monoic): dos fotos pegadas, el nombre centrado abajo ----------
-   7:6 en celular (una debajo de la otra) y tableta; 6:7 en computador, para que se vea la espalda completa de la camiseta. */
+/* ---------- Camisetas | Tops (23-12, como Monoic): dos fotos, el nombre centrado abajo ----------
+   7:6 en celular (una debajo de la otra) y tableta; en computador, 9:7, unos dos tercios de la pantalla (cliente, 24-12; en 6:7 la llenaban). */
 .generos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .genero{container-type:inline-size;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;aspect-ratio:7/6;padding-bottom:5%;overflow:hidden;color:var(--white);text-decoration:none}
 .genero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .5s cubic-bezier(.23,1,.32,1)}
@@ -116,7 +116,11 @@ html:has(.menu[open]){overflow:hidden}
 .genero-n{position:relative;z-index:1}
 .genero-n{font-family:var(--display);font-stretch:125%;font-weight:800;font-size:clamp(20px,5.1cqi,48px);text-transform:uppercase;letter-spacing:-.01em;line-height:.9}
 @media (hover:hover) and (pointer:fine){.genero:hover img{scale:1.03}}
-@media (min-width:1024px){.genero{aspect-ratio:6/7}}
+@media (min-width:1024px){
+  .generos{gap:8px}   /* la separación de Undergold */
+  .genero{aspect-ratio:9/7}
+  .genero img{object-position:50% 12%}   /* que no se corten las cabezas */
+}
 @media (max-width:767px){
   .generos{grid-template-columns:minmax(0,1fr)}
   .genero-n{font-size:7.2cqi}

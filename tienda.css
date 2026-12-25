@@ -155,11 +155,34 @@ html:has(.menu[open]){overflow:hidden}
 .ruta{margin:0;padding:var(--s3) var(--gutter) 0;color:var(--gray)}
 .ruta a{color:inherit;text-underline-offset:4px}
 .pdp{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);gap:var(--s6);padding:var(--s3) var(--gutter) var(--s12);align-items:start}
-.fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-.fotos > *{position:relative;margin:0;aspect-ratio:4/5;background:var(--tint)}
-@media (min-width:1024px){.fotos > :first-child{grid-column:1 / -1;aspect-ratio:1}}   /* la prenda sola arriba y las dos puestas lado a lado: antes eran tres pantallas y media de foto con los lados vacíos */
+/* una foto a la vez (cliente, 24-12, como Aurum 79): en computador, miniaturas a la izquierda y flechas; en celular se desliza y las miniaturas son rayas */
+.galeria{position:relative}
+.fotos{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.fotos::-webkit-scrollbar{display:none}
+.fotos > *{position:relative;margin:0;aspect-ratio:4/5;background:#CAC8C5;scroll-snap-align:start;scroll-snap-stop:always}   /* el gris de las fotos: en computador el recuadro es más ancho que la foto y no se nota */
+.foto-btn{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:var(--c-toca,zoom-in)}
+.foto-btn:focus-visible{outline-offset:-6px;outline-color:var(--ink)}
 .fotos img{width:100%;height:100%;object-fit:cover}
-.marcas{display:none}
+.marcas button{padding:0;border:0;background:none;cursor:var(--c-toca,pointer)}
+.marcas img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+/* flechas de la marca: cuadro recto como .btn-recta y la misma flecha de «Volver arriba»; con el ratón se invierte */
+.flecha{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:var(--ink);color:var(--white);cursor:var(--c-toca,pointer);transition:background-color .2s cubic-bezier(.23,1,.32,1),color .2s cubic-bezier(.23,1,.32,1)}
+.flecha svg{width:18px;height:18px;rotate:90deg}
+.flecha[data-paso="-1"] svg{rotate:-90deg}
+@media (hover:hover) and (pointer:fine){.flecha:hover{background:var(--white);color:var(--ink)}}
+.galeria .flecha{position:absolute;top:50%;margin-top:-22px}
+.galeria .flecha:focus-visible{outline-color:var(--ink)}
+.galeria .flecha[data-paso="-1"]{left:calc(64px + var(--s2))}
+.galeria .flecha[data-paso="1"]{right:0}
+@media (min-width:1024px){
+  .galeria{position:sticky;top:calc(53px + var(--s3));display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--s2);align-items:start}
+  .fotos{order:1}
+  .fotos > *{width:100%;max-height:max(440px,calc(100svh - 53px - 90px))}   /* cabe entera bajo la barra y la ruta */
+  .fotos img{object-fit:contain}
+  .marcas{display:grid;gap:10px}
+  .marcas button{opacity:.55}
+  .marcas [aria-current]{opacity:1;outline:2px solid var(--white);outline-offset:2px}
+}
 .info{position:sticky;top:calc(53px + var(--s3));display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3)}   /* minmax(0): un nombre largo ya no ensancha la columna (antes «Destello» la empujaba 29 px contra el borde) */
 .info-cab{display:grid;gap:10px}
 .info h1{font-size:clamp(34px,3.2vw,48px);overflow-wrap:anywhere}
@@ -173,8 +196,8 @@ html:has(.menu[open]){overflow:hidden}
 .acordeon:last-of-type{border-bottom:1px solid var(--line-light)}
 .acordeon summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;cursor:var(--c-toca,pointer);list-style:none}
 .acordeon summary::-webkit-details-marker{display:none}
-.acordeon summary::after{content:"+";font-family:var(--mono);font-size:18px}
-.acordeon[open] summary::after{content:"−"}
+.acordeon summary::after{content:"";width:14px;height:14px;background:linear-gradient(currentColor 0 0) center/100% 1.75px no-repeat,linear-gradient(currentColor 0 0) center/1.75px 100% no-repeat}   /* + con el trazo de las flechas */
+.acordeon[open] summary::after{background-size:100% 1.75px,0 0}
 .acordeon-in{display:grid;gap:10px;padding:0 0 var(--s3);font-size:15px;color:rgba(255,255,255,.8)}
 .acordeon-in ul{margin:0;padding-left:1.2em}
 .acordeon-in a{color:var(--white)}
@@ -183,13 +206,26 @@ html:has(.menu[open]){overflow:hidden}
 @media (max-width:1023px){
   .pdp{grid-template-columns:none;padding-top:var(--s2)}
   .galeria{margin:0 calc(var(--gutter) * -1)}
-  .fotos{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;gap:2px}
-  .fotos > *{scroll-snap-align:start}
-  .marcas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:8px var(--gutter) 0}
-  .marcas span{height:2px;background:rgba(255,255,255,.3)}
-  .marcas span.si{background:var(--white)}
+  .galeria .flecha,.marcas img{display:none}
+  .marcas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:0 var(--gutter)}
+  .marcas button{height:24px;background:linear-gradient(rgba(255,255,255,.3) 0 0) center/100% 2px no-repeat}
+  .marcas [aria-current]{background-image:linear-gradient(var(--white) 0 0)}
   .info{position:static}
 }
+
+/* Las fotos en grande (24-12): se abren al tocar una; se pasa con el dedo, las flechas, el teclado o las miniaturas */
+.visor{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:var(--ink);color:var(--white);grid-template-rows:auto minmax(0,1fr) auto}
+.visor[open]{display:grid}
+html:has(.visor[open]){overflow:hidden}
+.visor-cab{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);min-height:53px;padding:4px var(--gutter)}
+.visor-pista{display:grid;grid-auto-flow:column;grid-auto-columns:100%;grid-template-rows:minmax(0,1fr);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.visor-pista::-webkit-scrollbar{display:none}
+.visor-pista figure{display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);place-items:center;min-width:0;min-height:0;margin:0;scroll-snap-align:start;scroll-snap-stop:always}
+.visor-pista img{max-width:100%;width:auto;height:100%;object-fit:contain}
+.visor-pie{display:flex;justify-content:center;align-items:center;gap:var(--s1);padding:12px var(--gutter)}
+.visor-mini{width:52px;padding:0;border:0;background:none;cursor:var(--c-toca,pointer);opacity:.5}
+.visor-mini img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.visor-mini[aria-current]{opacity:1;outline:2px solid var(--white);outline-offset:2px}
 
 /* Recuadro «Ver en 3D» de la ficha: la prenda sobre la mesa blanca (cuadrícula de 1 cm, más marcada cada 5 y cada 10) */
 .ver-3d{display:grid;grid-template-columns:112px minmax(0,1fr);gap:var(--s2);align-items:center;padding:10px;border:1.5px solid var(--line-light);text-decoration:none;transition:border-color .2s}

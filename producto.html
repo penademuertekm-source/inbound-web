@@ -16,7 +16,9 @@
   <div class="pdp">
     <div class="galeria">
       <div class="fotos" id="fotos"></div>
-      <div class="marcas" id="marcas" aria-hidden="true"></div>
+      <div class="marcas" id="marcas"></div>
+      <button class="flecha" type="button" data-paso="-1" aria-label="Foto anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V2M3 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.75"/></svg></button>
+      <button class="flecha" type="button" data-paso="1" aria-label="Foto siguiente"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V2M3 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.75"/></svg></button>
     </div>
 
     <form class="info" id="estudio-form" aria-labelledby="p-n">
@@ -66,6 +68,11 @@
     <ul class="rejilla desliza" id="otros"></ul>
   </section>
 </main>
+<dialog class="visor" id="visor" aria-label="Fotos en grande">
+  <div class="visor-cab"><span class="data" id="v-cuenta" aria-live="polite"></span><button class="barra-txt data" type="button" id="v-cerrar">Cerrar</button></div>
+  <div class="visor-pista" id="v-pista"></div>
+  <div class="visor-pie" id="v-pie"></div>
+</dialog>
 <div data-pie></div>
 <script src="comun.js"></script>
 <script>
@@ -86,14 +93,44 @@
   const otro = P.lado === 'frente' ? 'espalda' : 'frente';
   const fotos = [['sola-' + P.lado, `${P.nombre}, la prenda sola, de ${P.lado}.`],
     ['modelo-' + P.lado, `${P.nombre} puesta, de ${P.lado}.`], ['modelo-' + otro, `${P.nombre} puesta, de ${otro}.`]];
-  $('fotos').innerHTML = fotos.map(([t, alt], i) => `<figure><img src="${foto(P, t)}" alt="${alt}" width="1000" height="1250"${i ? ' loading="lazy"' : ''}></figure>`).join('');
-  $('marcas').innerHTML = fotos.map((_, i) => `<span${i ? '' : ' class="si"'}></span>`).join('');
-  const figs = [...$('fotos').children], marcas = [...$('marcas').children];
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return; const i = figs.indexOf(e.target);
-    marcas.forEach((m, j) => m.classList.toggle('si', i === j));
-  }), { threshold: .6 });
-  figs.forEach(fg => io.observe(fg));
+  $('fotos').innerHTML = fotos.map(([t, alt], i) => `<figure><button class="foto-btn" type="button" aria-label="Ver en grande: ${alt}"><img src="${foto(P, t)}" alt="" width="1000" height="1250"${i ? ' loading="lazy"' : ''}></button></figure>`).join('');
+  const mini = clase => fotos.map(([t, alt], i) => `<button class="${clase}" type="button" data-i="${i}" aria-label="${alt}"><img src="${foto(P, t)}" alt="" width="1000" height="1250" loading="lazy"></button>`).join('');
+  $('marcas').innerHTML = mini('');
+  // el mismo carrusel para la ficha y para las fotos en grande: se desliza, y las flechas y miniaturas lo mueven
+  const carrusel = (caja, pista, alMarcar) => {
+    const paso = () => pista.children[1].offsetLeft - pista.children[0].offsetLeft, actual = () => Math.round(pista.scrollLeft / paso());
+    const minis = [...caja.querySelectorAll('[data-i]')];
+    const marcar = () => {
+      const k = actual();
+      minis.forEach((m, j) => j === k ? m.setAttribute('aria-current', 'true') : m.removeAttribute('aria-current'));
+      alMarcar?.(k);
+    };
+    const ir = k => { pista.scrollTo({ left: (k + fotos.length) % fotos.length * paso(), behavior: 'instant' }); marcar(); };
+    pista.addEventListener('scroll', marcar, { passive: true });
+    caja.addEventListener('click', e => {
+      const b = e.target.closest('[data-paso],[data-i]');
+      if (b) ir(b.dataset.paso ? actual() + +b.dataset.paso : +b.dataset.i);
+    });
+    return { ir, actual };
+  };
+  const ficha = carrusel(document.querySelector('.galeria'), $('fotos'));
+  ficha.ir(0);
+
+  // ---------- Las fotos en grande: dialog modal (Esc, foco y fondo inerte los da el navegador) ----------
+  const visor = $('visor');
+  $('v-pista').innerHTML = fotos.map(([t, alt]) => `<figure><img src="${foto(P, t)}" alt="${alt}" width="1000" height="1250" loading="lazy"></figure>`).join('');
+  $('v-pie').innerHTML = mini('visor-mini');
+  document.querySelectorAll('.galeria .flecha').forEach((f, i) => $('v-pie')[i ? 'append' : 'prepend'](f.cloneNode(true)));   // las mismas flechas de la ficha
+  const grande = carrusel(visor, $('v-pista'), k => {
+    const cuenta = `${k + 1} / ${fotos.length}`;
+    if (visor.open && $('v-cuenta').textContent !== cuenta) $('v-cuenta').textContent = cuenta;
+  });
+  [...$('fotos').children].forEach((fg, i) => fg.firstElementChild.addEventListener('click', () => { visor.showModal(); grande.ir(i); }));
+  visor.addEventListener('click', e => { if (e.target.id === 'v-cerrar' || e.target.matches('figure')) visor.close(); });   // «Cerrar» o el negro alrededor de la foto
+  visor.addEventListener('keydown', e => {
+    const paso = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (paso) { e.preventDefault(); grande.ir(grande.actual() + paso); }
+  });
 
   // ---------- Talla: medidas, botón y el enlace a la Mesa de corte con esa talla ----------
   $('ver-3d-img').src = principal(P);

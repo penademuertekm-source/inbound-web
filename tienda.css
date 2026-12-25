@@ -89,9 +89,16 @@ html:has(.menu[open]){overflow:hidden}
 }
 .coleccion{scroll-margin-top:calc(53px + var(--s3));list-style:none;margin:0;padding:0 var(--gutter) var(--s12);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 8px}
 .coleccion .card a{gap:10px}
-.coleccion .card-pie{flex-direction:column;flex-wrap:nowrap;align-items:start;gap:2px;padding:0}   /* nowrap: en columna, el drop (flex-basis 100 %) saltaba a otra columna junto al nombre */
-.coleccion .card-n{font-family:inherit;font-stretch:100%;font-weight:600;font-size:15px;text-transform:none;line-height:1.3}
-.coleccion .card-p{font-weight:400;font-size:13px}
+/* nombre y precio en la misma línea y más grandes (cliente, 24-12: costaba leerlos). Las medidas salen del ancho de la tarjeta,
+   para que «Midnight Creed» quepa junto al precio. En tableta y celular no caben los dos en grande: el precio va debajo */
+.coleccion .card{container-type:inline-size}
+.coleccion .card-pie{flex-wrap:nowrap;gap:8px;padding:0 2.5cqi}   /* sin margen, el precio se leía junto al nombre de la siguiente */
+.coleccion .card-n{font-size:min(5.6cqi,24px)}
+.coleccion .card-p{font-size:clamp(16px,5cqi,20px);line-height:1.2;white-space:nowrap}
+@media (max-width:1279px){
+  .coleccion .card-pie{flex-direction:column;align-items:start;gap:4px;padding:0}
+  .coleccion .card-n{font-size:clamp(13.5px,8.4cqi,18px)}
+}
 @media (max-width:1023px){.coleccion{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:767px){.coleccion{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}}
 @media (min-width:768px){

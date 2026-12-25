@@ -82,6 +82,7 @@ a{color:inherit}
 /* Medidas de la talla elegida (09-12, propuesta B): las cuatro de la tabla del cliente en una cuadrícula de 2 × 2,
    la cifra arriba y su nombre debajo (en el dl el dt va primero: se invierte el orden solo en pantalla) */
 .medidas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;border-block:1px solid var(--line-light);scroll-margin-top:80px}
+.medidas[hidden]{display:none}
 .medidas div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:10px;padding:var(--s3) 0}
 .medidas div:nth-child(odd){padding-right:var(--s3);border-right:1px solid var(--line-light)}
 .medidas div:nth-child(even){padding-left:var(--s3)}

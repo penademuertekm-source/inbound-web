@@ -96,7 +96,6 @@ html:has(.menu[open]){overflow:hidden}
 @media (max-width:767px){.coleccion{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}}
 @media (min-width:768px){
   #drop-lista,#otros{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .coleccion:not(:has(:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))}   /* Tops tiene dos: a media página cada uno, sin media fila vacía */
 }   /* las 7 nuevas: de 4 en 4 para que no quede una sola en la última fila; en el celular sigue pasando de lado */
 /* celular: las tarjetas pasan de lado con la siguiente asomando (como se aprobó el 04-12) */
 @media (max-width:767px){
